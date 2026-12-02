@@ -368,17 +368,61 @@
   <body>
     <div class="wrap">
       <nav class="topnav" aria-label="區塊導覽">
+        <a class="new" href="#secInventory">店內庫存・點貨</a>
+        <a href="#secOrder">叫貨單</a>
+        <a class="new" href="#secOrdRec">叫貨紀錄</a>
         <a href="#secSuppliers">供應商</a>
         <a href="#secLatest">最新價格總表</a>
         <a href="#secPrices">價格查找</a>
-        <a href="#secOrder">叫貨單</a>
-        <a class="new" href="#secOrdRec">叫貨紀錄</a>
-        <a class="new" href="#secInventory">店內庫存・點貨</a>
       </nav>
       <header class="top">
         <h1>HOJA 供應商資料庫（店長版・三店）</h1>
         <p class="sub">三店往來供應商主檔、收據紀錄與品項價格，並整合叫貨系統的實際叫貨紀錄與點貨庫存狀態，供店長查閱與比價。</p>
       </header>
+
+      <section id="secInventory">
+        <h2>店內庫存・點貨 <span class="cnt">三店</span></h2>
+        <p class="hint">各店點貨表的庫存快照，與叫貨連動：庫存（點貨）→ 叫量（基準量 − 現有）→ 實際叫貨紀錄。</p>
+        <div class="status-card">
+          <b>三店點貨表尚未接入。</b>整合框架已完成：一店點貨總表已先接入 CEO 主版（2026-12-02 快照，後廚／中場／外場共 167 項），同一個接法套到三店即可。三店點貨表的分享連結給到之後，這裡會顯示：
+          <ul>
+            <li>後廚／中場／外場分區的逐項庫存，品項可搜尋</li>
+            <li>長備庫存、週一／週四兩次盤點與每週用量，照點貨表原文呈現</li>
+            <li>庫存為 0 的品項以紅字標示，方便叫貨前先檢查</li>
+            <li>每週二、週五自動抓最新一版留快照，之後可回看用量變化</li>
+          </ul>
+        </div>
+        <p class="src-note">在點貨表接入前，三店叫貨請照下方的叫貨單牌價與叫貨表單操作；庫存數字不會在本頁出現推測值。</p>
+      </section>
+
+      <section id="secOrder">
+        <h2>叫貨單 <span class="cnt" id="orderCount"></span></h2>
+        <p class="hint">各供應商叫貨單的牌價，叫貨時對照用。</p>
+        <div class="toolbar">
+          <label class="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="orderSearch" type="search" placeholder="搜尋品項名稱…" aria-label="搜尋叫貨單品項" />
+          </label>
+        </div>
+        <div class="chips" id="orderChips" role="group" aria-label="叫貨單廠商篩選"></div>
+        <div id="orderList"></div>
+        <p class="no-result" id="orderNoResult" hidden>沒有符合的品項</p>
+      </section>
+
+      <section id="secOrdRec">
+        <h2>叫貨紀錄 <span class="cnt" id="ordRecCount"></span></h2>
+        <p class="hint">員工用叫貨表實際送出的叫貨單（來源：HOJA 叫貨資料庫），只顯示三店的紀錄。上面「叫貨單」是牌價目錄，這裡是實際叫了什麼。</p>
+        <div class="cta-card">
+          <span class="cta-text">實際叫貨請用<b>三店叫貨表單</b>送出（填現有庫存，叫量會照基準量自動計算）；送出後會進叫貨資料庫，並在每次更新本頁時同步到下方紀錄。</span>
+          <a class="cta-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html" target="_blank" rel="noopener">前往三店叫貨表單 ↗</a>
+        </div>
+        <p class="hint" id="ordRecResult"></p>
+        <div id="ordRecList"></div>
+        <div class="status-card" id="ordRecEmpty">
+          <b>三店目前尚無叫貨紀錄。</b>叫貨資料庫在 2026-12-02 擷取時共 1 筆，是上線測試時的一店佳利測試單，依店別分版不列入本頁；叫貨系統等回多倫多後正式推行，三店送出的叫貨單會從第一筆開始出現在這裡。
+        </div>
+        <p class="src-note" id="ordRecNote"></p>
+      </section>
 
       <section id="secSuppliers">
         <h2>供應商 <span class="cnt" id="supplierCount"></span></h2>
@@ -432,50 +476,6 @@
         <div class="vendor-tabs" id="vendorTabs" hidden></div>
         <div id="priceList"></div>
         <p class="no-result" id="priceNoResult" hidden>沒有符合的品項價格。</p>
-      </section>
-
-      <section id="secOrder">
-        <h2>叫貨單 <span class="cnt" id="orderCount"></span></h2>
-        <p class="hint">各供應商叫貨單的牌價，叫貨時對照用。</p>
-        <div class="toolbar">
-          <label class="search">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="orderSearch" type="search" placeholder="搜尋品項名稱…" aria-label="搜尋叫貨單品項" />
-          </label>
-        </div>
-        <div class="chips" id="orderChips" role="group" aria-label="叫貨單廠商篩選"></div>
-        <div id="orderList"></div>
-        <p class="no-result" id="orderNoResult" hidden>沒有符合的品項</p>
-      </section>
-
-      <section id="secOrdRec">
-        <h2>叫貨紀錄 <span class="cnt" id="ordRecCount"></span></h2>
-        <p class="hint">員工用叫貨表實際送出的叫貨單（來源：HOJA 叫貨資料庫），只顯示三店的紀錄。上面「叫貨單」是牌價目錄，這裡是實際叫了什麼。</p>
-        <div class="cta-card">
-          <span class="cta-text">實際叫貨請用<b>三店叫貨表單</b>送出（填現有庫存，叫量會照基準量自動計算）；送出後會進叫貨資料庫，並在每次更新本頁時同步到下方紀錄。</span>
-          <a class="cta-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html" target="_blank" rel="noopener">前往三店叫貨表單 ↗</a>
-        </div>
-        <p class="hint" id="ordRecResult"></p>
-        <div id="ordRecList"></div>
-        <div class="status-card" id="ordRecEmpty">
-          <b>三店目前尚無叫貨紀錄。</b>叫貨資料庫在 2026-12-02 擷取時共 1 筆，是上線測試時的一店佳利測試單，依店別分版不列入本頁；叫貨系統等回多倫多後正式推行，三店送出的叫貨單會從第一筆開始出現在這裡。
-        </div>
-        <p class="src-note" id="ordRecNote"></p>
-      </section>
-
-      <section id="secInventory">
-        <h2>店內庫存・點貨 <span class="cnt">三店</span></h2>
-        <p class="hint">各店點貨表的庫存快照，與叫貨連動：庫存（點貨）→ 叫量（基準量 − 現有）→ 實際叫貨紀錄。</p>
-        <div class="status-card">
-          <b>三店點貨表尚未接入。</b>整合框架已完成：一店點貨總表已先接入 CEO 主版（2026-12-02 快照，後廚／中場／外場共 167 項），同一個接法套到三店即可。三店點貨表的分享連結給到之後，這裡會顯示：
-          <ul>
-            <li>後廚／中場／外場分區的逐項庫存，品項可搜尋</li>
-            <li>長備庫存、週一／週四兩次盤點與每週用量，照點貨表原文呈現</li>
-            <li>庫存為 0 的品項以紅字標示，方便叫貨前先檢查</li>
-            <li>每週二、週五自動抓最新一版留快照，之後可回看用量變化</li>
-          </ul>
-        </div>
-        <p class="src-note">在點貨表接入前，三店叫貨請照上方叫貨單牌價與叫貨表單操作；庫存數字不會在本頁出現推測值。</p>
       </section>
 
       <footer class="page">HOJA 三店 ・ 店長查閱用</footer>
