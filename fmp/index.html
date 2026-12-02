@@ -404,13 +404,51 @@
       </header>
 
       <nav class="sec-nav" aria-label="區塊導覽">
-        <a href="#suppliersTop">供應商主檔</a>
-        <a href="#priceLookup">價格查找</a>
+        <a class="hot" href="#storeInventory">店內庫存（點貨）</a>
         <a href="#orderSheet">叫貨單</a>
         <a class="hot" href="#orderRecords">叫貨紀錄</a>
-        <a class="hot" href="#storeInventory">店內庫存（點貨）</a>
+        <a href="#suppliersTop">供應商主檔</a>
+        <a href="#priceLookup">價格查找</a>
         <a href="#latestPrices">最新價格總表</a>
       </nav>
+
+      <section class="lookup" id="storeInventory" aria-labelledby="invTitle">
+        <h2 id="invTitle">店內庫存（點貨）</h2>
+        <p class="latest-note" id="invMeta"></p>
+        <div class="chips" id="invChips" role="group" aria-label="點貨區域篩選" style="margin:0 0 12px;"></div>
+        <div class="search-box" style="margin-bottom:14px;">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+          <input id="invSearch" type="search" placeholder="搜尋品項…（例：麵線、罐頭、紙碗）" aria-label="搜尋庫存品項" />
+        </div>
+        <p class="inv-result" id="invResult"></p>
+        <div id="invGroups"></div>
+        <div class="no-result" id="invEmpty" hidden>沒有符合的品項，換個關鍵字試試</div>
+      </section>
+
+      <section class="lookup" id="orderSheet" aria-labelledby="orderTitle">
+        <h2 id="orderTitle">叫貨單</h2>
+        <p class="latest-note">各供應商叫貨單的牌價，叫貨時對照用。</p>
+        <div class="chips" id="orderChips" role="group" aria-label="叫貨廠商篩選" style="margin:0 0 12px;"></div>
+        <div class="search-box" style="margin-bottom:14px;">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+          <input id="orderSearch" type="search" placeholder="搜尋品項名稱…" aria-label="搜尋叫貨品項" />
+        </div>
+        <div id="orderList"></div>
+        <div class="no-result" id="orderNoResult" hidden>沒有符合的品項</div>
+      </section>
+
+<section class="lookup" id="orderRecords" aria-labelledby="ordRecTitle">
+        <h2 id="ordRecTitle">叫貨紀錄</h2>
+        <p class="latest-note">一店透過叫貨表送出的叫貨單，都會彙整在這裡（來源：HOJA 叫貨資料庫）。</p>
+        <div class="order-form-card">
+          <div class="of-title">填寫叫貨單（一店叫貨表）</div>
+          <div class="of-desc">叫貨表已內建基準量（par），填入現有庫存後自動算出叫貨量；送出後，紀錄會同步回這一區。</div>
+          <a class="order-form-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/fmp/order.html" target="_blank" rel="noopener">開啟叫貨表 →</a>
+        </div>
+        <div id="ordRecList"></div>
+        <div class="no-result" id="ordRecEmpty" hidden>一店目前還沒有叫貨紀錄</div>
+        <p class="latest-note" id="ordRecNote"></p>
+      </section>
 
       <div class="toolbar" id="suppliersTop">
         <div class="search-box">
@@ -445,44 +483,6 @@
           <div class="vendor-tabs" id="vendorTabs" role="group" aria-label="選擇廠商"></div>
           <div id="vendorList"></div>
         </div>
-      </section>
-
-      <section class="lookup" id="orderSheet" aria-labelledby="orderTitle">
-        <h2 id="orderTitle">叫貨單</h2>
-        <p class="latest-note">各供應商叫貨單的牌價，叫貨時對照用。</p>
-        <div class="chips" id="orderChips" role="group" aria-label="叫貨廠商篩選" style="margin:0 0 12px;"></div>
-        <div class="search-box" style="margin-bottom:14px;">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
-          <input id="orderSearch" type="search" placeholder="搜尋品項名稱…" aria-label="搜尋叫貨品項" />
-        </div>
-        <div id="orderList"></div>
-        <div class="no-result" id="orderNoResult" hidden>沒有符合的品項</div>
-      </section>
-
-<section class="lookup" id="orderRecords" aria-labelledby="ordRecTitle">
-        <h2 id="ordRecTitle">叫貨紀錄</h2>
-        <p class="latest-note">一店透過叫貨表送出的叫貨單，都會彙整在這裡（來源：HOJA 叫貨資料庫）。</p>
-        <div class="order-form-card">
-          <div class="of-title">填寫叫貨單（一店叫貨表）</div>
-          <div class="of-desc">叫貨表已內建基準量（par），填入現有庫存後自動算出叫貨量；送出後，紀錄會同步回這一區。</div>
-          <a class="order-form-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/fmp/order.html" target="_blank" rel="noopener">開啟叫貨表 →</a>
-        </div>
-        <div id="ordRecList"></div>
-        <div class="no-result" id="ordRecEmpty" hidden>一店目前還沒有叫貨紀錄</div>
-        <p class="latest-note" id="ordRecNote"></p>
-      </section>
-
-      <section class="lookup" id="storeInventory" aria-labelledby="invTitle">
-        <h2 id="invTitle">店內庫存（點貨）</h2>
-        <p class="latest-note" id="invMeta"></p>
-        <div class="chips" id="invChips" role="group" aria-label="點貨區域篩選" style="margin:0 0 12px;"></div>
-        <div class="search-box" style="margin-bottom:14px;">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
-          <input id="invSearch" type="search" placeholder="搜尋品項…（例：麵線、罐頭、紙碗）" aria-label="搜尋庫存品項" />
-        </div>
-        <p class="inv-result" id="invResult"></p>
-        <div id="invGroups"></div>
-        <div class="no-result" id="invEmpty" hidden>沒有符合的品項，換個關鍵字試試</div>
       </section>
 
       <section class="lookup" id="latestPrices" aria-labelledby="latestTitle">
