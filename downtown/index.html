@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant">
-  <head><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HOJA DownTown"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+  <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
@@ -290,6 +290,61 @@
       .order-spec { color: var(--ink-3); font-size: 12px; }
       .order-noprice { color: var(--ink-3); font-weight: 500; }
 
+      /* ---------- 固定導覽 ---------- */
+      .topnav {
+        position: sticky; top: 0; z-index: 50;
+        display: flex; flex-wrap: wrap; gap: 6px;
+        background: var(--bg); padding: 10px 0 8px; margin: 0 0 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      .topnav a {
+        color: var(--ink-2); text-decoration: none; font-size: 13.5px; font-weight: 700;
+        border: 1px solid var(--line); background: var(--surface);
+        border-radius: 999px; padding: 6px 13px; min-height: 2.25rem;
+        display: inline-flex; align-items: center;
+      }
+      .topnav a:hover, .topnav a:focus-visible { color: var(--accent-ink); border-color: var(--accent); outline: none; }
+      .topnav a.new { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
+      section { scroll-margin-top: 64px; }
+
+      /* ---------- 叫貨紀錄 ---------- */
+      .cta-card {
+        background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius);
+        padding: 14px 16px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+      }
+      .cta-card .cta-text { font-size: 14px; color: var(--ink); flex: 1 1 260px; }
+      .cta-card .cta-text b { color: var(--accent-ink); }
+      .cta-btn {
+        background: var(--accent); color: #fff; font-weight: 900; text-decoration: none;
+        border-radius: 10px; padding: 9px 18px; font-size: 14.5px; min-height: 2.25rem;
+        display: inline-flex; align-items: center;
+      }
+      @media (prefers-color-scheme: dark) { .cta-btn { color: #0d1512; } }
+      .orcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 12px; }
+      .orcard-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+      .orcard-head .od { font-weight: 900; font-variant-numeric: tabular-nums; }
+      .orcard-head .ov { font-weight: 900; color: var(--accent-ink); }
+      .orcard-head .ot { margin-left: auto; font-weight: 900; font-variant-numeric: tabular-nums; }
+      .orcard-head .ot small { color: var(--ink-3); font-weight: 500; margin-right: 6px; }
+      .test-tag { font-size: 11px; font-weight: 700; color: var(--up); background: var(--up-bg); border-radius: 999px; padding: 1px 8px; }
+      .or-meta { color: var(--ink-2); font-size: 13px; margin: 4px 0 8px; }
+      .ritem-head, .ritem { display: grid; grid-template-columns: 1fr 78px 66px 76px; gap: 8px; align-items: baseline; }
+      .ritem-head { font-size: 11.5px; color: var(--ink-3); font-weight: 700; padding-bottom: 4px; border-bottom: 1px dashed var(--line); }
+      .ritem-head span:nth-child(n+2) { text-align: right; }
+      .ritem { font-size: 13.5px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+      .ritem:last-child { border-bottom: 0; }
+      .ritem .rin { font-weight: 700; }
+      .ritem .riq, .ritem .ris { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .ritem .ris { font-weight: 900; }
+      .status-card {
+        background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius);
+        padding: 16px; font-size: 14px; color: var(--ink-2);
+      }
+      .status-card b { color: var(--ink); }
+      .status-card ul { margin: 8px 0 0; padding-left: 20px; }
+      .status-card li { margin: 3px 0; }
+      .src-note { color: var(--ink-3); font-size: 12.5px; margin-top: 10px; }
+
       footer.page { margin-top: 40px; color: var(--ink-3); font-size: 12.5px; text-align: center; }
       @media (max-width: 560px) {
         .wrap { padding: 14px 12px 48px; }
@@ -303,12 +358,26 @@
       }
       @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
-  </head>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HOJA DownTown">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
   <body>
     <div class="wrap">
+      <nav class="topnav" aria-label="區塊導覽">
+        <a href="#secSuppliers">供應商</a>
+        <a href="#secLatest">最新價格總表</a>
+        <a href="#secPrices">價格查找</a>
+        <a href="#secOrder">叫貨單</a>
+        <a class="new" href="#secOrdRec">叫貨紀錄</a>
+        <a class="new" href="#secInventory">店內庫存・點貨</a>
+      </nav>
       <header class="top">
         <h1>HOJA 供應商資料庫（店長版・三店）</h1>
-        <p class="sub">三店往來供應商主檔、收據紀錄與品項價格，供店長查閱與比價。</p>
+        <p class="sub">三店往來供應商主檔、收據紀錄與品項價格，並整合叫貨系統的實際叫貨紀錄與點貨庫存狀態，供店長查閱與比價。</p>
       </header>
 
       <section id="secSuppliers">
@@ -377,6 +446,36 @@
         <div class="chips" id="orderChips" role="group" aria-label="叫貨單廠商篩選"></div>
         <div id="orderList"></div>
         <p class="no-result" id="orderNoResult" hidden>沒有符合的品項</p>
+      </section>
+
+      <section id="secOrdRec">
+        <h2>叫貨紀錄 <span class="cnt" id="ordRecCount"></span></h2>
+        <p class="hint">員工用叫貨表實際送出的叫貨單（來源：HOJA 叫貨資料庫），只顯示三店的紀錄。上面「叫貨單」是牌價目錄，這裡是實際叫了什麼。</p>
+        <div class="cta-card">
+          <span class="cta-text">實際叫貨請用<b>三店叫貨表單</b>送出（填現有庫存，叫量會照基準量自動計算）；送出後會進叫貨資料庫，並在每次更新本頁時同步到下方紀錄。</span>
+          <a class="cta-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html" target="_blank" rel="noopener">前往三店叫貨表單 ↗</a>
+        </div>
+        <p class="hint" id="ordRecResult"></p>
+        <div id="ordRecList"></div>
+        <div class="status-card" id="ordRecEmpty">
+          <b>三店目前尚無叫貨紀錄。</b>叫貨資料庫在 2026-12-02 擷取時共 1 筆，是上線測試時的一店佳利測試單，依店別分版不列入本頁；叫貨系統等回多倫多後正式推行，三店送出的叫貨單會從第一筆開始出現在這裡。
+        </div>
+        <p class="src-note" id="ordRecNote"></p>
+      </section>
+
+      <section id="secInventory">
+        <h2>店內庫存・點貨 <span class="cnt">三店</span></h2>
+        <p class="hint">各店點貨表的庫存快照，與叫貨連動：庫存（點貨）→ 叫量（基準量 − 現有）→ 實際叫貨紀錄。</p>
+        <div class="status-card">
+          <b>三店點貨表尚未接入。</b>整合框架已完成：一店點貨總表已先接入 CEO 主版（2026-12-02 快照，後廚／中場／外場共 167 項），同一個接法套到三店即可。三店點貨表的分享連結給到之後，這裡會顯示：
+          <ul>
+            <li>後廚／中場／外場分區的逐項庫存，品項可搜尋</li>
+            <li>長備庫存、週一／週四兩次盤點與每週用量，照點貨表原文呈現</li>
+            <li>庫存為 0 的品項以紅字標示，方便叫貨前先檢查</li>
+            <li>每週二、週五自動抓最新一版留快照，之後可回看用量變化</li>
+          </ul>
+        </div>
+        <p class="src-note">在點貨表接入前，三店叫貨請照上方叫貨單牌價與叫貨表單操作；庫存數字不會在本頁出現推測值。</p>
       </section>
 
       <footer class="page">HOJA 三店 ・ 店長查閱用</footer>
@@ -912,6 +1011,37 @@
         document.getElementById("orderSearch").addEventListener("input", (e) => { query = e.target.value; renderOrder(); });
         renderChips();
         renderOrder();
+      })();
+    </script>
+
+    <script>
+      (function () {
+        var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+        var fmtCAD = function (n) { return n == null ? "—" : "$" + Number(n).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+        /* 三店叫貨紀錄：與 CEO 主版同一份 HOJA 叫貨資料庫擷取（2026-12-02），本頁只保留三店。
+           擷取時資料庫僅 1 筆一店測試單，三店為 0 筆，故陣列為空、頁面顯示尚無紀錄狀態。 */
+        var ORDREC_META = { generatedAt: "2026-12-02", store: "三店" };
+        var ORDREC_RECORDS = [];
+        function renderOrdRec() {
+          document.getElementById("ordRecCount").textContent = "共 " + ORDREC_RECORDS.length + " 筆";
+          var html = "";
+          ORDREC_RECORDS.forEach(function (r) {
+            html += '<div class="orcard"><div class="orcard-head"><span class="od">' + esc(r.submittedAt) + '</span><span class="ov">' + esc(r.vendor) + "</span>"
+              + (r.test ? '<span class="test-tag">測試單</span>' : "")
+              + '<span class="ot"><small>預估金額</small>' + fmtCAD(r.estTotal) + "</span></div>"
+              + '<div class="or-meta">叫貨人：' + esc(r.orderedBy) + " · 共 " + r.itemCount + " 項</div>"
+              + '<div class="ritem-head"><span>品項</span><span>數量</span><span>單價</span><span>小計</span></div>';
+            r.items.forEach(function (it) {
+              html += '<div class="ritem"><span class="rin">' + esc(it.item) + '</span><span class="riq">' + String(it.qty) + (it.unit ? " " + esc(it.unit) : "") + '</span><span class="riq">' + (it.price == null ? "—" : "$" + Number(it.price).toFixed(2)) + '</span><span class="ris">' + (it.price == null ? "—" : "$" + (Number(it.price) * it.qty).toFixed(2)) + "</span></div>";
+            });
+            html += "</div>";
+          });
+          document.getElementById("ordRecList").innerHTML = html;
+          document.getElementById("ordRecEmpty").style.display = ORDREC_RECORDS.length ? "none" : "block";
+          document.getElementById("ordRecResult").textContent = ORDREC_RECORDS.length ? ("顯示 " + ORDREC_RECORDS.length + " 筆三店叫貨紀錄") : "";
+          document.getElementById("ordRecNote").textContent = "資料擷取：" + ORDREC_META.generatedAt + "。金額為依叫貨牌價計算的預估值，實際以廠商發票為準。";
+        }
+        renderOrdRec();
       })();
     </script>
 
