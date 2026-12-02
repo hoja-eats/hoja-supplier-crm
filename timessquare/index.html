@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant">
-  <head><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HOJA Times Sq"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+  <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
@@ -221,6 +221,72 @@
       .order-noprice { color: var(--ink-3); }
       footer.page-foot { margin-top: 40px; color: var(--ink-3); font-size: .8rem; text-align: center; }
 
+
+      /* ---------- top nav / integration ---------- */
+      .topnav {
+        position: sticky; top: 0; z-index: 30; display: flex; gap: 6px; overflow-x: auto;
+        background: var(--bg); padding: 10px 2px; margin: -6px -2px 14px;
+        scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      }
+      .topnav::-webkit-scrollbar { display: none; }
+      .topnav a {
+        flex: none; text-decoration: none; color: var(--ink-2); background: var(--surface);
+        border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px;
+        font-size: .88rem; font-weight: 700; min-height: 2.25rem; display: inline-flex; align-items: center;
+      }
+      .topnav a:active, .topnav a:hover { color: var(--accent); border-color: var(--accent); }
+      section[id] { scroll-margin-top: 64px; }
+      .cta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; }
+      .cta-btn {
+        display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+        background: var(--accent); color: var(--accent-ink); font-weight: 900;
+        border-radius: 10px; padding: 9px 18px; font-size: .95rem; min-height: 2.5rem;
+      }
+      .cta-note { color: var(--ink-2); font-size: .85rem; }
+      .flow-line { color: var(--ink-2); font-size: .88rem; margin: 0 0 14px; }
+      .flow-line b { color: var(--ink); }
+      /* par block */
+      .par-block { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+      .par-head {
+        width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+        background: none; border: 0; cursor: pointer; color: inherit; text-align: left; padding: 13px 16px; min-height: 0;
+      }
+      .par-head .par-name { font-size: 1rem; font-weight: 900; }
+      .par-head .par-meta { color: var(--ink-3); font-size: .82rem; }
+      .par-chev { margin-left: auto; color: var(--ink-3); font-size: .8rem; transition: transform .18s ease; }
+      .par-block.open .par-chev { transform: rotate(180deg); }
+      .par-body { display: none; padding: 0 16px 12px; }
+      .par-block.open .par-body { display: block; }
+      .par-vendor { font-size: .92rem; font-weight: 900; margin: 14px 0 2px; color: var(--accent); }
+      .par-vendor span { color: var(--ink-3); font-weight: 400; font-size: .8rem; margin-left: 6px; }
+      td.par-val { font-weight: 900; color: var(--accent); }
+      /* status / empty cards */
+      .status-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 16px 18px;
+      }
+      .status-card h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 900; }
+      .status-card p { margin: 0 0 8px; color: var(--ink-2); font-size: .9rem; }
+      .status-card p:last-child { margin-bottom: 0; }
+      .status-tag {
+        display: inline-block; font-size: .74rem; font-weight: 900; padding: 2px 10px; border-radius: 999px;
+        background: var(--amber-soft); color: var(--amber); margin-bottom: 10px;
+      }
+      .status-tag.live { background: var(--down-soft); color: var(--down); }
+      .struct-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .struct-chips span {
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2);
+        border-radius: 8px; padding: 4px 10px; font-size: .82rem;
+      }
+      /* order record cards */
+      .orcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 13px 16px 11px; margin-bottom: 12px; }
+      .orcard-head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+      .orcard-head .od { font-weight: 900; font-variant-numeric: tabular-nums; }
+      .orcard-head .ov { font-weight: 900; font-size: 1.02rem; }
+      .orcard-head .ot { margin-left: auto; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .orcard-head .ot small { color: var(--ink-3); font-weight: 700; font-size: .72rem; margin-right: 5px; }
+      .or-meta { font-size: .84rem; color: var(--ink-2); margin: 2px 0 8px; }
+      .test-tag { display: inline-block; font-size: .7rem; font-weight: 900; background: var(--up-soft); color: var(--up); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
       @media (max-width: 560px) {
         .wrap { padding: 16px 12px 48px; }
         h1 { font-size: 1.32rem; }
@@ -231,15 +297,29 @@
         .chev, .ig-chev, .rcpt-chev { transition: none; }
       }
     </style>
-  </head>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HOJA Times Sq">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
   <body>
     <div class="wrap">
+      <nav class="topnav" aria-label="頁面導覽">
+        <a href="#sec-suppliers">供應商</a>
+        <a href="#sec-latest">最新價格</a>
+        <a href="#sec-price">價格查找</a>
+        <a href="#sec-order">叫貨單・par</a>
+        <a href="#sec-ordrec">叫貨紀錄</a>
+        <a href="#sec-inventory">店內庫存（點貨）</a>
+      </nav>
       <header class="page-head">
         <h1>HOJA 供應商資料庫（店長版・二店）</h1>
-        <p class="head-sub">二店（HOJA Lamb）往來供應商主檔、二店收據紀錄與品項價格。</p>
+        <p class="head-sub">二店（HOJA Lamb）供應商主檔、二店收據紀錄與品項價格；下方整合叫貨系統：叫貨單與 par 基準量、叫貨紀錄、店內庫存（點貨）。成本資料不在店長版（只進 CEO 主版）。</p>
       </header>
 
-      <section aria-labelledby="suppliers-title">
+      <section id="sec-suppliers" aria-labelledby="suppliers-title">
         <h2 class="sec-title" id="suppliers-title">供應商</h2>
         <p class="sec-note">點卡片展開主檔資料、二店收據紀錄（全部筆數）與該廠商價格紀錄；收據列有 ▾ 的，點開可看購買內容（品項明細）。</p>
         <div class="toolbar">
@@ -263,7 +343,7 @@
         </div>
       </section>
 
-      <section aria-labelledby="latest-title">
+      <section id="sec-latest" aria-labelledby="latest-title">
         <h2 class="sec-title" id="latest-title">最新價格總表</h2>
         <p class="sec-note">二店每個品項向各廠商買到的最近一筆價格，叫貨查價用。</p>
         <div class="toolbar">
@@ -282,7 +362,7 @@
         </div>
       </section>
 
-      <section aria-labelledby="price-title">
+      <section id="sec-price" aria-labelledby="price-title">
         <h2 class="sec-title" id="price-title">價格查找</h2>
         <p class="sec-note">二店品項價格紀錄；可依品項比價，或依廠商查看價格歷史。</p>
 
@@ -307,9 +387,13 @@
       </section>
 
 
-      <section aria-labelledby="order-title">
+      <section id="sec-order" aria-labelledby="order-title">
         <h2 class="sec-title" id="order-title">叫貨單</h2>
-        <p class="sec-note">各供應商叫貨單的牌價，叫貨時對照用。</p>
+        <p class="sec-note">二店叫貨目錄（268 項，品項多的廠商已分類）與牌價。實際叫貨用下方叫貨表送出：填現有庫存後，系統依 par 基準量自動算叫量（par − 現有），送出的單會出現在「叫貨紀錄」區。</p>
+        <div class="cta-row">
+          <a class="cta-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html" target="_blank" rel="noopener">開啟二店叫貨表（填單）↗</a>
+          <span class="cta-note">叫貨表送出後寫入「HOJA 叫貨資料庫」，本頁叫貨紀錄同步顯示。</span>
+        </div>
         <div class="toolbar">
           <div class="search-box">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
@@ -319,8 +403,44 @@
         </div>
         <div class="order-wrap" id="order-list"></div>
         <div class="no-results" id="order-empty">沒有符合的品項</div>
+        <div class="par-block" id="par-block">
+          <button class="par-head" id="par-head" aria-expanded="false">
+            <span class="par-name">par 基準量（叫貨基準）</span>
+            <span class="par-meta">二店 134 項草案・點開查看</span>
+            <span class="par-chev" aria-hidden="true">▾</span>
+          </button>
+          <div class="par-body" id="par-body">
+            <p class="sec-note" style="margin:2px 0 6px;">依近 9 週實際採購次數與中位數量推算的草案（2026-12-01），店長 review 後定案並寫入叫貨系統的 par 設定；叫貨時叫量 = par − 現有庫存。</p>
+            <div id="par-list"></div>
+          </div>
+        </div>
       </section>
-      <footer class="page-foot">金額幣別為 CAD；收據紀錄期間 2026-09-29 – 2026-11-28。</footer>
+
+      <section id="sec-ordrec" aria-labelledby="ordrec-title">
+        <h2 class="sec-title" id="ordrec-title">叫貨紀錄</h2>
+        <p class="sec-note">員工用叫貨表送出的實際叫貨單（只列二店）・來源：HOJA 叫貨資料庫・2026-12-02 同步。</p>
+        <div id="ordrec-list"></div>
+        <div class="status-card" id="ordrec-empty">
+          <span class="status-tag">二店尚無紀錄</span>
+          <h3>叫貨紀錄會從這裡長出來</h3>
+          <p>叫貨系統已上線，正式推行後，員工每送出一張叫貨單，這裡就會多一張卡：送出時間、廠商、叫貨人、逐項數量與預估金額。</p>
+          <p>目前叫貨資料庫裡唯一一筆是 2026-12-01 的一店測試單，屬一店、不列入本頁；二店目前 0 筆。</p>
+        </div>
+      </section>
+
+      <section id="sec-inventory" aria-labelledby="inv-title">
+        <h2 class="sec-title" id="inv-title">店內庫存（點貨）</h2>
+        <p class="sec-note">各店點貨表的庫存快照，與叫貨 par 對照：庫存（點貨）→ 叫量（par − 現有）→ 叫貨紀錄，三個數字在同一頁對得起來。</p>
+        <div class="status-card">
+          <span class="status-tag">二店尚未接入</span>
+          <h3>等二店點貨表分享後接入</h3>
+          <p>一店點貨已先在 CEO 主版接入（2026-12-02 快照：後廚／中場／外場共 167 項，每週二、五抓最新版留快照）。二店的點貨表連結尚未收到，收到後比照一店把最新一版接進這一區，不會用估的數字補。</p>
+          <p>接入後會顯示的欄位（照點貨表原樣）：</p>
+          <div class="struct-chips"><span>後廚／中場／外場分區</span><span>長備庫存（par）</span><span>店內庫存（週一）</span><span>店內庫存（週四）</span><span>每週用量</span><span>庫存 0 標示</span></div>
+          <p style="margin-top:10px;">在點貨接入前，二店的叫貨基準先看上方叫貨單區的 <a href="#sec-order">par 基準量（134 項草案）</a>。</p>
+        </div>
+      </section>
+      <footer class="page-foot">金額幣別為 CAD；收據紀錄期間 2026-09-29 – 2026-11-28。叫貨紀錄來源：HOJA 叫貨資料庫（2026-12-02 同步）；par 基準量為 2026-12-01 草案。</footer>
     </div>
 
     <script>
@@ -986,6 +1106,59 @@
       orderSearchEl.addEventListener("input", renderOrder);
       renderOrderChips();
       renderOrder();
+
+      /* ---- integration: par draft + order records (store 2 only) ---- */
+      var PAR_ITEMS = [{"vendor": "BM", "vendorName": "榮進", "item": "豬頸皮丁", "unit": "LB", "orders": 33, "par": 70.0}, {"vendor": "BM", "vendorName": "榮進", "item": "豬腩丁", "unit": "LB", "orders": 33, "par": 20.0}, {"vendor": "BM", "vendorName": "榮進", "item": "去皮羊", "unit": "LB", "orders": 15, "par": 44.0}, {"vendor": "BM", "vendorName": "榮進", "item": "豬頸肉", "unit": "LB", "orders": 10, "par": 36.0}, {"vendor": "BM", "vendorName": "榮進", "item": "有皮草羊", "unit": "LB", "orders": 8, "par": 84.5}, {"vendor": "BM", "vendorName": "榮進", "item": "鴨頸", "unit": "KG", "orders": 4, "par": 8.5}, {"vendor": "BM", "vendorName": "榮進", "item": "鴨血", "unit": "KG", "orders": 3, "par": 18.0}, {"vendor": "CFG", "vendorName": "東海", "item": "冷凍冷水帶殼蝦", "unit": "CS", "orders": 4, "par": 3.0}, {"vendor": "CFG", "vendorName": "東海", "item": "蠔肉", "unit": "PK", "orders": 4, "par": 6.0}, {"vendor": "CHEFCO", "vendorName": "CHEFCO", "item": "不鏽鋼蒸盤", "unit": "PC", "orders": 5, "par": 13.5}, {"vendor": "CHEFCO", "vendorName": "CHEFCO", "item": "不鏽鋼蒸盤蓋(有槽)", "unit": "PC", "orders": 3, "par": 10.0}, {"vendor": "CHEFCO", "vendorName": "CHEFCO", "item": "不鏽鋼蒸盤蓋", "unit": "PC", "orders": 3, "par": 12.0}, {"vendor": "CL", "vendorName": "佳利", "item": "黃金薯條 3kg", "unit": "包", "orders": 10, "par": 2.0}, {"vendor": "CL", "vendorName": "佳利", "item": "薄片甜不辣 3kg", "unit": "包", "orders": 9, "par": 3.0}, {"vendor": "CL", "vendorName": "佳利", "item": "花枝丸 300g", "unit": "包", "orders": 9, "par": 6.0}, {"vendor": "CL", "vendorName": "佳利", "item": "米血糕 大包", "unit": "包", "orders": 8, "par": 2.5}, {"vendor": "CL", "vendorName": "佳利", "item": "大骨粉 1kg", "unit": "包", "orders": 8, "par": 1.0}, {"vendor": "CL", "vendorName": "佳利", "item": "調和白胡椒粉", "unit": "包", "orders": 7, "par": 1.0}, {"vendor": "CL", "vendorName": "佳利", "item": "新竹貢丸 1LB", "unit": "包", "orders": 5, "par": 3.0}, {"vendor": "CL", "vendorName": "佳利", "item": "五香粉 1kg", "unit": "包", "orders": 5, "par": 1.0}, {"vendor": "CL", "vendorName": "佳利", "item": "豆卷 3kg", "unit": "包", "orders": 4, "par": 2.5}, {"vendor": "CL", "vendorName": "佳利", "item": "百頁豆腐塊 3kg", "unit": "包", "orders": 4, "par": 2.5}, {"vendor": "CL", "vendorName": "佳利", "item": "台灣香腸(切) 20LB", "unit": "包", "orders": 3, "par": 1.0}, {"vendor": "FU", "vendorName": "FoodsUp", "item": "Calrose壽司米 40LB", "unit": "箱", "orders": 11, "par": 2.0}, {"vendor": "FU", "vendorName": "FoodsUp", "item": "芥花油 黃桶 16L", "unit": "箱", "orders": 7, "par": 2.0}, {"vendor": "FU", "vendorName": "FoodsUp", "item": "芥花油 16L", "unit": "箱", "orders": 5, "par": 2.0}, {"vendor": "FU", "vendorName": "FoodsUp", "item": "漂白水 4x4L", "unit": "箱", "orders": 3, "par": 1.0}, {"vendor": "FU", "vendorName": "FoodsUp", "item": "水煮蛋 12x12CT", "unit": "箱", "orders": 3, "par": 1.0}, {"vendor": "HS", "vendorName": "海星", "item": "花蛤", "unit": "CS", "orders": 6, "par": 4.0}, {"vendor": "HS", "vendorName": "海星", "item": "印度生鳳尾白蝦", "unit": "CS", "orders": 5, "par": 2.0}, {"vendor": "HT", "vendorName": "華泰", "item": "有皮雞丁", "unit": "LBS", "orders": 41, "par": 22.0}, {"vendor": "HT", "vendorName": "華泰", "item": "豬手", "unit": "LBS", "orders": 41, "par": 60.0}, {"vendor": "HT", "vendorName": "華泰", "item": "雞皮", "unit": "LBS", "orders": 29, "par": 23.0}, {"vendor": "HT", "vendorName": "華泰", "item": "無骨羊肩肉", "unit": "LBS", "orders": 27, "par": 10.5}, {"vendor": "HT", "vendorName": "華泰", "item": "有皮雞腿肉", "unit": "KG", "orders": 26, "par": 10.0}, {"vendor": "HT", "vendorName": "華泰", "item": "有皮羊", "unit": "LBS", "orders": 25, "par": 44.0}, {"vendor": "HT", "vendorName": "華泰", "item": "豬大腸", "unit": "LBS", "orders": 20, "par": 113.5}, {"vendor": "HT", "vendorName": "華泰", "item": "小炒肉", "unit": "LBS", "orders": 18, "par": 11.0}, {"vendor": "HT", "vendorName": "華泰", "item": "切B.A", "unit": "LBS", "orders": 17, "par": 5.0}, {"vendor": "HT", "vendorName": "華泰", "item": "有皮雞丁 2\"", "unit": "LBS", "orders": 16, "par": 22.0}, {"vendor": "HT", "vendorName": "華泰", "item": "雞丁", "unit": "LBS", "orders": 16, "par": 22.0}, {"vendor": "HT", "vendorName": "華泰", "item": "金錢展", "unit": "LBS", "orders": 15, "par": 19.0}, {"vendor": "HT", "vendorName": "華泰", "item": "去皮豬腩", "unit": "LBS", "orders": 14, "par": 11.0}, {"vendor": "HT", "vendorName": "華泰", "item": "扣肉", "unit": "LBS", "orders": 11, "par": 24.0}, {"vendor": "HT", "vendorName": "華泰", "item": "豬腩絲", "unit": "LBS", "orders": 10, "par": 20.0}, {"vendor": "HT", "vendorName": "華泰", "item": "雞骨", "unit": "BOX", "orders": 9, "par": 1.0}, {"vendor": "HT", "vendorName": "華泰", "item": "豬筒骨", "unit": "LBS", "orders": 9, "par": 50.0}, {"vendor": "HT", "vendorName": "華泰", "item": "豬皮丁", "unit": "LBS", "orders": 9, "par": 70.0}, {"vendor": "HT", "vendorName": "華泰", "item": "小圓蹄", "unit": "LBS", "orders": 6, "par": 20.0}, {"vendor": "HT", "vendorName": "華泰", "item": "山羊", "unit": "LBS", "orders": 5, "par": 45.5}, {"vendor": "HT", "vendorName": "華泰", "item": "豬肉碎", "unit": "LBS", "orders": 5, "par": 10.0}, {"vendor": "HT", "vendorName": "華泰", "item": "雞胸肉", "unit": "LBS", "orders": 3, "par": 5.0}, {"vendor": "KH", "vendorName": "國華", "item": "台灣米酒", "unit": "CASE", "orders": 6, "par": 4.0}, {"vendor": "KH", "vendorName": "國華", "item": "松花溏心皮蛋", "unit": "CASE", "orders": 4, "par": 1.0}, {"vendor": "KH", "vendorName": "國華", "item": "可樂果原味(小)", "unit": "CASE", "orders": 4, "par": 6.0}, {"vendor": "KH", "vendorName": "國華", "item": "工研烏醋(業務用)", "unit": "CASE", "orders": 3, "par": 1.0}, {"vendor": "KH", "vendorName": "國華", "item": "義峰黑糖", "unit": "CASE", "orders": 3, "par": 3.0}, {"vendor": "KH", "vendorName": "國華", "item": "黑松沙士(罐裝)", "unit": "CASE", "orders": 3, "par": 2.0}, {"vendor": "PM", "vendorName": "邦記", "item": "高麗菜", "unit": "CS", "orders": 35, "par": 2.0}, {"vendor": "PM", "vendorName": "邦記", "item": "青椒", "unit": "LB", "orders": 35, "par": 3.0}, {"vendor": "PM", "vendorName": "邦記", "item": "紅椒", "unit": "LB", "orders": 35, "par": 3.0}, {"vendor": "PM", "vendorName": "邦記", "item": "南美茄瓜", "unit": "LB", "orders": 30, "par": 10.0}, {"vendor": "PM", "vendorName": "邦記", "item": "蒜子肉", "unit": "LB", "orders": 29, "par": 9.0}, {"vendor": "PM", "vendorName": "邦記", "item": "九層塔", "unit": "LB", "orders": 25, "par": 2.0}, {"vendor": "PM", "vendorName": "邦記", "item": "四季豆", "unit": "LB", "orders": 24, "par": 10.0}, {"vendor": "PM", "vendorName": "邦記", "item": "紅蔥頭(去衣)", "unit": "LB", "orders": 22, "par": 5.0}, {"vendor": "PM", "vendorName": "邦記", "item": "大薑", "unit": "LB", "orders": 21, "par": 5.0}, {"vendor": "PM", "vendorName": "邦記", "item": "滑豆腐 12x700g", "unit": "CS", "orders": 20, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "沙律筍 300g", "unit": "BG", "orders": 20, "par": 3.0}, {"vendor": "PM", "vendorName": "邦記", "item": "紅尖椒", "unit": "LB", "orders": 19, "par": 1.5}, {"vendor": "PM", "vendorName": "邦記", "item": "金針菇 25x200g", "unit": "CS", "orders": 18, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "白蘿蔔", "unit": "LB", "orders": 18, "par": 6.0}, {"vendor": "PM", "vendorName": "邦記", "item": "西芹", "unit": "BD", "orders": 17, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "油菜苗", "unit": "LB", "orders": 16, "par": 20.0}, {"vendor": "PM", "vendorName": "邦記", "item": "富貴花", "unit": "LB", "orders": 15, "par": 10.5}, {"vendor": "PM", "vendorName": "邦記", "item": "辣黃豆醬 800g", "unit": "CN", "orders": 13, "par": 6.0}, {"vendor": "PM", "vendorName": "邦記", "item": "橙", "unit": "EA", "orders": 13, "par": 10.0}, {"vendor": "PM", "vendorName": "邦記", "item": "蔥 48's", "unit": "CS", "orders": 12, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "西蘭花", "unit": "LB", "orders": 12, "par": 5.0}, {"vendor": "PM", "vendorName": "邦記", "item": "勝瓜", "unit": "LB", "orders": 12, "par": 2.5}, {"vendor": "PM", "vendorName": "邦記", "item": "芫茜", "unit": "LB", "orders": 11, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "雞蛋(特大) 180's", "unit": "CS", "orders": 11, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "蠔菇", "unit": "BX", "orders": 10, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "雲吞皮", "unit": "BG", "orders": 10, "par": 3.0}, {"vendor": "PM", "vendorName": "邦記", "item": "檸檬", "unit": "EA", "orders": 9, "par": 5.0}, {"vendor": "PM", "vendorName": "邦記", "item": "皇子菇 24x250g", "unit": "CS", "orders": 9, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "白砂糖 20Kg", "unit": "BG", "orders": 9, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "菠蘿片 5LB", "unit": "CN", "orders": 8, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "唐芹", "unit": "LB", "orders": 8, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "涼瓜", "unit": "LB", "orders": 8, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "紅蘿蔔 10kg/Box", "unit": "BX", "orders": 8, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "指天椒(紅)", "unit": "LB", "orders": 7, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "三色豆", "unit": "BG", "orders": 7, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "鹵水豆乾 12x320g", "unit": "CS", "orders": 7, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "迷你春卷", "unit": "PK", "orders": 6, "par": 3.0}, {"vendor": "PM", "vendorName": "邦記", "item": "麻油 1.65L", "unit": "CN", "orders": 6, "par": 2.0}, {"vendor": "PM", "vendorName": "邦記", "item": "紹菜", "unit": "LB", "orders": 6, "par": 8.0}, {"vendor": "PM", "vendorName": "邦記", "item": "筍絲 6lb", "unit": "CN", "orders": 5, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "洋蔥(大)", "unit": "BG", "orders": 4, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "士多啤梨", "unit": "BX", "orders": 4, "par": 2.0}, {"vendor": "PM", "vendorName": "邦記", "item": "青瓜", "unit": "PC", "orders": 4, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "花雕酒 4x3L", "unit": "CS", "orders": 4, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "冰烏冬 1.25KgX8", "unit": "CS", "orders": 3, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "生粉 50lbs", "unit": "BG", "orders": 3, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "馬蹄片 5lb", "unit": "CN", "orders": 3, "par": 1.0}, {"vendor": "PM", "vendorName": "邦記", "item": "小饅頭 50x21g", "unit": "PK", "orders": 3, "par": 2.0}, {"vendor": "PM", "vendorName": "邦記", "item": "紅蔥頭", "unit": "LB", "orders": 3, "par": 5.0}, {"vendor": "PM", "vendorName": "邦記", "item": "蕃茄 6x6", "unit": "LB", "orders": 3, "par": 4.0}, {"vendor": "PM", "vendorName": "邦記", "item": "蒜粉 5lb", "unit": "LB", "orders": 3, "par": 5.0}, {"vendor": "SX", "vendorName": "松盛", "item": "Fuze 檸檬茶", "unit": "CS", "orders": 16, "par": 3.0}, {"vendor": "SX", "vendorName": "松盛", "item": "Hoja 紙盒 #8", "unit": "CS", "orders": 10, "par": 1.0}, {"vendor": "SX", "vendorName": "松盛", "item": "Canada Dry 薑汁汽水", "unit": "CS", "orders": 10, "par": 1.0}, {"vendor": "SX", "vendorName": "松盛", "item": "圓膠盒 1700ml", "unit": "CS", "orders": 6, "par": 1.0}, {"vendor": "SX", "vendorName": "松盛", "item": "白餐巾 2ply", "unit": "CS", "orders": 6, "par": 1.0}, {"vendor": "SX", "vendorName": "松盛", "item": "Hoja 紙盒 #1", "unit": "CS", "orders": 4, "par": 1.0}, {"vendor": "SX", "vendorName": "松盛", "item": "紙湯杯 12oz", "unit": "CS", "orders": 3, "par": 1.0}, {"vendor": "SX", "vendorName": "松盛", "item": "紙湯杯蓋 12-32oz", "unit": "CS", "orders": 3, "par": 1.0}, {"vendor": "SX", "vendorName": "松盛", "item": "Jumbo 廁紙", "unit": "CS", "orders": 3, "par": 1.0}, {"vendor": "SX", "vendorName": "松盛", "item": "無糖可樂", "unit": "CS", "orders": 3, "par": 1.0}, {"vendor": "SX", "vendorName": "松盛", "item": "黑色丁腈手套 S", "unit": "BOX", "orders": 3, "par": 1.0}, {"vendor": "UO", "vendorName": "合一", "item": "泰國酸菜 350g*36", "unit": "", "orders": 14, "par": 3.0}, {"vendor": "UO", "vendorName": "合一", "item": "白醋 5L*4", "unit": "", "orders": 10, "par": 1.0}, {"vendor": "UO", "vendorName": "合一", "item": "西班牙洋蔥 50lb", "unit": "箱", "orders": 9, "par": 1.0}, {"vendor": "UO", "vendorName": "合一", "item": "豬大腸 10kg", "unit": "", "orders": 9, "par": 3.0}, {"vendor": "UO", "vendorName": "合一", "item": "小米辣(紅)", "unit": "LB", "orders": 8, "par": 6.5}, {"vendor": "UO", "vendorName": "合一", "item": "小米辣(綠)", "unit": "LB", "orders": 7, "par": 8.0}, {"vendor": "UO", "vendorName": "合一", "item": "豬大腸 13.6kg", "unit": "", "orders": 5, "par": 3.0}, {"vendor": "UO", "vendorName": "合一", "item": "花雕廚用酒 10L", "unit": "", "orders": 3, "par": 1.0}, {"vendor": "UO", "vendorName": "合一", "item": "白砂糖 20kg", "unit": "", "orders": 3, "par": 1.0}, {"vendor": "UO", "vendorName": "合一", "item": "土豆澱粉 50lb", "unit": "", "orders": 3, "par": 1.0}, {"vendor": "WH", "vendorName": "文豪", "item": "金蘭醬油", "unit": "箱", "orders": 8, "par": 3.0}, {"vendor": "WH", "vendorName": "文豪", "item": "金蘭油膏", "unit": "箱", "orders": 8, "par": 2.0}, {"vendor": "WH", "vendorName": "文豪", "item": "蕃薯粉(木薯粉)", "unit": "箱", "orders": 8, "par": 1.5}, {"vendor": "WH", "vendorName": "文豪", "item": "蕃薯粉", "unit": "箱", "orders": 6, "par": 2.0}];
+      var parListEl = document.getElementById("par-list");
+      var parVendors = [];
+      PAR_ITEMS.forEach(function (r) {
+        var v = null;
+        for (var i = 0; i < parVendors.length; i++) {
+          if (parVendors[i].name === r.vendorName) { v = parVendors[i]; break; }
+        }
+        if (!v) { v = { name: r.vendorName, code: r.vendor, items: [] }; parVendors.push(v); }
+        v.items.push(r);
+      });
+      (function renderPar() {
+        var html = "";
+        parVendors.forEach(function (v) {
+          html += '<p class="par-vendor">' + esc(v.name) + "<span>共 " + v.items.length + " 項</span></p>"
+            + '<table class="rows"><thead><tr><th>品項</th><th>單位</th><th class="num">近 9 週次數</th><th class="num">par 基準量</th></tr></thead><tbody>';
+          v.items.forEach(function (r) {
+            var parTxt = (r.par % 1 === 0) ? String(r.par) : String(r.par);
+            html += "<tr><td>" + esc(r.item) + '</td><td>' + esc(r.unit || "") + '</td><td class="num">' + r.orders + '</td><td class="num par-val">' + parTxt + "</td></tr>";
+          });
+          html += "</tbody></table>";
+        });
+        parListEl.innerHTML = html;
+      })();
+      var parHeadEl = document.getElementById("par-head");
+      var parBlockEl = document.getElementById("par-block");
+      parHeadEl.addEventListener("click", function () {
+        var open = parBlockEl.classList.toggle("open");
+        parHeadEl.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      if (location.hash === "#par-block") { parBlockEl.classList.add("open"); parHeadEl.setAttribute("aria-expanded", "true"); }
+
+      var ORDER_RECORDS = [];
+      (function renderOrdRec() {
+        var listEl = document.getElementById("ordrec-list");
+        var emptyEl = document.getElementById("ordrec-empty");
+        if (!ORDER_RECORDS.length) { listEl.innerHTML = ""; emptyEl.style.display = ""; return; }
+        emptyEl.style.display = "none";
+        var html = "";
+        ORDER_RECORDS.forEach(function (r) {
+          html += '<div class="orcard"><div class="orcard-head"><span class="od">' + esc(r.submittedAt) + '</span><span class="ov">' + esc(r.vendor) + "</span>"
+            + (r.test ? '<span class="test-tag">測試單</span>' : "")
+            + '<span class="ot"><small>預估金額</small>' + fmtMoney(r.estTotal) + "</span></div>"
+            + '<p class="or-meta">叫貨人：' + esc(r.orderedBy || "—") + "・共 " + r.itemCount + ' 項</p><table class="rows"><tbody>';
+          r.items.forEach(function (it) {
+            html += "<tr><td>" + esc(it.item) + '</td><td>' + esc(it.unit || "") + '</td><td class="num">' + it.qty + '</td><td class="num">' + (it.price == null ? '<span class="no-amt">—</span>' : fmtMoney(it.price * it.qty)) + "</td></tr>";
+          });
+          html += "</tbody></table></div>";
+        });
+        listEl.innerHTML = html;
+      })();
     </script>
   </body>
 </html>
