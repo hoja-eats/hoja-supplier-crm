@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant">
-  <head><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HOJA FMP"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+  <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
@@ -297,6 +297,92 @@
       }
       .order-unit { color: var(--ink-2); font-size: .88rem; white-space: nowrap; }
       .order-noprice { color: var(--ink-3); white-space: nowrap; }
+
+      /* ── 區塊導覽 ─────────────────────── */
+      .sec-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 2px 4px; }
+      .sec-nav a {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+        border-radius: 999px; padding: 6px 14px; font-size: .9rem; text-decoration: none;
+        min-height: 2.25rem; display: inline-flex; align-items: center;
+      }
+      .sec-nav a.hot { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+      section.lookup, section.group { scroll-margin-top: 16px; }
+
+      /* ── 叫貨紀錄 ─────────────────────── */
+      .order-form-card {
+        background: var(--accent-soft); border: 1px solid var(--line); border-radius: 12px;
+        padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+      }
+      .order-form-card .of-title { font-weight: 700; font-size: 1.02rem; }
+      .order-form-card .of-desc { color: var(--ink-2); font-size: .92rem; margin-top: 2px; }
+      .order-form-btn {
+        display: inline-block; margin-top: 10px; background: var(--accent); color: #fff;
+        font-weight: 700; text-decoration: none; border-radius: 10px; padding: 10px 20px;
+        min-height: 2.75rem; line-height: 1.55;
+      }
+      .orcard {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 13px 16px 11px; box-shadow: var(--shadow); margin-bottom: 12px;
+      }
+      .orcard-head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+      .orcard-head .od { font-weight: 700; font-variant-numeric: tabular-nums; }
+      .orcard-head .ov { font-weight: 700; font-size: 1.05rem; }
+      .orcard-head .ot { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .orcard-head .ot small { color: var(--ink-3); font-weight: 400; font-size: .78rem; margin-right: 5px; }
+      .pill {
+        background: var(--surface-2); color: var(--ink-2); font-size: .78rem; font-weight: 700;
+        padding: 1px 9px; border-radius: 999px; white-space: nowrap;
+      }
+      .test-tag {
+        background: var(--up-bg); color: var(--up); font-size: .72rem; font-weight: 700;
+        padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+      }
+      .or-meta { color: var(--ink-2); font-size: .88rem; margin: 3px 0 9px; }
+      .ritem-head, .ritem {
+        display: grid; grid-template-columns: 1fr 74px 64px 76px; gap: 8px; align-items: baseline;
+      }
+      .ritem-head {
+        font-size: .78rem; color: var(--ink-3); font-weight: 600;
+        padding-bottom: 4px; border-bottom: 1px dashed var(--line);
+      }
+      .ritem-head span:nth-child(n+2), .ritem .riq, .ritem .ris { text-align: right; }
+      .ritem { font-size: .92rem; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+      .ritem:last-child { border-bottom: 0; }
+      .ritem .rin { font-weight: 700; min-width: 0; }
+      .ritem .riq, .ritem .ris { font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .ritem .ris { font-weight: 700; }
+      @media (max-width: 480px) {
+        .ritem-head, .ritem { grid-template-columns: 1fr 62px 54px 66px; gap: 6px; }
+      }
+
+      /* ── 店內庫存（點貨） ─────────────── */
+      .inv-zone { font-size: 1.08rem; margin: 22px 2px 8px; }
+      .inv-zone:first-of-type { margin-top: 8px; }
+      .inv-group-title { font-size: .95rem; color: var(--ink-2); margin: 14px 2px 6px; }
+      .inv-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 4px 16px 8px; box-shadow: var(--shadow); margin-bottom: 12px; overflow: hidden;
+      }
+      table.inv-table th { color: var(--ink-3); font-weight: 600; font-size: .8rem; }
+      table.inv-table td.inv-name { font-weight: 700; }
+      table.inv-table td.zero { color: var(--up); font-weight: 700; }
+      .inv-result { color: var(--ink-2); font-size: .92rem; margin: 0 2px 10px; }
+      @media (max-width: 760px) {
+        .inv-card { padding: 4px 12px 8px; }
+        table.inv-table thead { display: none; }
+        table.inv-table, table.inv-table tbody, table.inv-table tr, table.inv-table td { display: block; }
+        table.inv-table tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+        table.inv-table tr:last-child { border-bottom: 0; }
+        table.inv-table td { border-bottom: 0; padding: 2px 0; }
+        table.inv-table tbody td:not(.inv-name) {
+          display: flex; justify-content: space-between; align-items: baseline; gap: 14px; text-align: right;
+        }
+        table.inv-table tbody td:not(.inv-name)::before {
+          content: attr(data-l); font-weight: 600; font-size: .8rem; color: var(--ink-3);
+          flex: none; text-align: left;
+        }
+        table.inv-table td.inv-name { font-size: 1rem; padding-bottom: 4px; }
+      }
       footer.page-foot {
         margin-top: 44px; color: var(--ink-3); font-size: .84rem; text-align: center;
       }
@@ -304,14 +390,29 @@
         .card-foot .chev, .item-head .chev, .other-head .chev, .rec-chev { transition: none; }
       }
     </style>
-  </head>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HOJA FMP">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
   <body>
     <div class="wrap">
       <header class="page-head">
         <h1>HOJA 供應商資料庫<span class="store-tag">店長版・一店</span></h1>
       </header>
 
-      <div class="toolbar">
+      <nav class="sec-nav" aria-label="區塊導覽">
+        <a href="#suppliersTop">供應商主檔</a>
+        <a href="#priceLookup">價格查找</a>
+        <a href="#orderSheet">叫貨單</a>
+        <a class="hot" href="#orderRecords">叫貨紀錄</a>
+        <a class="hot" href="#storeInventory">店內庫存（點貨）</a>
+        <a href="#latestPrices">最新價格總表</a>
+      </nav>
+
+      <div class="toolbar" id="suppliersTop">
         <div class="search-box">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
           <input id="supplierSearch" type="search" placeholder="搜尋供應商名稱、英文名、品項…" aria-label="搜尋供應商" />
@@ -322,7 +423,7 @@
       <main id="supplierGroups"></main>
       <div class="no-result" id="supplierNoResult" hidden>找不到符合的供應商</div>
 
-      <section class="lookup" aria-labelledby="lookupTitle">
+      <section class="lookup" id="priceLookup" aria-labelledby="lookupTitle">
         <h2 id="lookupTitle">價格查找</h2>
         <div class="alerts" id="priceAlerts"></div>
 
@@ -346,7 +447,7 @@
         </div>
       </section>
 
-      <section class="lookup" aria-labelledby="orderTitle">
+      <section class="lookup" id="orderSheet" aria-labelledby="orderTitle">
         <h2 id="orderTitle">叫貨單</h2>
         <p class="latest-note">各供應商叫貨單的牌價，叫貨時對照用。</p>
         <div class="chips" id="orderChips" role="group" aria-label="叫貨廠商篩選" style="margin:0 0 12px;"></div>
@@ -358,7 +459,33 @@
         <div class="no-result" id="orderNoResult" hidden>沒有符合的品項</div>
       </section>
 
-      <section class="lookup" aria-labelledby="latestTitle">
+<section class="lookup" id="orderRecords" aria-labelledby="ordRecTitle">
+        <h2 id="ordRecTitle">叫貨紀錄</h2>
+        <p class="latest-note">一店透過叫貨表送出的叫貨單，都會彙整在這裡（來源：HOJA 叫貨資料庫）。</p>
+        <div class="order-form-card">
+          <div class="of-title">填寫叫貨單（一店叫貨表）</div>
+          <div class="of-desc">叫貨表已內建基準量（par），填入現有庫存後自動算出叫貨量；送出後，紀錄會同步回這一區。</div>
+          <a class="order-form-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/fmp/order.html" target="_blank" rel="noopener">開啟叫貨表 →</a>
+        </div>
+        <div id="ordRecList"></div>
+        <div class="no-result" id="ordRecEmpty" hidden>一店目前還沒有叫貨紀錄</div>
+        <p class="latest-note" id="ordRecNote"></p>
+      </section>
+
+      <section class="lookup" id="storeInventory" aria-labelledby="invTitle">
+        <h2 id="invTitle">店內庫存（點貨）</h2>
+        <p class="latest-note" id="invMeta"></p>
+        <div class="chips" id="invChips" role="group" aria-label="點貨區域篩選" style="margin:0 0 12px;"></div>
+        <div class="search-box" style="margin-bottom:14px;">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+          <input id="invSearch" type="search" placeholder="搜尋品項…（例：麵線、罐頭、紙碗）" aria-label="搜尋庫存品項" />
+        </div>
+        <p class="inv-result" id="invResult"></p>
+        <div id="invGroups"></div>
+        <div class="no-result" id="invEmpty" hidden>沒有符合的品項，換個關鍵字試試</div>
+      </section>
+
+      <section class="lookup" id="latestPrices" aria-labelledby="latestTitle">
         <h2 id="latestTitle">最新價格總表</h2>
         <p class="latest-note">一店每個品項的最新一筆價格（共 <span id="latestCount"></span> 項），叫貨查價用。</p>
         <div class="search-box" style="margin-bottom:14px;">
@@ -385,7 +512,7 @@
         </div>
       </section>
 
-      <footer class="page-foot">資料範圍：一店（Hoja Mi-Sua, Markham）</footer>
+      <footer class="page-foot">資料範圍：一店（Hoja Mi-Sua, Markham）<br>叫貨紀錄來源：HOJA 叫貨資料庫・店內庫存來源：1店點貨總表（2026-12-02 快照）</footer>
     </div>
 
     <script>
@@ -991,6 +1118,137 @@
         renderOrderChips();
         renderOrder();
         renderOther();
+      })();
+    </script>
+
+    <script>
+      var INTEGRATION_FMP = {"generatedAt":"2026-12-02","orderRecords":[{"submittedAt":"2026-12-01 15:38:36","store":"一店","vendor":"佳利","orderedBy":"Erica","items":[{"item":"花枝丸 300g","unit":"包","qty":7,"price":330},{"item":"台灣香腸(切) 20LB","unit":"包","qty":1,"price":150},{"item":"肉羹 5Lb","unit":"包","qty":2,"price":42},{"item":"大麥紅茶 60g*10","unit":"包","qty":1,"price":12}],"itemCount":4,"estTotal":2556.0,"test":true}],"inventory":{"store":"一店","date":"2026-12-02","source":"1店點貨總表 (Google Sheet 1KdBskR5-rHBqudEUYGnDCn80tRB2bPj2z-hUga_eES0)","zones":[{"zone":"後廚","groups":[{"title":"生鮮","cols":["原料","長備庫存","店內庫存"],"items":[{"item":"油菜苗","par":"1包(5磅）","stock":"3"},{"item":"蒜頭","par":"1.5袋","stock":"2"},{"item":"蔥","par":"4把","stock":"0"},{"item":"生薑","par":"2大根","stock":"多"},{"item":"香菜","par":"5把","stock":"6"},{"item":"九層塔","par":"2袋","stock":"2"},{"item":"白蘿蔔","par":"6條","stock":"7"},{"item":"貢丸 7份/包","par":"5包","stock":"多"},{"item":"洋蔥","par":"0.1顆","stock":"0.4"},{"item":"日昇板豆腐12盒","par":"19盒","stock":"6"},{"item":"日昇藍盒豆腐12盒","par":"9盒","stock":"3"},{"item":"醃黃蘿蔔","par":"2袋","stock":"2"},{"item":"無糖濃豆漿","par":"9瓶","stock":"6"},{"item":"翠宏香辣蘸料","par":"0.2袋","stock":"0.6"},{"item":"老抽","par":"0.1罐","stock":"1"},{"item":"鹽","par":"0.5盒","stock":"1"},{"item":"細蕃薯粉 4包/盒","par":"0.5盒","stock":"2"},{"item":"味精","par":"0.2袋","stock":"0.4"},{"item":"花椒油 350ml","par":"0.1罐","stock":"1"},{"item":"柚子醬1kg","par":"2瓶","stock":"1"},{"item":"日本角屋芝麻油","par":"0.1罐","stock":"0.2"},{"item":"柴魚片","par":"0.1袋","stock":"0.6"},{"item":"蝦片","par":"2盒","stock":"5"},{"item":"豬頸骨1包/磅","par":"4袋","stock":"6"},{"item":"蝦子14隻/盒/2.5份","par":"9盒","stock":"4"},{"item":"蚵仔42顆/包/6份","par":"5包","stock":"23"},{"item":"扇貝60顆/包/15份","par":"0.5包","stock":"3"},{"item":"青口40顆/盒/10份","par":"3盒","stock":"4"},{"item":"蟹柳條 袋/18份","par":"2袋","stock":"1"},{"item":"炸油","par":"1.5桶","stock":"3"},{"item":"米 40磅/袋","par":"0.6桶","stock":"0.8"},{"item":"雞蛋6排/箱","par":"1箱","stock":"1.8"},{"item":"皮蛋 24盒/箱","par":"12盒","stock":"3"},{"item":"台式泡菜60份","par":"2圓鐵盆","stock":"3.5"},{"item":"柚香蘿蔔40份","par":"2綠蓋盒","stock":"5"},{"item":"七辣醬","par":"0.3盆","stock":"0.5"},{"item":"酸菜6kg/盆/400份","par":"1盆","stock":"2"},{"item":"滷肉 50份/盆","par":"7盆","stock":"8"},{"item":"大腸25份/包1.5kg","par":"6包","stock":"10"},{"item":"鹽酥雞25磅/盆","par":"50磅","stock":"40"},{"item":"滷豆腐20顆/盆","par":"20顆","stock":"30"},{"item":"滷蛋50顆/盆","par":"150顆","stock":"150"},{"item":"豬腳15份/盆","par":"2盆","stock":"4盆"},{"item":"點貨人簽名：","par":"香香","stock":""},{"item":"日期：","par":"2026/12月1号","stock":""},{"item":"時間：","par":"17點","stock":""},{"item":"共42樣items","par":"","stock":""}]},{"title":"冷凍・乾貨","cols":["原料","長備庫存","店內庫存(一)","店內庫存(四)"],"items":[{"item":"香腸 20磅 80/箱","par":"4箱","mon":"3","thu":"2"},{"item":"肉羹 5磅/袋","par":"14袋","mon":"8","thu":"10"},{"item":"鱈魚甜不辣 3kg","par":"4袋","mon":"3.2","thu":"4包大1包小"},{"item":"花枝丸(小包)","par":"40包","mon":"21","thu":"12"},{"item":"地瓜條 3kg","par":"6袋","mon":"0.4","thu":"5"},{"item":"五香粉","par":"0.5包","mon":"0.9","thu":"1"},{"item":"第一家胡椒鹽","par":"0.5盒","mon":"3.1","thu":"1.5"},{"item":"調和白胡椒粉","par":"0.5袋","mon":"0.4","thu":"0.5"},{"item":"梅子粉","par":"0.8包","mon":"1.6","thu":"0.8"},{"item":"大骨粉 1kg","par":"0.2罐","mon":"0.2","thu":"1"},{"item":"洋蔥粉","par":"1罐","mon":"1.2","thu":"1.3"},{"item":"Allen's白醋","par":"1罐","mon":"2","thu":"1.5"},{"item":"烤白胡椒粉","par":"0.6罐","mon":"0.8","thu":"0.9"},{"item":"蒜粉","par":"1罐","mon":"1.3","thu":"1.7"},{"item":"蕃茄醬","par":"0.5罐","mon":"2.9","thu":"2"},{"item":"透明捲袋12\"*20\"","par":"0.1包","mon":"1.5","thu":"1.5"},{"item":"外賣油紙袋","par":"0.3箱","mon":"0.2","thu":"0.5"},{"item":"保鮮膜(小)11\"","par":"0.1盒","mon":"0.8","thu":"1"},{"item":"保鮮膜(大)17''","par":"0.2","mon":"0.3","thu":"1"},{"item":"竹籤6\" 15cm","par":"4袋","mon":"8","thu":"2"},{"item":"綠油紙","par":"0.2盒","mon":"0.7","thu":"0"},{"item":"工研烏醋 5L  4罐/箱","par":"0.8罐","mon":"1.2","thu":"1"},{"item":"油蔥酥","par":"4包","mon":"4包","thu":"6"},{"item":"柴魚粉","par":"1袋","mon":"2","thu":"2包"},{"item":"紅麵線6包/箱","par":"18包","mon":"0.3箱","thu":"1.2箱"},{"item":"勾兌粉4包/箱","par":"4包","mon":"6","thu":"5"},{"item":"鐵人牌蕃薯粉20包","par":"1箱","mon":"1箱4包","thu":"0.6箱"},{"item":"馬玉山蕃薯粉20包(綠)","par":"1箱","mon":"1.3箱","thu":"14包"},{"item":"金蘭醬油4罐/箱","par":"1罐","mon":"1.7","thu":"2瓶"},{"item":"金蘭醬油膏4罐/箱","par":"1罐","mon":"0.9","thu":"1"},{"item":"台灣米酒4罐/箱","par":"1罐","mon":"0.9","thu":"1"},{"item":"共32樣items","par":"","mon":"","thu":""}]}]},{"zone":"中場","groups":[{"title":"","cols":["原料","長備庫存","店內庫存(一)","店內庫存(四)","每週用量","備註"],"items":[{"item":"有機薑","par":"1kg","mon":"0","thu":"0","weekly":"2","note":""},{"item":"C2紅茶","par":"0.3袋","mon":"1.2","thu":"0.4","weekly":"3000g","note":""},{"item":"茉莉綠茶","par":"0.1袋","mon":"0.5","thu":"0.6","weekly":"300g","note":""},{"item":"冬瓜磚 1箱20塊","par":"28塊","mon":"23","thu":"35","weekly":"28","note":""},{"item":"大麥紅茶","par":"4包","mon":"3","thu":"3","weekly":"3.5","note":""},{"item":"珍珠3kg","par":"2袋","mon":"1","thu":"2","weekly":"2","note":""},{"item":"蒟蒻粉1000g","par":"0.5袋","mon":"0.6","thu":"0.7","weekly":"450g","note":""},{"item":"波波球/寒天","par":"3袋","mon":"2","thu":"4","weekly":"4","note":""},{"item":"奶精粉","par":"20包","mon":"29","thu":"11","weekly":"20","note":""},{"item":"芋圓","par":"10包","mon":"5","thu":"10","weekly":"8","note":""},{"item":"蕃薯圓","par":"10包","mon":"6","thu":"11","weekly":"8","note":""},{"item":"黑松沙士","par":"12罐","mon":"18","thu":"18","weekly":"20","note":""},{"item":"蘋果西打","par":"18罐","mon":"6","thu":"18","weekly":"25","note":""},{"item":"日正黑糖","par":"3包","mon":"12","thu":"15","weekly":"6","note":""},{"item":"紅豆罐頭","par":"4罐","mon":"2","thu":"2","weekly":"3","note":"3"},{"item":"芋頭罐頭","par":"5罐","mon":"1","thu":"2","weekly":"6","note":"3"},{"item":"薏仁罐頭","par":"4罐","mon":"2","thu":"2","weekly":"2","note":"2"},{"item":"綠豆罐頭","par":"2罐","mon":"1","thu":"1","weekly":"","note":"1"},{"item":"紅花豆罐頭","par":"2罐","mon":"0","thu":"1","weekly":"2","note":"1"},{"item":"花生罐頭","par":"4罐","mon":"1","thu":"2","weekly":"2","note":"2"},{"item":"豆花粉150包/箱","par":"40包","mon":"150","thu":"150","weekly":"35","note":""},{"item":"蔗糖6.8kg","par":"0.2桶","mon":"0.4","thu":"0.5","weekly":"10kg","note":""},{"item":"白糖","par":"0.3桶","mon":"0.4","thu":"0.4","weekly":"2kg","note":""},{"item":"熱飲杯16oz","par":"1條","mon":"1","thu":"1","weekly":"","note":""},{"item":"熱飲杯蓋16oz","par":"1條","mon":"4","thu":"3","weekly":"","note":""},{"item":"PET 杯子500ml","par":"20條","mon":"20","thu":"7","weekly":"20","note":""},{"item":"PET杯蓋500ml","par":"20條","mon":"24","thu":"11","weekly":"20","note":""},{"item":"牙籤","par":"1排","mon":"0","thu":"0","weekly":"","note":""},{"item":"點貨人簽名：","par":"","mon":"Sophie","thu":"Tia","weekly":"","note":""},{"item":"日期：","par":"","mon":"2026/11/30","thu":"2026/11/26","weekly":"","note":""},{"item":"時間：","par":"","mon":"下午 2:26","thu":"下午 2:22:00","weekly":"","note":""},{"item":"共27樣items","par":"","mon":"","thu":"","weekly":"","note":""}]}]},{"zone":"外場","groups":[{"title":"","cols":["原料","長備庫存","店內庫存(一)","店內庫存(四)","每週用量","備註"],"items":[{"item":"外賣紙碗750ml/6條","par":"8條","mon":"14","thu":"10","weekly":"20","note":"四箱一個禮拜，補到三箱左右"},{"item":"外賣紙碗500ml/6條","par":"6條","mon":"9","thu":"15","weekly":"10","note":"三箱一個禮拜"},{"item":"外賣紙碗蓋12條","par":"12條","mon":"9","thu":"6","weekly":"20","note":"補到四到五箱"},{"item":"外賣紙方盒#1","par":"4條","mon":"5","thu":"6","weekly":"5","note":"一箱24條"},{"item":"外賣小菜盒8oz 1000ct 20*50","par":"10條","mon":"5","thu":"5","weekly":"4","note":""},{"item":"外賣小菜蓋子8oz","par":"10條","mon":"7","thu":"8","weekly":"4","note":""},{"item":"一次性黑手套(L)/10盒","par":"3盒","mon":"5","thu":"7","weekly":"2","note":""},{"item":"一次性黑手套(M)/10盒","par":"3盒","mon":"9","thu":"10","weekly":"2","note":""},{"item":"一次性黑手套(S)/10盒","par":"2盒","mon":"1","thu":"2","weekly":"0.4","note":""},{"item":"黑垃圾袋(大)30\"*38\"","par":"0.5箱","mon":"0.5","thu":"1","weekly":"","note":""},{"item":"黑垃圾袋(小)26“*36”","par":"0.3箱","mon":"1","thu":"1","weekly":"","note":""},{"item":"口罩","par":"1盒","mon":"1","thu":"1","weekly":"","note":""},{"item":"筷子30包/箱","par":"5包","mon":"12","thu":"16","weekly":"9","note":"<0.5箱再叫"},{"item":"中式勺子","par":"0.2箱","mon":"1","thu":"0.5","weekly":"1.5","note":"<0.5箱再叫"},{"item":"白色塑料袋(大)S4 strong","par":"0.3箱","mon":"0.6","thu":"0.9","weekly":"","note":"<0.3箱再叫"},{"item":"白色塑料袋(小)S1 strong","par":"0.8箱","mon":"0.6","thu":"1","weekly":"0.8","note":"<0.8箱再叫"},{"item":"擦手紙600k/6捲","par":"2捲","mon":"2","thu":"4","weekly":"6","note":"剩2卷再叫"},{"item":"廁所紙12捲","par":"2捲","mon":"7","thu":"10","weekly":"10","note":"剩2卷再叫"},{"item":"長餐巾紙","par":"8包","mon":"7","thu":"15","weekly":"12","note":"2箱/週"},{"item":"杯托 tray  3排/300個","par":"0.5排","mon":"2","thu":"2","weekly":"","note":""},{"item":"大吸管(粗)","par":"1箱","mon":"1.6","thu":"0.9","weekly":"0.3","note":""},{"item":"小吸管(細)","par":"1箱","mon":"1","thu":"0.1","weekly":"0.2","note":""},{"item":"辣椒玻璃罐30個/箱","par":"0.5箱","mon":"1","thu":"1","weekly":"0.5","note":""},{"item":"七辣醬紙袋","par":"0.5箱","mon":"1.5","thu":"1.5","weekly":"","note":""},{"item":"Hoja貼紙","par":"1捲","mon":"1","thu":"1","weekly":"","note":""},{"item":"廚房綠手套S7","par":"1雙","mon":"4","thu":"4","weekly":"","note":""},{"item":"廚房綠手套M9","par":"1雙","mon":"9","thu":"9","weekly":"","note":""},{"item":"廚房綠手套L10","par":"1雙","mon":"2","thu":"2","weekly":"","note":""},{"item":"紅白抹布12''*12\"","par":"3條","mon":"18","thu":"18","weekly":"","note":""},{"item":"白抹布12''*12\"","par":"3條","mon":"23","thu":"21","weekly":"","note":""},{"item":"黃綠菜瓜布","par":"3條","mon":"19","thu":"19","weekly":"","note":""},{"item":"藍色塑膠刷布","par":"3條","mon":"5","thu":"5","weekly":"","note":""},{"item":"洗碗藥水1號10L(白)","par":"1桶","mon":"1","thu":"2","weekly":"","note":""},{"item":"洗碗藥水2號10L(黃)","par":"1桶","mon":"1","thu":"1","weekly":"","note":""},{"item":"洗碗藥水5號10L(藍)","par":"1桶","mon":"1","thu":"0","weekly":"","note":""},{"item":"Heavy duty 4L","par":"0.5桶","mon":"4.5","thu":"1","weekly":"","note":""},{"item":"洗碗精","par":"0.5桶","mon":"1","thu":"1","weekly":"0.8","note":""},{"item":"漂白水","par":"0.5桶","mon":"0","thu":"0.8","weekly":"","note":""},{"item":"外場噴噴水all-purpose","par":"0.2桶","mon":"2.1","thu":"2.2","weekly":"","note":""},{"item":"酒精70%(除黑筆跡用)4L","par":"0.1大桶","mon":"0.5","thu":"0.5","weekly":"","note":""},{"item":"洗手乳(紫)","par":"0.5瓶","mon":"1.5","thu":"1.5","weekly":"","note":""},{"item":"玻璃水windex（補充）","par":"0.2罐","mon":"1","thu":"1","weekly":"","note":""},{"item":"廁所芳香噴劑(電動)","par":"1罐","mon":"4","thu":"4","weekly":"","note":""},{"item":"廁所芳香噴劑(手壓)","par":"1罐","mon":"1.1","thu":"1","weekly":"","note":""},{"item":"脆脆透明夾鏈袋4.8\"*3''","par":"2袋","mon":"3","thu":"3","weekly":"","note":""},{"item":"髮網","par":"0.3包","mon":"1","thu":"1","weekly":"","note":""},{"item":"外賣辣椒盒0.75oz","par":"2條","mon":"4","thu":"5","weekly":"","note":""},{"item":"外賣辣椒盒蓋子0.75oz","par":"2條","mon":"4","thu":"5","weekly":"","note":""},{"item":"小捲紙 50捲/箱","par":"15捲","mon":"35","thu":"35","weekly":"6","note":""},{"item":"大捲紙 50捲/箱","par":"10捲","mon":"50","thu":"50","weekly":"6","note":""},{"item":"可樂果脆脆","par":"6包","mon":"24","thu":"48","weekly":"6","note":""},{"item":"牛奶糖","par":"0.3箱","mon":"1.2","thu":"1.2","weekly":"0.5","note":"二店剩5箱"},{"item":"點貨人簽名：","par":"","mon":"Nat","thu":"Ingrid","weekly":"","note":""},{"item":"日期：","par":"","mon":"2026/11/30","thu":"2026/11/19","weekly":"","note":""},{"item":"時間：","par":"","mon":"下午 1:02:00","thu":"下午 1:46","weekly":"","note":""},{"item":"共52樣items","par":"","mon":"","thu":"","weekly":"","note":""}]}]}]}};
+    </script>
+    <script>
+      (function () {
+        'use strict';
+        function esc(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+        function cad(n) {
+          var v = Number(n);
+          if (!isFinite(v)) return '－';
+          return '$' + v.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        /* ── 叫貨紀錄（一店） ── */
+        function renderOrdRec() {
+          var recs = INTEGRATION_FMP.orderRecords;
+          var html = '';
+          recs.forEach(function (r) {
+            html += '<div class="orcard"><div class="orcard-head">' +
+              '<span class="od">' + esc(r.submittedAt) + '</span>' +
+              '<span class="pill">' + esc(r.store) + '</span>' +
+              '<span class="ov">' + esc(r.vendor) + '</span>' +
+              (r.test ? '<span class="test-tag">測試單</span>' : '') +
+              '<span class="ot"><small>預估金額</small>' + cad(r.estTotal) + '</span></div>' +
+              '<div class="or-meta">叫貨人：' + esc(r.orderedBy) + '・共 ' + r.itemCount + ' 項</div>' +
+              '<div class="ritem-head"><span>品項</span><span>數量</span><span>單價</span><span>小計</span></div>';
+            r.items.forEach(function (it) {
+              html += '<div class="ritem"><span class="rin">' + esc(it.item) + '</span>' +
+                '<span class="riq">' + esc(String(it.qty)) + (it.unit ? ' ' + esc(it.unit) : '') + '</span>' +
+                '<span class="riq">' + (it.price == null ? '－' : cad(it.price)) + '</span>' +
+                '<span class="ris">' + (it.price == null ? '－' : cad(Number(it.price) * it.qty)) + '</span></div>';
+            });
+            html += '</div>';
+          });
+          document.getElementById('ordRecList').innerHTML = html;
+          document.getElementById('ordRecEmpty').hidden = recs.length > 0;
+          document.getElementById('ordRecNote').textContent =
+            '資料擷取：' + INTEGRATION_FMP.generatedAt + '。目前叫貨資料庫裡只有 1 筆上線測試單；' +
+            '叫貨系統正式推行後，各次送出的叫貨單會在每次更新本頁時同步進來。金額為依叫貨牌價計算的預估值，實際以廠商發票為準。';
+        }
+
+        /* ── 店內庫存（一店點貨快照） ── */
+        var META_RE = /^(點貨人簽名|日期|時間|共\s*\d+\s*樣)/;
+        function invField(col) {
+          if (col === '原料') return 'item';
+          if (col.indexOf('長備') > -1) return 'par';
+          if (col.indexOf('每週') > -1) return 'weekly';
+          if (col.indexOf('備註') > -1) return 'note';
+          if (col.indexOf('(一)') > -1) return 'mon';
+          if (col.indexOf('(四)') > -1) return 'thu';
+          if (col.indexOf('店內庫存') > -1) return 'stock';
+          return null;
+        }
+        var inv = INTEGRATION_FMP.inventory;
+        var activeZone = '全部';
+        var zoneCounts = { '全部': 0 };
+        inv.zones.forEach(function (z) {
+          var n = 0;
+          z.groups.forEach(function (g) {
+            g.items.forEach(function (it) { if (!META_RE.test(it.item)) n++; });
+          });
+          zoneCounts[z.zone] = n;
+          zoneCounts['全部'] += n;
+        });
+        function renderInvChips() {
+          var html = '';
+          ['全部'].concat(inv.zones.map(function (z) { return z.zone; })).forEach(function (z) {
+            html += '<button class="chip" data-zone="' + esc(z) + '" aria-pressed="' +
+              (activeZone === z) + '">' + esc(z) + '<span class="n">' + zoneCounts[z] + '</span></button>';
+          });
+          document.getElementById('invChips').innerHTML = html;
+        }
+        function renderInv() {
+          var q = document.getElementById('invSearch').value.trim().toLowerCase();
+          document.getElementById('invMeta').innerHTML =
+            '快照日期：<b>' + esc(inv.date) + '</b>・來源：Google Sheet「1店點貨總表」' +
+            '（後廚／中場／外場，每週盤點兩次；庫存(一)／(四)為兩次盤點的紀錄，數字照點貨表原文）・庫存欄紅字 <b>0</b>＝當次盤點為零';
+          var shown = 0, html = '';
+          inv.zones.forEach(function (z) {
+            if (activeZone !== '全部' && activeZone !== z.zone) return;
+            var zhtml = '';
+            z.groups.forEach(function (g) {
+              var items = g.items.filter(function (it) {
+                return !META_RE.test(it.item) && (!q || it.item.toLowerCase().indexOf(q) !== -1);
+              });
+              if (!items.length) return;
+              shown += items.length;
+              if (g.title) zhtml += '<h4 class="inv-group-title">' + esc(g.title) + '</h4>';
+              zhtml += '<div class="inv-card"><table class="rows inv-table"><thead><tr>' +
+                g.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') +
+                '</tr></thead><tbody>';
+              items.forEach(function (it) {
+                zhtml += '<tr>';
+                g.cols.forEach(function (c, ci) {
+                  var f = invField(c);
+                  var v = f ? it[f] : null;
+                  var zero = (f === 'stock' || f === 'mon' || f === 'thu') && String(v) === '0';
+                  var cls = ci === 0 ? ' class="inv-name"' : (zero ? ' class="zero"' : '');
+                  zhtml += '<td data-l="' + esc(c) + '"' + cls + '>' +
+                    (v == null || v === '' ? '－' : esc(String(v))) + '</td>';
+                });
+                zhtml += '</tr>';
+              });
+              zhtml += '</tbody></table></div>';
+            });
+            if (zhtml) html += '<h3 class="inv-zone">' + esc(z.zone) + '</h3>' + zhtml;
+          });
+          document.getElementById('invGroups').innerHTML = html;
+          document.getElementById('invEmpty').hidden = shown > 0;
+          document.getElementById('invResult').textContent =
+            '顯示 ' + shown + ' 項 / 共 ' + zoneCounts['全部'] + ' 項（一店點貨品項，不含點貨表上的簽名／日期欄位列）';
+        }
+        document.getElementById('invChips').addEventListener('click', function (e) {
+          var b = e.target.closest('[data-zone]');
+          if (!b) return;
+          activeZone = b.getAttribute('data-zone');
+          renderInvChips();
+          renderInv();
+        });
+        document.getElementById('invSearch').addEventListener('input', renderInv);
+
+        renderOrdRec();
+        renderInvChips();
+        renderInv();
       })();
     </script>
   </body>
