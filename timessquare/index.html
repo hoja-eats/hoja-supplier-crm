@@ -307,17 +307,70 @@
   <body>
     <div class="wrap">
       <nav class="topnav" aria-label="頁面導覽">
+        <a href="#sec-inventory">店內庫存（點貨）</a>
+        <a href="#sec-order">叫貨單・par</a>
+        <a href="#sec-ordrec">叫貨紀錄</a>
         <a href="#sec-suppliers">供應商</a>
         <a href="#sec-latest">最新價格</a>
         <a href="#sec-price">價格查找</a>
-        <a href="#sec-order">叫貨單・par</a>
-        <a href="#sec-ordrec">叫貨紀錄</a>
-        <a href="#sec-inventory">店內庫存（點貨）</a>
       </nav>
       <header class="page-head">
         <h1>HOJA 供應商資料庫（店長版・二店）</h1>
-        <p class="head-sub">二店（HOJA Lamb）供應商主檔、二店收據紀錄與品項價格；下方整合叫貨系統：叫貨單與 par 基準量、叫貨紀錄、店內庫存（點貨）。成本資料不在店長版（只進 CEO 主版）。</p>
+        <p class="head-sub">二店（HOJA Lamb）叫貨系統在最前面：店內庫存（點貨）、叫貨單與 par 基準量、叫貨紀錄；後面是供應商主檔、二店收據紀錄與品項價格。成本資料不在店長版（只進 CEO 主版）。</p>
       </header>
+
+      <section id="sec-inventory" aria-labelledby="inv-title">
+        <h2 class="sec-title" id="inv-title">店內庫存（點貨）</h2>
+        <p class="sec-note">各店點貨表的庫存快照，與叫貨 par 對照：庫存（點貨）→ 叫量（par − 現有）→ 叫貨紀錄，三個數字在同一頁對得起來。</p>
+        <div class="status-card">
+          <span class="status-tag">二店尚未接入</span>
+          <h3>等二店點貨表分享後接入</h3>
+          <p>一店點貨已先在 CEO 主版接入（2026-12-02 快照：後廚／中場／外場共 167 項，每週二、五抓最新版留快照）。二店的點貨表連結尚未收到，收到後比照一店把最新一版接進這一區，不會用估的數字補。</p>
+          <p>接入後會顯示的欄位（照點貨表原樣）：</p>
+          <div class="struct-chips"><span>後廚／中場／外場分區</span><span>長備庫存（par）</span><span>店內庫存（週一）</span><span>店內庫存（週四）</span><span>每週用量</span><span>庫存 0 標示</span></div>
+          <p style="margin-top:10px;">在點貨接入前，二店的叫貨基準先看下方叫貨單區的 <a href="#sec-order">par 基準量（134 項草案）</a>。</p>
+        </div>
+      </section>
+      <section id="sec-order" aria-labelledby="order-title">
+        <h2 class="sec-title" id="order-title">叫貨單</h2>
+        <p class="sec-note">二店叫貨目錄（268 項，品項多的廠商已分類）與牌價。實際叫貨用下方叫貨表送出：填現有庫存後，系統依 par 基準量自動算叫量（par − 現有），送出的單會出現在「叫貨紀錄」區。</p>
+        <div class="cta-row">
+          <a class="cta-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html" target="_blank" rel="noopener">開啟二店叫貨表（填單）↗</a>
+          <span class="cta-note">叫貨表送出後寫入「HOJA 叫貨資料庫」，本頁叫貨紀錄同步顯示。</span>
+        </div>
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+            <input id="order-search" type="search" placeholder="搜尋品項…" aria-label="搜尋叫貨單品項" />
+          </div>
+          <div class="chips" id="order-chips" role="group" aria-label="叫貨單廠商篩選"></div>
+        </div>
+        <div class="order-wrap" id="order-list"></div>
+        <div class="no-results" id="order-empty">沒有符合的品項</div>
+        <div class="par-block" id="par-block">
+          <button class="par-head" id="par-head" aria-expanded="false">
+            <span class="par-name">par 基準量（叫貨基準）</span>
+            <span class="par-meta">二店 134 項草案・點開查看</span>
+            <span class="par-chev" aria-hidden="true">▾</span>
+          </button>
+          <div class="par-body" id="par-body">
+            <p class="sec-note" style="margin:2px 0 6px;">依近 9 週實際採購次數與中位數量推算的草案（2026-12-01），店長 review 後定案並寫入叫貨系統的 par 設定；叫貨時叫量 = par − 現有庫存。</p>
+            <div id="par-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-ordrec" aria-labelledby="ordrec-title">
+        <h2 class="sec-title" id="ordrec-title">叫貨紀錄</h2>
+        <p class="sec-note">員工用叫貨表送出的實際叫貨單（只列二店）・來源：HOJA 叫貨資料庫・2026-12-02 同步。</p>
+        <div id="ordrec-list"></div>
+        <div class="status-card" id="ordrec-empty">
+          <span class="status-tag">二店尚無紀錄</span>
+          <h3>叫貨紀錄會從這裡長出來</h3>
+          <p>叫貨系統已上線，正式推行後，員工每送出一張叫貨單，這裡就會多一張卡：送出時間、廠商、叫貨人、逐項數量與預估金額。</p>
+          <p>目前叫貨資料庫裡唯一一筆是 2026-12-01 的一店測試單，屬一店、不列入本頁；二店目前 0 筆。</p>
+        </div>
+      </section>
 
       <section id="sec-suppliers" aria-labelledby="suppliers-title">
         <h2 class="sec-title" id="suppliers-title">供應商</h2>
@@ -387,59 +440,6 @@
       </section>
 
 
-      <section id="sec-order" aria-labelledby="order-title">
-        <h2 class="sec-title" id="order-title">叫貨單</h2>
-        <p class="sec-note">二店叫貨目錄（268 項，品項多的廠商已分類）與牌價。實際叫貨用下方叫貨表送出：填現有庫存後，系統依 par 基準量自動算叫量（par − 現有），送出的單會出現在「叫貨紀錄」區。</p>
-        <div class="cta-row">
-          <a class="cta-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html" target="_blank" rel="noopener">開啟二店叫貨表（填單）↗</a>
-          <span class="cta-note">叫貨表送出後寫入「HOJA 叫貨資料庫」，本頁叫貨紀錄同步顯示。</span>
-        </div>
-        <div class="toolbar">
-          <div class="search-box">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
-            <input id="order-search" type="search" placeholder="搜尋品項…" aria-label="搜尋叫貨單品項" />
-          </div>
-          <div class="chips" id="order-chips" role="group" aria-label="叫貨單廠商篩選"></div>
-        </div>
-        <div class="order-wrap" id="order-list"></div>
-        <div class="no-results" id="order-empty">沒有符合的品項</div>
-        <div class="par-block" id="par-block">
-          <button class="par-head" id="par-head" aria-expanded="false">
-            <span class="par-name">par 基準量（叫貨基準）</span>
-            <span class="par-meta">二店 134 項草案・點開查看</span>
-            <span class="par-chev" aria-hidden="true">▾</span>
-          </button>
-          <div class="par-body" id="par-body">
-            <p class="sec-note" style="margin:2px 0 6px;">依近 9 週實際採購次數與中位數量推算的草案（2026-12-01），店長 review 後定案並寫入叫貨系統的 par 設定；叫貨時叫量 = par − 現有庫存。</p>
-            <div id="par-list"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="sec-ordrec" aria-labelledby="ordrec-title">
-        <h2 class="sec-title" id="ordrec-title">叫貨紀錄</h2>
-        <p class="sec-note">員工用叫貨表送出的實際叫貨單（只列二店）・來源：HOJA 叫貨資料庫・2026-12-02 同步。</p>
-        <div id="ordrec-list"></div>
-        <div class="status-card" id="ordrec-empty">
-          <span class="status-tag">二店尚無紀錄</span>
-          <h3>叫貨紀錄會從這裡長出來</h3>
-          <p>叫貨系統已上線，正式推行後，員工每送出一張叫貨單，這裡就會多一張卡：送出時間、廠商、叫貨人、逐項數量與預估金額。</p>
-          <p>目前叫貨資料庫裡唯一一筆是 2026-12-01 的一店測試單，屬一店、不列入本頁；二店目前 0 筆。</p>
-        </div>
-      </section>
-
-      <section id="sec-inventory" aria-labelledby="inv-title">
-        <h2 class="sec-title" id="inv-title">店內庫存（點貨）</h2>
-        <p class="sec-note">各店點貨表的庫存快照，與叫貨 par 對照：庫存（點貨）→ 叫量（par − 現有）→ 叫貨紀錄，三個數字在同一頁對得起來。</p>
-        <div class="status-card">
-          <span class="status-tag">二店尚未接入</span>
-          <h3>等二店點貨表分享後接入</h3>
-          <p>一店點貨已先在 CEO 主版接入（2026-12-02 快照：後廚／中場／外場共 167 項，每週二、五抓最新版留快照）。二店的點貨表連結尚未收到，收到後比照一店把最新一版接進這一區，不會用估的數字補。</p>
-          <p>接入後會顯示的欄位（照點貨表原樣）：</p>
-          <div class="struct-chips"><span>後廚／中場／外場分區</span><span>長備庫存（par）</span><span>店內庫存（週一）</span><span>店內庫存（週四）</span><span>每週用量</span><span>庫存 0 標示</span></div>
-          <p style="margin-top:10px;">在點貨接入前，二店的叫貨基準先看上方叫貨單區的 <a href="#sec-order">par 基準量（134 項草案）</a>。</p>
-        </div>
-      </section>
       <footer class="page-foot">金額幣別為 CAD；收據紀錄期間 2026-09-29 – 2026-11-28。叫貨紀錄來源：HOJA 叫貨資料庫（2026-12-02 同步）；par 基準量為 2026-12-01 草案。</footer>
     </div>
 
