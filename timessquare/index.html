@@ -312,7 +312,7 @@
   <body>
     <div class="wrap">
       <nav class="topnav" aria-label="頁面導覽">
-        <a href="#sec-inventory">店內庫存（點貨）</a>
+        <a href="#sec-inventory">店內庫存看板</a>
         <a href="#sec-order">叫貨單・par</a>
         <a href="#sec-ordrec">叫貨紀錄</a>
         <a href="#sec-suppliers">供應商</a>
@@ -321,12 +321,13 @@
       </nav>
       <header class="page-head">
         <h1>HOJA 供應商資料庫（店長版・二店）</h1>
-        <p class="head-sub">二店（HOJA Lamb）叫貨系統在最前面：店內庫存（點貨）、叫貨單與 par 基準量、叫貨紀錄；後面是供應商主檔、二店收據紀錄與品項價格。成本資料不在店長版（只進 CEO 主版）。</p>
+        <p class="head-sub">二店（HOJA Lamb）叫貨系統在最前面：店內庫存看板、叫貨單與 par 基準量、叫貨紀錄；後面是供應商主檔、二店收據紀錄與品項價格。成本資料不在店長版（只進 CEO 主版）。</p>
       </header>
 
       <section id="sec-inventory" aria-labelledby="inv-title">
-        <h2 class="sec-title" id="inv-title">店內庫存（點貨）</h2>
-        <p class="sec-note">各店點貨表的庫存快照，與叫貨 par 對照：庫存（點貨）→ 叫量（par − 現有）→ 叫貨紀錄，三個數字在同一頁對得起來。</p>
+        <h2 class="sec-title" id="inv-title">店內庫存看板</h2>
+        <p class="sec-note">各店點貨表的庫存快照，與叫貨 par 對照：庫存（點貨）→ 叫量（par − 現有）。</p>
+        <p class="sec-note">這裡看最近一次點貨快照；要點貨或修正數字，請到叫貨系統填寫。</p>
         <p class="inv-meta">外場點貨快照・2026-12-04・共 64 項（來源：二店點貨單「貨」Google Sheet「二店叫貨表格」分頁；原表覆寫式、無歷史，本頁為抓取留存的快照）。目前僅接入外場；後廚／中場點貨表尚未取得。廠商欄照原表原文顯示。</p>
           <h3 class="inv-zone">外場</h3>
           <h4 class="inv-group-title">松勝</h4>
@@ -424,10 +425,10 @@
       </section>
       <section id="sec-order" aria-labelledby="order-title">
         <h2 class="sec-title" id="order-title">叫貨單</h2>
-        <p class="sec-note">二店叫貨目錄（268 項，品項多的廠商已分類）與牌價。實際叫貨用下方叫貨表送出：填現有庫存後，系統依 par 基準量自動算叫量（par − 現有），送出的單會出現在「叫貨紀錄」區。</p>
+        <p class="sec-note">二店叫貨目錄（268 項，品項多的廠商已分類）與牌價。實際叫貨用下方叫貨表送出：填現有庫存後，系統依 par 基準量自動算叫量（par − 現有），送出的單會進叫貨系統的店長專區。</p>
         <div class="cta-row">
           <a class="cta-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html" target="_blank" rel="noopener">開啟二店叫貨表（填單）↗</a>
-          <span class="cta-note">叫貨表送出後寫入「HOJA 叫貨資料庫」，本頁叫貨紀錄同步顯示。</span>
+          <span class="cta-note">叫貨表送出後，紀錄在叫貨系統的店長專區查看。</span>
         </div>
         <div class="toolbar">
           <div class="search-box">
@@ -453,13 +454,10 @@
 
       <section id="sec-ordrec" aria-labelledby="ordrec-title">
         <h2 class="sec-title" id="ordrec-title">叫貨紀錄</h2>
-        <p class="sec-note">員工用叫貨表送出的實際叫貨單（只列二店）・來源：HOJA 叫貨資料庫・2026-12-02 同步。</p>
-        <div id="ordrec-list"></div>
-        <div class="status-card" id="ordrec-empty">
-          <span class="status-tag">二店尚無紀錄</span>
-          <h3>叫貨紀錄會從這裡長出來</h3>
-          <p>叫貨系統已上線，正式推行後，員工每送出一張叫貨單，這裡就會多一張卡：送出時間、廠商、叫貨人、逐項數量與預估金額。</p>
-          <p>目前叫貨資料庫裡唯一一筆是 2026-12-01 的一店測試單，屬一店、不列入本頁；二店目前 0 筆。</p>
+        <p class="sec-note">叫貨紀錄在叫貨系統的店長專區查看：送出的叫貨單、品項明細與 par 設定都在那裡（店長輸入管理密碼後開啟「🔐 店長專區」）。本頁不再重複顯示。</p>
+        <div class="cta-row">
+          <a class="cta-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html" target="_blank" rel="noopener">開啟二店叫貨系統 →</a>
+          <span class="cta-note">叫貨、點貨與叫貨紀錄都集中在叫貨系統。</span>
         </div>
       </section>
 
@@ -531,7 +529,7 @@
       </section>
 
 
-      <footer class="page-foot">金額幣別為 CAD；收據紀錄期間 2026-09-29 – 2026-11-28。叫貨紀錄來源：HOJA 叫貨資料庫（2026-12-02 同步）；par 基準量為 2026-12-01 草案。店內庫存來源：二店點貨單「貨」（外場，2026-12-04 快照）。</footer>
+      <footer class="page-foot">金額幣別為 CAD；收據紀錄期間 2026-09-29 – 2026-11-28。par 基準量為 2026-12-01 草案。店內庫存看板來源：二店點貨單「貨」（外場，2026-12-04 快照）。</footer>
     </div>
 
     <script>
@@ -1231,25 +1229,6 @@
       });
       if (location.hash === "#par-block") { parBlockEl.classList.add("open"); parHeadEl.setAttribute("aria-expanded", "true"); }
 
-      var ORDER_RECORDS = [];
-      (function renderOrdRec() {
-        var listEl = document.getElementById("ordrec-list");
-        var emptyEl = document.getElementById("ordrec-empty");
-        if (!ORDER_RECORDS.length) { listEl.innerHTML = ""; emptyEl.style.display = ""; return; }
-        emptyEl.style.display = "none";
-        var html = "";
-        ORDER_RECORDS.forEach(function (r) {
-          html += '<div class="orcard"><div class="orcard-head"><span class="od">' + esc(r.submittedAt) + '</span><span class="ov">' + esc(r.vendor) + "</span>"
-            + (r.test ? '<span class="test-tag">測試單</span>' : "")
-            + '<span class="ot"><small>預估金額</small>' + fmtMoney(r.estTotal) + "</span></div>"
-            + '<p class="or-meta">叫貨人：' + esc(r.orderedBy || "—") + "・共 " + r.itemCount + ' 項</p><table class="rows"><tbody>';
-          r.items.forEach(function (it) {
-            html += "<tr><td>" + esc(it.item) + '</td><td>' + esc(it.unit || "") + '</td><td class="num">' + it.qty + '</td><td class="num">' + (it.price == null ? '<span class="no-amt">—</span>' : fmtMoney(it.price * it.qty)) + "</td></tr>";
-          });
-          html += "</tbody></table></div>";
-        });
-        listEl.innerHTML = html;
-      })();
     </script>
   </body>
 </html>
