@@ -299,12 +299,22 @@
       .order-noprice { color: var(--ink-3); white-space: nowrap; }
 
       /* ── 區塊導覽 ─────────────────────── */
-      .sec-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 2px 4px; }
+      .sec-nav { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 0 0 4px; }
+      @media (min-width: 640px) { .sec-nav { grid-template-columns: repeat(2, 1fr); } }
       .sec-nav a {
-        border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
-        border-radius: 999px; padding: 6px 14px; font-size: .9rem; text-decoration: none;
-        min-height: 2.25rem; display: inline-flex; align-items: center;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 14px; padding: 16px 18px; font-size: 1.12rem; font-weight: 700; text-decoration: none;
+        min-height: 3.8rem; display: flex; align-items: center; box-shadow: var(--shadow);
       }
+      .sec-nav a::after { content: "›"; margin-left: auto; color: var(--ink-3); font-weight: 400; font-size: 1.3rem; }
+      /* ── 區塊頁頂欄（返回＋標題） ── */
+      .page-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+      .back-btn {
+        display: inline-flex; align-items: center; min-height: 2.9rem; padding: 8px 18px;
+        border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+        color: var(--ink); font-weight: 700; font-size: 1rem; text-decoration: none; box-shadow: var(--shadow);
+      }
+      .page-bar-title { font-size: 1.25rem; font-weight: 700; }
       .sec-nav a.hot { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
       section.lookup, section.group { scroll-margin-top: 16px; }
 
@@ -482,6 +492,7 @@
 </head>
   <body>
     <div class="wrap">
+      <div id="homeView">
       <header class="page-head">
         <h1>HOJA 供應商資料庫<span class="store-tag">店長版・一店</span></h1>
       </header>
@@ -491,26 +502,32 @@
           <span class="qa-title">填寫叫貨單</span>
           <span class="qa-sub">開啟一店叫貨表，填完直接送出</span>
         </a>
-        <a class="qa" href="#storeInventory" data-open-target="storeInventory">
+        <a class="qa" href="#/storeInventory" data-open-target="storeInventory">
           <span class="qa-title">店內庫存（點貨）</span>
           <span class="qa-sub">查各區現在還剩多少</span>
         </a>
-        <a class="qa" href="#orderRecords" data-open-target="orderRecords">
+        <a class="qa" href="#/orderRecords" data-open-target="orderRecords">
           <span class="qa-title">叫貨紀錄</span>
           <span class="qa-sub">看送出過的叫貨單</span>
         </a>
       </div>
 
       <nav class="sec-nav" aria-label="區塊導覽">
-        <a href="#storeInventory" data-open-target="storeInventory">店內庫存（點貨）</a>
-        <a href="#orderSheet" data-open-target="orderSheet">叫貨單</a>
-        <a href="#orderRecords" data-open-target="orderRecords">叫貨紀錄</a>
-        <a href="#suppliersSection" data-open-target="suppliersSection">供應商主檔</a>
-        <a href="#priceLookup" data-open-target="priceLookup">價格查找</a>
-        <a href="#latestPrices" data-open-target="latestPrices">最新價格總表</a>
+        <a href="#/storeInventory" data-open-target="storeInventory">店內庫存（點貨）</a>
+        <a href="#/orderSheet" data-open-target="orderSheet">叫貨單</a>
+        <a href="#/orderRecords" data-open-target="orderRecords">叫貨紀錄</a>
+        <a href="#/suppliersSection" data-open-target="suppliersSection">供應商主檔</a>
+        <a href="#/priceLookup" data-open-target="priceLookup">價格查找</a>
+        <a href="#/latestPrices" data-open-target="latestPrices">最新價格總表</a>
+        <a href="#/otherSection" data-open-target="otherSection" id="catalogOther">其他收據</a>
       </nav>
+      </div><!-- /#homeView -->
 
       <section class="lookup" id="storeInventory" aria-labelledby="invTitle">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">店內庫存（點貨）</span>
+        </div>
         <button class="sec-head" data-sec-toggle aria-expanded="true" aria-controls="invBody">
           <span class="sec-title" id="invTitle">店內庫存（點貨）</span>
           <span class="sec-meta" id="invSecMeta"></span>
@@ -530,6 +547,10 @@
       </section>
 
       <section class="lookup" id="orderSheet" aria-labelledby="orderTitle">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">叫貨單</span>
+        </div>
         <button class="sec-head" data-sec-toggle aria-expanded="true" aria-controls="orderBody">
           <span class="sec-title" id="orderTitle">叫貨單</span>
           <span class="sec-meta">點廠商名稱展開品項</span>
@@ -548,6 +569,10 @@
       </section>
 
 <section class="lookup" id="orderRecords" aria-labelledby="ordRecTitle">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">叫貨紀錄</span>
+        </div>
         <button class="sec-head" data-sec-toggle aria-expanded="true" aria-controls="ordRecBody">
           <span class="sec-title" id="ordRecTitle">叫貨紀錄</span>
           <span class="sec-meta">點單據展開品項明細</span>
@@ -567,6 +592,10 @@
       </section>
 
       <section class="lookup" id="suppliersSection" aria-labelledby="supTitle">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">供應商主檔</span>
+        </div>
         <button class="sec-head" data-sec-toggle aria-expanded="false" aria-controls="supBody">
           <span class="sec-title" id="supTitle">供應商主檔</span>
           <span class="sec-meta" id="supSecMeta"></span>
@@ -587,6 +616,10 @@
       </section>
 
       <section class="lookup" id="priceLookup" aria-labelledby="lookupTitle">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">價格查找</span>
+        </div>
         <button class="sec-head" data-sec-toggle aria-expanded="false" aria-controls="lookupBody">
           <span class="sec-title" id="lookupTitle">價格查找</span>
           <span class="sec-meta">價格異動・品項／廠商價格</span>
@@ -617,6 +650,10 @@
       </section>
 
       <section class="lookup" id="latestPrices" aria-labelledby="latestTitle">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">最新價格總表</span>
+        </div>
         <button class="sec-head" data-sec-toggle aria-expanded="false" aria-controls="latestBody">
           <span class="sec-title" id="latestTitle">最新價格總表</span>
           <span class="sec-meta">共 <span id="latestCount"></span> 項</span>
@@ -637,6 +674,10 @@
       </section>
 
       <section class="lookup" id="otherSection" aria-label="其他收據">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">其他收據</span>
+        </div>
         <button class="other-head" id="otherToggle" aria-expanded="false" aria-controls="otherBody">
           <span class="other-title">其他收據（共 <span id="otherCount">0</span> 筆）</span>
           <span class="chev" aria-hidden="true">▾ 展開</span>
@@ -1507,6 +1548,49 @@
         renderOrdRec();
         renderInvChips();
         renderInv();
+      })();
+    </script>
+    <script>
+      /* ── 兩層導覽路由：#/home 為目錄首頁，#/<區塊id> 為單一區塊頁 ── */
+      (function () {
+        'use strict';
+        var SECTION_IDS = ['storeInventory', 'orderSheet', 'orderRecords', 'suppliersSection', 'priceLookup', 'latestPrices', 'otherSection'];
+        var homeView = document.getElementById('homeView');
+        function parseRoute() {
+          var h = String(location.hash || '').replace(/^#\/?/, '');
+          if (!h || h === 'home') return 'home';
+          return SECTION_IDS.indexOf(h) !== -1 ? h : 'home';
+        }
+        function expandSection(id) {
+          var sec = document.getElementById(id);
+          if (!sec) return;
+          var btn = sec.querySelector('[data-sec-toggle]');
+          var body = sec.querySelector('.sec-body');
+          if (btn) btn.setAttribute('aria-expanded', 'true');
+          if (body) body.hidden = false;
+          if (id === 'otherSection') {
+            var ob = document.getElementById('otherBody');
+            var ot = document.getElementById('otherToggle');
+            if (ob && ot && ob.hidden) ot.click();
+          }
+        }
+        function applyRoute() {
+          var route = parseRoute();
+          var isHome = route === 'home';
+          if (homeView) homeView.hidden = !isHome;
+          SECTION_IDS.forEach(function (id) {
+            var sec = document.getElementById(id);
+            if (sec) sec.hidden = isHome || id !== route;
+          });
+          if (!isHome) expandSection(route);
+          window.scrollTo(0, 0);
+        }
+        /* 其他收據無資料時，首頁目錄不顯示該按鈕（renderOther 已先跑完） */
+        var oc = document.getElementById('otherCount');
+        var catOther = document.getElementById('catalogOther');
+        if (oc && catOther && oc.textContent.trim() === '0') catOther.hidden = true;
+        window.addEventListener('hashchange', applyRoute);
+        applyRoute();
       })();
     </script>
   </body>
