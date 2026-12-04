@@ -119,15 +119,12 @@
   </header>
 
   <div class="seg" role="tablist">
-    <button id="tabOrder" class="on" data-i18n="tabOrder">叫貨</button>
-    <button id="tabMgr" data-i18n="tabMgr">店長專區</button>
+    <button id="modeOrderBtn" class="on" data-i18n="modeOrder">🛒 叫貨</button>
+    <button id="modeCountBtn" data-i18n="modeCount">📋 只點貨・修正庫存</button>
+    <button id="tabMgr" data-i18n="tabMgrFull">🔐 店長專區</button>
   </div>
 
   <div class="view on" id="viewOrder">
-    <div class="seg" role="tablist">
-      <button id="modeOrderBtn" class="on" data-i18n="modeOrder">🛒 叫貨</button>
-      <button id="modeCountBtn" data-i18n="modeCount">📋 只點貨・修正庫存</button>
-    </div>
     <div class="card">
       <h2 data-i18n="who">叫貨人</h2>
       <input type="text" id="orderedBy" data-i18n-ph="whoPh" placeholder="請輸入姓名（必填）" autocomplete="off">
@@ -227,7 +224,7 @@ function lsDel(k){ if (storageOK()){ try{ localStorage.removeItem(k); }catch(e){
 
 /* ---------- i18n ---------- */
 var I18N = {
-  zh: { title:"叫貨", subtitle:"填現有量，自動算叫量", tabOrder:"叫貨", tabMgr:"店長專區",
+  zh: { title:"叫貨", subtitle:"填現有量，自動算叫量", tabOrder:"叫貨", tabMgr:"店長專區", tabMgrFull:"🔐 店長專區",
     who:"叫貨人", whoPh:"請輸入姓名（必填）", pickVendor:"選擇廠商", pickVendorHint:"有「今日」標記者是今天的叫貨日。",
     addExtra:"＋ 臨時品項", searchCat:"從完整目錄搜尋", searchCatPh:"輸入品項名稱搜尋…", freeText:"或自由輸入",
     freeNamePh:"品項名稱", qtyPh:"數量", unitPh:"單位", addBtn:"加入", mgrLogin:"店長登入",
@@ -243,7 +240,7 @@ var I18N = {
     parSaved:"par 已儲存", parSaveFail:"par 儲存失敗，請重試", unit:"單位", priceNA:"無牌價",
     draftRestored:"已恢復上次未送出的草稿", tapQty:"點叫量可手動改", ordersUnit:"項",
     orderTitle:"叫貨單", vendorL:"廠商", dateL:"日期", whoL:"叫貨人", estL:"預估金額" },
-  en: { title:"Ordering", subtitle:"Enter on-hand qty — order qty is automatic", tabOrder:"Order", tabMgr:"Manager",
+  en: { title:"Ordering", subtitle:"Enter on-hand qty — order qty is automatic", tabOrder:"Order", tabMgr:"Manager", tabMgrFull:"🔐 Manager",
     who:"Ordered by", whoPh:"Your name (required)", pickVendor:"Choose vendor", pickVendorHint:"Vendors marked “Today” take orders today.",
     addExtra:"＋ Ad-hoc item", searchCat:"Search the full catalog", searchCatPh:"Type an item name…", freeText:"Or enter free text",
     freeNamePh:"Item name", qtyPh:"Qty", unitPh:"Unit", addBtn:"Add", mgrLogin:"Manager login",
@@ -513,15 +510,18 @@ $("freeAddBtn").addEventListener("click", function(){
 });
 
 /* ---------- 模式切換：叫貨 / 只點貨・修正庫存 ---------- */
+var inMgr = false; /* 店長專區只是畫面切換，不存進草稿；重開頁面一律回到叫貨/點貨模式 */
 function applyMode(){
   var count = state.mode === "count";
   document.body.classList.toggle("count-mode", count);
-  $("modeOrderBtn").classList.toggle("on", !count);
-  $("modeCountBtn").classList.toggle("on", count);
+  $("modeOrderBtn").classList.toggle("on", !inMgr && !count);
+  $("modeCountBtn").classList.toggle("on", !inMgr && count);
+  $("tabMgr").classList.toggle("on", inMgr);
   $("submitBtn").textContent = t(count ? "submitCount" : "submit");
   updateSummary();
 }
 function setMode(m){
+  if (inMgr) showView(false);
   if (state.mode !== m){ state.mode = m; saveDraft(); } /* onhand 草稿兩模式共用，不清除 */
   applyMode();
 }
@@ -593,13 +593,12 @@ $("closeModalBtn").addEventListener("click", function(){ $("summaryModal").class
 
 /* ---------- 分頁 ---------- */
 function showView(mgr){
+  inMgr = mgr;
   $("viewOrder").classList.toggle("on", !mgr);
   $("viewMgr").classList.toggle("on", mgr);
-  $("tabOrder").classList.toggle("on", !mgr);
-  $("tabMgr").classList.toggle("on", mgr);
   $("sumbar").style.display = mgr ? "none" : "block";
+  applyMode();
 }
-$("tabOrder").addEventListener("click", function(){ showView(false); });
 $("tabMgr").addEventListener("click", function(){ showView(true); });
 
 /* ---------- 店長專區 ---------- */
