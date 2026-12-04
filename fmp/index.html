@@ -383,11 +383,94 @@
         }
         table.inv-table td.inv-name { font-size: 1rem; padding-bottom: 4px; }
       }
+      /* ── 員工常用功能（頁首大按鈕） ── */
+      .quick-actions {
+        display: grid; grid-template-columns: 1fr; gap: 10px; margin: 0 0 14px;
+      }
+      @media (min-width: 640px) { .quick-actions { grid-template-columns: repeat(3, 1fr); } }
+      .qa {
+        display: block; text-decoration: none; color: var(--ink);
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: var(--shadow); padding: 14px 16px; min-height: 4.2rem;
+      }
+      .qa-title { display: block; font-size: 1.12rem; font-weight: 700; line-height: 1.35; }
+      .qa-sub { display: block; color: var(--ink-2); font-size: .88rem; margin-top: 2px; }
+      .qa-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .qa-primary .qa-sub { color: #fff; opacity: .85; }
+
+      /* ── 區塊收合標頭 ─────────────────── */
+      .sec-head {
+        width: 100%; display: flex; align-items: baseline; gap: 9px;
+        background: none; border: 0; padding: 2px 2px 0; color: inherit; text-align: left;
+      }
+      .sec-title { font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
+      .sec-meta { color: var(--ink-3); font-size: .88rem; font-weight: 400; white-space: nowrap; }
+      .sec-head .chev {
+        margin-left: auto; flex: none; color: var(--ink-3); font-size: .85rem;
+        transition: transform .18s ease;
+      }
+      .sec-head[aria-expanded="true"] .chev { transform: rotate(180deg); }
+      .sec-body { margin-top: 12px; }
+
+      /* ── 庫存區域收合 ─────────────────── */
+      .inv-zone-head {
+        width: 100%; display: flex; align-items: baseline; gap: 8px;
+        background: none; border: 0; padding: 0; color: inherit; text-align: left;
+        margin: 22px 2px 8px;
+      }
+      .inv-zone-head .zt { font-size: 1.08rem; font-weight: 700; }
+      .inv-zone-head .zn { color: var(--ink-3); font-size: .86rem; }
+      .inv-zone-head .chev {
+        margin-left: auto; flex: none; color: var(--ink-3); font-size: .82rem;
+        transition: transform .18s ease;
+      }
+      .inv-zone-head[aria-expanded="true"] .chev { transform: rotate(180deg); }
+      .inv-zone-block:first-of-type .inv-zone-head { margin-top: 8px; }
+
+      /* ── 叫貨單廠商卡收合 ─────────────── */
+      .order-vhead-btn {
+        width: 100%; background: none; border: 0; color: inherit; text-align: left;
+        display: block; padding: 0;
+      }
+      .order-vhead-btn .order-vhead { padding-bottom: 8px; }
+      .order-chev {
+        margin-left: 4px; color: var(--ink-3); font-size: .82rem; flex: none;
+        display: inline-block; transition: transform .18s ease;
+      }
+      .order-vhead-btn[aria-expanded="true"] .order-chev { transform: rotate(180deg); }
+
+      /* ── 叫貨紀錄卡收合 ───────────────── */
+      .orcard-head-btn {
+        width: 100%; background: none; border: 0; color: inherit; text-align: left;
+        display: block; padding: 0;
+      }
+      .orcard-head-btn .orcard-head { align-items: center; }
+      .or-chev {
+        margin-left: auto; flex: none; color: var(--ink-3); font-size: .82rem;
+        display: inline-block; transition: transform .18s ease;
+      }
+      .orcard-head-btn[aria-expanded="true"] .or-chev { transform: rotate(180deg); }
+      .orcard-body { margin-top: 9px; }
+
+      /* ── 價格異動收合 ─────────────────── */
+      .alerts-head {
+        width: 100%; display: flex; align-items: baseline; gap: 8px;
+        background: none; border: 0; padding: 0; color: inherit; text-align: left;
+      }
+      .alerts-head .at { font-size: 1rem; font-weight: 700; }
+      .alerts-head .chev {
+        margin-left: auto; flex: none; color: var(--ink-3); font-size: .82rem;
+        transition: transform .18s ease;
+      }
+      .alerts-head[aria-expanded="true"] .chev { transform: rotate(180deg); }
+      .alerts-body { margin-top: 4px; }
+
       footer.page-foot {
         margin-top: 44px; color: var(--ink-3); font-size: .84rem; text-align: center;
       }
       @media (prefers-reduced-motion: reduce) {
-        .card-foot .chev, .item-head .chev, .other-head .chev, .rec-chev { transition: none; }
+        .card-foot .chev, .item-head .chev, .other-head .chev, .rec-chev,
+        .sec-head .chev, .inv-zone-head .chev, .order-chev, .or-chev, .alerts-head .chev { transition: none; }
       }
     </style>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -403,17 +486,37 @@
         <h1>HOJA 供應商資料庫<span class="store-tag">店長版・一店</span></h1>
       </header>
 
+      <div class="quick-actions" aria-label="員工常用功能">
+        <a class="qa qa-primary" href="https://hoja-eats.github.io/hoja-supplier-crm/fmp/order.html" target="_blank" rel="noopener">
+          <span class="qa-title">填寫叫貨單</span>
+          <span class="qa-sub">開啟一店叫貨表，填完直接送出</span>
+        </a>
+        <a class="qa" href="#storeInventory" data-open-target="storeInventory">
+          <span class="qa-title">店內庫存（點貨）</span>
+          <span class="qa-sub">查各區現在還剩多少</span>
+        </a>
+        <a class="qa" href="#orderRecords" data-open-target="orderRecords">
+          <span class="qa-title">叫貨紀錄</span>
+          <span class="qa-sub">看送出過的叫貨單</span>
+        </a>
+      </div>
+
       <nav class="sec-nav" aria-label="區塊導覽">
-        <a class="hot" href="#storeInventory">店內庫存（點貨）</a>
-        <a href="#orderSheet">叫貨單</a>
-        <a class="hot" href="#orderRecords">叫貨紀錄</a>
-        <a href="#suppliersTop">供應商主檔</a>
-        <a href="#priceLookup">價格查找</a>
-        <a href="#latestPrices">最新價格總表</a>
+        <a href="#storeInventory" data-open-target="storeInventory">店內庫存（點貨）</a>
+        <a href="#orderSheet" data-open-target="orderSheet">叫貨單</a>
+        <a href="#orderRecords" data-open-target="orderRecords">叫貨紀錄</a>
+        <a href="#suppliersSection" data-open-target="suppliersSection">供應商主檔</a>
+        <a href="#priceLookup" data-open-target="priceLookup">價格查找</a>
+        <a href="#latestPrices" data-open-target="latestPrices">最新價格總表</a>
       </nav>
 
       <section class="lookup" id="storeInventory" aria-labelledby="invTitle">
-        <h2 id="invTitle">店內庫存（點貨）</h2>
+        <button class="sec-head" data-sec-toggle aria-expanded="true" aria-controls="invBody">
+          <span class="sec-title" id="invTitle">店內庫存（點貨）</span>
+          <span class="sec-meta" id="invSecMeta"></span>
+          <span class="chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="sec-body" id="invBody">
         <p class="latest-note" id="invMeta"></p>
         <div class="chips" id="invChips" role="group" aria-label="點貨區域篩選" style="margin:0 0 12px;"></div>
         <div class="search-box" style="margin-bottom:14px;">
@@ -423,10 +526,16 @@
         <p class="inv-result" id="invResult"></p>
         <div id="invGroups"></div>
         <div class="no-result" id="invEmpty" hidden>沒有符合的品項，換個關鍵字試試</div>
+        </div>
       </section>
 
       <section class="lookup" id="orderSheet" aria-labelledby="orderTitle">
-        <h2 id="orderTitle">叫貨單</h2>
+        <button class="sec-head" data-sec-toggle aria-expanded="true" aria-controls="orderBody">
+          <span class="sec-title" id="orderTitle">叫貨單</span>
+          <span class="sec-meta">點廠商名稱展開品項</span>
+          <span class="chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="sec-body" id="orderBody">
         <p class="latest-note">各供應商叫貨單的牌價，叫貨時對照用。</p>
         <div class="chips" id="orderChips" role="group" aria-label="叫貨廠商篩選" style="margin:0 0 12px;"></div>
         <div class="search-box" style="margin-bottom:14px;">
@@ -435,10 +544,16 @@
         </div>
         <div id="orderList"></div>
         <div class="no-result" id="orderNoResult" hidden>沒有符合的品項</div>
+        </div>
       </section>
 
 <section class="lookup" id="orderRecords" aria-labelledby="ordRecTitle">
-        <h2 id="ordRecTitle">叫貨紀錄</h2>
+        <button class="sec-head" data-sec-toggle aria-expanded="true" aria-controls="ordRecBody">
+          <span class="sec-title" id="ordRecTitle">叫貨紀錄</span>
+          <span class="sec-meta">點單據展開品項明細</span>
+          <span class="chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="sec-body" id="ordRecBody">
         <p class="latest-note">一店透過叫貨表送出的叫貨單，都會彙整在這裡（來源：HOJA 叫貨資料庫）。</p>
         <div class="order-form-card">
           <div class="of-title">填寫叫貨單（一店叫貨表）</div>
@@ -448,8 +563,16 @@
         <div id="ordRecList"></div>
         <div class="no-result" id="ordRecEmpty" hidden>一店目前還沒有叫貨紀錄</div>
         <p class="latest-note" id="ordRecNote"></p>
+        </div>
       </section>
 
+      <section class="lookup" id="suppliersSection" aria-labelledby="supTitle">
+        <button class="sec-head" data-sec-toggle aria-expanded="false" aria-controls="supBody">
+          <span class="sec-title" id="supTitle">供應商主檔</span>
+          <span class="sec-meta" id="supSecMeta"></span>
+          <span class="chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="sec-body" id="supBody" hidden>
       <div class="toolbar" id="suppliersTop">
         <div class="search-box">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
@@ -460,9 +583,16 @@
 
       <main id="supplierGroups"></main>
       <div class="no-result" id="supplierNoResult" hidden>找不到符合的供應商</div>
+        </div>
+      </section>
 
       <section class="lookup" id="priceLookup" aria-labelledby="lookupTitle">
-        <h2 id="lookupTitle">價格查找</h2>
+        <button class="sec-head" data-sec-toggle aria-expanded="false" aria-controls="lookupBody">
+          <span class="sec-title" id="lookupTitle">價格查找</span>
+          <span class="sec-meta">價格異動・品項／廠商價格</span>
+          <span class="chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="sec-body" id="lookupBody" hidden>
         <div class="alerts" id="priceAlerts"></div>
 
         <div class="seg" role="group" aria-label="價格視角切換">
@@ -483,19 +613,27 @@
           <div class="vendor-tabs" id="vendorTabs" role="group" aria-label="選擇廠商"></div>
           <div id="vendorList"></div>
         </div>
+        </div>
       </section>
 
       <section class="lookup" id="latestPrices" aria-labelledby="latestTitle">
-        <h2 id="latestTitle">最新價格總表</h2>
-        <p class="latest-note">一店每個品項的最新一筆價格（共 <span id="latestCount"></span> 項），叫貨查價用。</p>
+        <button class="sec-head" data-sec-toggle aria-expanded="false" aria-controls="latestBody">
+          <span class="sec-title" id="latestTitle">最新價格總表</span>
+          <span class="sec-meta">共 <span id="latestCount"></span> 項</span>
+          <span class="chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="sec-body" id="latestBody" hidden>
+        <p class="latest-note">一店每個品項的最新一筆價格，叫貨查價用。預設顯示前 15 項，可展開看全部。</p>
         <div class="search-box" style="margin-bottom:14px;">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
           <input id="latestSearch" type="search" placeholder="搜尋品項或廠商…" aria-label="搜尋最新價格" />
         </div>
         <div class="latest-card">
-          <table class="rows"><tbody id="latestBody"></tbody></table>
+          <table class="rows"><tbody id="latestBodyRows"></tbody></table>
         </div>
+        <button class="more-btn" id="latestMore" hidden></button>
         <div class="no-result" id="latestNoResult" hidden>找不到符合的品項</div>
+        </div>
       </section>
 
       <section class="lookup" id="otherSection" aria-label="其他收據">
@@ -620,6 +758,7 @@
         var groupsEl = document.getElementById('supplierGroups');
         var openCards = {};   /* code -> true */
         var receiptExpanded = {}; /* code -> true */
+        var priceExpanded = {};   /* code -> true */
         var recOpen = {};     /* 收據鍵 -> true（品項明細展開狀態） */
 
         /* 收據鍵：廠商代號|日期|一店|金額（對照 ITEMS 品項明細表） */
@@ -720,8 +859,18 @@
 
           var plist = pricesByCode[s.code] || [];
           if (plist.length) {
+            var psorted = plist.slice().sort(function (a, b) {
+              return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+            });
+            var pshow = priceExpanded[s.code] ? psorted : psorted.slice(0, 10);
             html += '<div class="detail-block"><h3>價格紀錄 <span class="sub">共 ' + plist.length + ' 筆・新到舊</span></h3>' +
-              priceRowsHtml(plist, false) + '</div>';
+              priceRowsHtml(pshow, false);
+            if (plist.length > 10) {
+              html += '<button class="more-btn" data-act="prices" data-code="' + esc(s.code) + '">' +
+                (priceExpanded[s.code] ? '收合（只顯示最近 10 筆）'
+                  : '展開全部 ' + plist.length + ' 筆') + '</button>';
+            }
+            html += '</div>';
           }
           return html;
         }
@@ -780,6 +929,11 @@
             renderSuppliers();
             var card = groupsEl.querySelector('.card[data-code="' + code + '"]');
             if (card) card.scrollIntoView({ block: 'nearest' });
+          } else if (act === 'prices') {
+            priceExpanded[code] = !priceExpanded[code];
+            renderSuppliers();
+            var pcard = groupsEl.querySelector('.card[data-code="' + code + '"]');
+            if (pcard) pcard.scrollIntoView({ block: 'nearest' });
           } else if (act === 'rec') {
             var rk = btn.getAttribute('data-rkey');
             recOpen[rk] = !recOpen[rk];
@@ -864,7 +1018,8 @@
           renderOther();
         });
 
-        /* ── 價格異動提示 ── */
+        /* ── 價格異動提示（收合式，預設收合） ── */
+        var alertsOpen = false;
         function renderAlerts() {
           var alerts = [];
           Object.keys(groups).forEach(function (k) {
@@ -887,11 +1042,17 @@
           });
           alerts.sort(function (a, b) { return a.newDate < b.newDate ? 1 : -1; });
           var el = document.getElementById('priceAlerts');
+          var head = '<button class="alerts-head" id="alertsToggle" aria-expanded="' + alertsOpen + '">' +
+            '<span class="at">價格異動提示</span>' +
+            (alerts.length ? '<span class="item-count">' + alerts.length + ' 筆</span>' : '') +
+            '<span class="chev" aria-hidden="true">▾</span></button>';
           if (!alerts.length) {
-            el.innerHTML = '<h3>價格異動提示</h3><div class="empty-note">目前沒有價格異動</div>';
+            el.innerHTML = head + (alertsOpen
+              ? '<div class="alerts-body"><div class="empty-note">目前沒有價格異動</div></div>' : '');
+            bindAlertsToggle();
             return;
           }
-          var html = '<h3>價格異動提示</h3>';
+          var html = head + '<div class="alerts-body"' + (alertsOpen ? '' : ' hidden') + '>';
           alerts.forEach(function (a) {
             var up = a.diff > 0;
             html += '<div class="alert-row"><span class="alert-item">' + esc(a.item) + '</span>' +
@@ -904,7 +1065,16 @@
               '<span class="chg ' + (up ? 'up' : 'down') + '">' +
               (up ? '▲ 漲 ' : '▼ 降 ') + money(Math.abs(a.diff)) + '</span></div></div>';
           });
-          el.innerHTML = html;
+          el.innerHTML = html + '</div>';
+          bindAlertsToggle();
+        }
+        function bindAlertsToggle() {
+          var t = document.getElementById('alertsToggle');
+          if (!t) return;
+          t.addEventListener('click', function () {
+            alertsOpen = !alertsOpen;
+            renderAlerts();
+          });
         }
 
         /* ── 品項視角（收合式：預設只顯示標題列，搜尋命中自動展開） ── */
@@ -993,24 +1163,38 @@
           if (a.vendor !== b.vendor) return a.vendor < b.vendor ? -1 : 1;
           return 0;
         });
+        var latestExpanded = false;
         function renderLatest() {
           var q = document.getElementById('latestSearch').value.trim().toLowerCase();
           var list = latestRows.filter(function (p) {
             return !q || (p.item + ' ' + p.vendor).toLowerCase().indexOf(q) !== -1;
           });
+          var show = latestExpanded ? list : list.slice(0, 15);
           var html = '';
-          list.forEach(function (p) {
+          show.forEach(function (p) {
             html += '<tr><td><div class="price-line"><span class="latest-item">' + esc(p.item) + '</span>' +
               chgText(p) + '</div>' +
               '<div class="price-meta">' + [esc(p.vendor), specUnitText(p)].filter(Boolean).join('・') + '</div></td>' +
               '<td class="num"><span class="price-val">' + priceText(p) + '</span><br>' +
               '<span class="price-meta">' + esc(p.date) + '</span></td></tr>';
           });
-          document.getElementById('latestBody').innerHTML = html;
+          document.getElementById('latestBodyRows').innerHTML = html;
           document.getElementById('latestCount').textContent = latestRows.length;
           document.getElementById('latestNoResult').hidden = list.length > 0;
+          var more = document.getElementById('latestMore');
+          if (list.length > 15) {
+            more.hidden = false;
+            more.textContent = latestExpanded ? '收合（只顯示前 15 項）'
+              : '展開全部 ' + list.length + ' 項';
+          } else {
+            more.hidden = true;
+          }
         }
         document.getElementById('latestSearch').addEventListener('input', renderLatest);
+        document.getElementById('latestMore').addEventListener('click', function () {
+          latestExpanded = !latestExpanded;
+          renderLatest();
+        });
 
         /* ── 叫貨單 ── */
         var orderVendors = [];
@@ -1048,6 +1232,7 @@
           if (ng >= 2) return 'group';
           return '';
         }
+        var openOrderVendors = {};   /* vendorName -> true */
         function renderOrder() {
           var q = document.getElementById('orderSearch').value.trim().toLowerCase();
           var html = '', shown = 0;
@@ -1060,33 +1245,47 @@
             if (!recs.length) return;
             shown += recs.length;
             var key = orderSegKey(recs);
-            html += '<div class="order-card"><div class="order-vhead">' +
+            var oopen = !!q || activeOrderVendor === v.name || !!openOrderVendors[v.name];
+            html += '<div class="order-card">' +
+              '<button class="order-vhead-btn" data-ovtoggle="' + esc(v.name) + '" aria-expanded="' + oopen + '">' +
+              '<span class="order-vhead">' +
               '<span class="order-vname">' + esc(v.name) + '</span>' +
               (v.code ? '' : '<span class="tag-todo">待確認</span>') +
               (v.freq ? '<span class="order-freq">' + esc(v.freq) + '</span>' : '') +
-              '<span class="order-count">共 ' + recs.length + ' 項</span></div>' +
-              '<table class="rows"><tbody>';
-            var lastSeg = null;
-            recs.forEach(function (r) {
-              var seg = key ? (r[key] || '') : '';
-              if (seg && seg !== lastSeg) {
-                html += '<tr class="order-sub-row"><td colspan="3">' + esc(seg) + '</td></tr>';
-              }
-              if (seg) lastSeg = seg;
-              html += '<tr><td><span class="order-name">' + esc(r.item) + '</span>' +
-                (r.spec ? '<span class="order-spec">' + esc(r.spec) + '</span>' : '') + '</td>' +
-                '<td class="order-unit">' + esc(r.unit) + '</td>' +
-                '<td class="num">' + (r.price == null
-                  ? '<span class="order-noprice">牌價待確認</span>'
-                  : '<span class="price-val">' + money(r.price) +
-                    (r.unit ? ' / ' + esc(r.unit) : '') + '</span>') +
-                '</td></tr>';
-            });
-            html += '</tbody></table></div>';
+              '<span class="order-count">共 ' + recs.length + ' 項</span>' +
+              '<span class="order-chev" aria-hidden="true">▾</span></span></button>';
+            if (oopen) {
+              html += '<table class="rows"><tbody>';
+              var lastSeg = null;
+              recs.forEach(function (r) {
+                var seg = key ? (r[key] || '') : '';
+                if (seg && seg !== lastSeg) {
+                  html += '<tr class="order-sub-row"><td colspan="3">' + esc(seg) + '</td></tr>';
+                }
+                if (seg) lastSeg = seg;
+                html += '<tr><td><span class="order-name">' + esc(r.item) + '</span>' +
+                  (r.spec ? '<span class="order-spec">' + esc(r.spec) + '</span>' : '') + '</td>' +
+                  '<td class="order-unit">' + esc(r.unit) + '</td>' +
+                  '<td class="num">' + (r.price == null
+                    ? '<span class="order-noprice">牌價待確認</span>'
+                    : '<span class="price-val">' + money(r.price) +
+                      (r.unit ? ' / ' + esc(r.unit) : '') + '</span>') +
+                  '</td></tr>';
+              });
+              html += '</tbody></table>';
+            }
+            html += '</div>';
           });
           document.getElementById('orderList').innerHTML = html;
           document.getElementById('orderNoResult').hidden = shown > 0;
         }
+        document.getElementById('orderList').addEventListener('click', function (e) {
+          var b = e.target.closest('[data-ovtoggle]');
+          if (!b) return;
+          var vn = b.getAttribute('data-ovtoggle');
+          openOrderVendors[vn] = !openOrderVendors[vn];
+          renderOrder();
+        });
         document.getElementById('orderChips').addEventListener('click', function (e) {
           var b = e.target.closest('[data-ovendor]');
           if (!b) return;
@@ -1107,6 +1306,29 @@
         }
         viewItemBtn.addEventListener('click', function () { setView(false); });
         viewVendorBtn.addEventListener('click', function () { setView(true); });
+
+        /* ── 區塊收合（全站通用）＋導覽點按自動展開 ── */
+        function setSection(id, open) {
+          var sec = document.getElementById(id);
+          if (!sec) return;
+          var btn = sec.querySelector('[data-sec-toggle]');
+          var body = sec.querySelector('.sec-body');
+          if (btn) btn.setAttribute('aria-expanded', String(open));
+          if (body) body.hidden = !open;
+        }
+        document.querySelectorAll('[data-sec-toggle]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var sec = btn.closest('section');
+            var body = sec.querySelector('.sec-body');
+            setSection(sec.id, body.hidden);
+          });
+        });
+        document.querySelectorAll('[data-open-target]').forEach(function (a) {
+          a.addEventListener('click', function () {
+            setSection(a.getAttribute('data-open-target'), true);
+          });
+        });
+        document.getElementById('supSecMeta').textContent = suppliers.length + ' 家';
 
         renderChips();
         renderSuppliers();
@@ -1138,25 +1360,34 @@
           return '$' + v.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        /* ── 叫貨紀錄（一店） ── */
+        /* ── 叫貨紀錄（一店，收合式：最新一筆預設展開） ── */
+        var orecOpen = { 0: true };   /* index -> true */
         function renderOrdRec() {
           var recs = INTEGRATION_FMP.orderRecords;
           var html = '';
-          recs.forEach(function (r) {
-            html += '<div class="orcard"><div class="orcard-head">' +
+          recs.forEach(function (r, idx) {
+            var open = !!orecOpen[idx];
+            html += '<div class="orcard">' +
+              '<button class="orcard-head-btn" data-orec="' + idx + '" aria-expanded="' + open + '">' +
+              '<span class="orcard-head">' +
               '<span class="od">' + esc(r.submittedAt) + '</span>' +
               '<span class="pill">' + esc(r.store) + '</span>' +
               '<span class="ov">' + esc(r.vendor) + '</span>' +
               (r.test ? '<span class="test-tag">測試單</span>' : '') +
-              '<span class="ot"><small>預估金額</small>' + cad(r.estTotal) + '</span></div>' +
-              '<div class="or-meta">叫貨人：' + esc(r.orderedBy) + '・共 ' + r.itemCount + ' 項</div>' +
-              '<div class="ritem-head"><span>品項</span><span>數量</span><span>單價</span><span>小計</span></div>';
-            r.items.forEach(function (it) {
-              html += '<div class="ritem"><span class="rin">' + esc(it.item) + '</span>' +
-                '<span class="riq">' + esc(String(it.qty)) + (it.unit ? ' ' + esc(it.unit) : '') + '</span>' +
-                '<span class="riq">' + (it.price == null ? '－' : cad(it.price)) + '</span>' +
-                '<span class="ris">' + (it.price == null ? '－' : cad(Number(it.price) * it.qty)) + '</span></div>';
-            });
+              '<span class="ot"><small>預估金額</small>' + cad(r.estTotal) + '</span>' +
+              '<span class="or-chev" aria-hidden="true">▾</span></span></button>' +
+              '<div class="or-meta">叫貨人：' + esc(r.orderedBy) + '・共 ' + r.itemCount + ' 項</div>';
+            if (open) {
+              html += '<div class="orcard-body">' +
+                '<div class="ritem-head"><span>品項</span><span>數量</span><span>單價</span><span>小計</span></div>';
+              r.items.forEach(function (it) {
+                html += '<div class="ritem"><span class="rin">' + esc(it.item) + '</span>' +
+                  '<span class="riq">' + esc(String(it.qty)) + (it.unit ? ' ' + esc(it.unit) : '') + '</span>' +
+                  '<span class="riq">' + (it.price == null ? '－' : cad(it.price)) + '</span>' +
+                  '<span class="ris">' + (it.price == null ? '－' : cad(Number(it.price) * it.qty)) + '</span></div>';
+              });
+              html += '</div>';
+            }
             html += '</div>';
           });
           document.getElementById('ordRecList').innerHTML = html;
@@ -1165,6 +1396,13 @@
             '資料擷取：' + INTEGRATION_FMP.generatedAt + '。目前叫貨資料庫裡只有 1 筆上線測試單；' +
             '叫貨系統正式推行後，各次送出的叫貨單會在每次更新本頁時同步進來。金額為依叫貨牌價計算的預估值，實際以廠商發票為準。';
         }
+        document.getElementById('ordRecList').addEventListener('click', function (e) {
+          var b = e.target.closest('[data-orec]');
+          if (!b) return;
+          var idx = b.getAttribute('data-orec');
+          orecOpen[idx] = !orecOpen[idx];
+          renderOrdRec();
+        });
 
         /* ── 店內庫存（一店點貨快照） ── */
         var META_RE = /^(點貨人簽名|日期|時間|共\s*\d+\s*樣)/;
@@ -1197,21 +1435,25 @@
           });
           document.getElementById('invChips').innerHTML = html;
         }
+        var openZones = {};   /* zone -> true */
+        if (inv.zones.length) openZones[inv.zones[0].zone] = true;
         function renderInv() {
           var q = document.getElementById('invSearch').value.trim().toLowerCase();
           document.getElementById('invMeta').innerHTML =
             '快照日期：<b>' + esc(inv.date) + '</b>・來源：Google Sheet「1店點貨總表」' +
             '（後廚／中場／外場，每週盤點兩次；庫存(一)／(四)為兩次盤點的紀錄，數字照點貨表原文）・庫存欄紅字 <b>0</b>＝當次盤點為零';
+          document.getElementById('invSecMeta').textContent =
+            zoneCounts['全部'] + ' 項・快照 ' + inv.date;
           var shown = 0, html = '';
           inv.zones.forEach(function (z) {
             if (activeZone !== '全部' && activeZone !== z.zone) return;
-            var zhtml = '';
+            var zhtml = '', zcount = 0;
             z.groups.forEach(function (g) {
               var items = g.items.filter(function (it) {
                 return !META_RE.test(it.item) && (!q || it.item.toLowerCase().indexOf(q) !== -1);
               });
               if (!items.length) return;
-              shown += items.length;
+              zcount += items.length;
               if (g.title) zhtml += '<h4 class="inv-group-title">' + esc(g.title) + '</h4>';
               zhtml += '<div class="inv-card"><table class="rows inv-table"><thead><tr>' +
                 g.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') +
@@ -1230,13 +1472,29 @@
               });
               zhtml += '</tbody></table></div>';
             });
-            if (zhtml) html += '<h3 class="inv-zone">' + esc(z.zone) + '</h3>' + zhtml;
+            if (!zcount) return;
+            shown += zcount;
+            var zopen = !!q || activeZone !== '全部' || !!openZones[z.zone];
+            html += '<div class="inv-zone-block">' +
+              '<button class="inv-zone-head" data-ztoggle="' + esc(z.zone) + '" aria-expanded="' + zopen + '">' +
+              '<span class="zt">' + esc(z.zone) + '</span>' +
+              '<span class="zn">' + zcount + ' 項</span>' +
+              '<span class="chev" aria-hidden="true">▾</span></button>' +
+              (zopen ? '<div class="inv-zone-body">' + zhtml + '</div>' : '') +
+              '</div>';
           });
           document.getElementById('invGroups').innerHTML = html;
           document.getElementById('invEmpty').hidden = shown > 0;
           document.getElementById('invResult').textContent =
             '顯示 ' + shown + ' 項 / 共 ' + zoneCounts['全部'] + ' 項（一店點貨品項，不含點貨表上的簽名／日期欄位列）';
         }
+        document.getElementById('invGroups').addEventListener('click', function (e) {
+          var b = e.target.closest('[data-ztoggle]');
+          if (!b) return;
+          var zn = b.getAttribute('data-ztoggle');
+          openZones[zn] = !openZones[zn];
+          renderInv();
+        });
         document.getElementById('invChips').addEventListener('click', function (e) {
           var b = e.target.closest('[data-zone]');
           if (!b) return;
