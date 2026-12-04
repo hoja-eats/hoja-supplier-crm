@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-order-192.png">
 <link rel="icon" type="image/png" href="icon-order-192.png">
 <link rel="manifest" href="manifest-order.json">
-<title>HOJA DownTown · 叫貨</title>
+<title>Hoja DT叫貨系統</title>
 <style>
   :root{
     --accent:#1e5631; --accent-dark:#174226; --accent-soft:#e6f2ea;
@@ -114,7 +114,7 @@
   <header class="top">
     <button class="langbtn" id="langBtn">EN</button>
     <div class="logo-badge"><img class="logo" src="logo.png" alt="HOJA"></div>
-    <h1>HOJA 三店 · <span data-i18n="title">叫貨</span></h1>
+    <h1><span data-i18n="pageName">Hoja DT叫貨系統</span></h1>
     <div class="sub"><span id="todayLine"></span> · <span data-i18n="subtitle">填現有量，自動算叫量</span></div>
   </header>
 
@@ -177,7 +177,7 @@
     </div>
   </div>
 
-  <footer>HOJA DownTown · <span data-i18n="footer">叫貨系統</span></footer>
+  <footer><span data-i18n="pageName">Hoja DT叫貨系統</span></footer>
 </div>
 
 <div class="sumbar" id="sumbar">
@@ -224,7 +224,7 @@ function lsDel(k){ if (storageOK()){ try{ localStorage.removeItem(k); }catch(e){
 
 /* ---------- i18n ---------- */
 var I18N = {
-  zh: { title:"叫貨", subtitle:"填現有量，自動算叫量", tabOrder:"叫貨", tabMgr:"店長專區", tabMgrFull:"🔐 店長專區",
+  zh: { pageName:"Hoja DT叫貨系統", title:"叫貨", subtitle:"填現有量，自動算叫量", tabOrder:"叫貨", tabMgr:"店長專區", tabMgrFull:"🔐 店長專區",
     who:"叫貨人", whoPh:"請輸入姓名（必填）", pickVendor:"選擇廠商", pickVendorHint:"有「今日」標記者是今天的叫貨日。",
     addExtra:"＋ 臨時品項", searchCat:"從完整目錄搜尋", searchCatPh:"輸入品項名稱搜尋…", freeText:"或自由輸入",
     freeNamePh:"品項名稱", qtyPh:"數量", unitPh:"單位", addBtn:"加入", mgrLogin:"店長登入",
@@ -240,7 +240,7 @@ var I18N = {
     parSaved:"par 已儲存", parSaveFail:"par 儲存失敗，請重試", unit:"單位", priceNA:"無牌價",
     draftRestored:"已恢復上次未送出的草稿", tapQty:"點叫量可手動改", ordersUnit:"項",
     orderTitle:"叫貨單", vendorL:"廠商", dateL:"日期", whoL:"叫貨人", estL:"預估金額" },
-  en: { title:"Ordering", subtitle:"Enter on-hand qty — order qty is automatic", tabOrder:"Order", tabMgr:"Manager", tabMgrFull:"🔐 Manager",
+  en: { pageName:"Hoja DT Ordering System", title:"Ordering", subtitle:"Enter on-hand qty — order qty is automatic", tabOrder:"Order", tabMgr:"Manager", tabMgrFull:"🔐 Manager",
     who:"Ordered by", whoPh:"Your name (required)", pickVendor:"Choose vendor", pickVendorHint:"Vendors marked “Today” take orders today.",
     addExtra:"＋ Ad-hoc item", searchCat:"Search the full catalog", searchCatPh:"Type an item name…", freeText:"Or enter free text",
     freeNamePh:"Item name", qtyPh:"Qty", unitPh:"Unit", addBtn:"Add", mgrLogin:"Manager login",
