@@ -98,6 +98,10 @@
     font-size:15px; font-weight:600; cursor:pointer; color:var(--ink);}
   .seg button.on{border-color:var(--accent); color:var(--accent-dark); background:var(--accent-soft);}
   .view{display:none;} .view.on{display:block;}
+  body.count-mode .qtycol{display:none;}
+  body.count-mode .irow{grid-template-columns:minmax(0,1fr) 74px 74px;}
+  body.count-mode #addExtraBtn, body.count-mode #extraArea, body.count-mode #extraList{display:none !important;}
+  body.count-mode .amtline{display:none;}
   .muted{color:var(--muted); font-size:13px;}
   .pinwrap{max-width:240px; margin:8px auto 0;}
   footer{text-align:center; color:var(--muted); font-size:12px; margin-top:26px;}
@@ -120,6 +124,10 @@
   </div>
 
   <div class="view on" id="viewOrder">
+    <div class="seg" role="tablist">
+      <button id="modeOrderBtn" class="on" data-i18n="modeOrder">🛒 叫貨</button>
+      <button id="modeCountBtn" data-i18n="modeCount">📋 只點貨・修正庫存</button>
+    </div>
     <div class="card">
       <h2 data-i18n="who">叫貨人</h2>
       <input type="text" id="orderedBy" data-i18n-ph="whoPh" placeholder="請輸入姓名（必填）" autocomplete="off">
@@ -179,7 +187,7 @@
   <div class="inner">
     <div class="nums">
       <div class="a"><span id="sumVendor">—</span> · <span id="sumLines">0</span> <span data-i18n="lines">項</span></div>
-      <div class="b">$<span id="sumAmt">0.00</span> <span style="font-size:12px; color:var(--muted);" data-i18n="est">預估</span></div>
+      <div class="b amtline">$<span id="sumAmt">0.00</span> <span style="font-size:12px; color:var(--muted);" data-i18n="est">預估</span></div>
     </div>
     <button class="btn" id="submitBtn" data-i18n="submit">產生訂單</button>
   </div>
@@ -227,7 +235,8 @@ var I18N = {
     recentOrders:"最近叫貨紀錄（本店）", loading:"載入中…", parEdit:"par 設定（本店）",
     parEditHint:"修改後按儲存，之後叫貨會用新 par。", savePar:"儲存 par", footer:"叫貨系統",
     orderDone:"訂單已送出", orderDoneHint:"複製下面文字，貼給廠商即可。", copy:"複製訂單文字", close:"關閉",
-    lines:"項", est:"預估", submit:"產生訂單", today:"今日", onhand:"現有", par:"par", qty:"叫量",
+    lines:"項", est:"預估", submit:"產生訂單", submitCount:"更新庫存", modeOrder:"🛒 叫貨", modeCount:"📋 只點貨・修正庫存",
+    countDone:"庫存已更新 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量", today:"今日", onhand:"現有", par:"par", qty:"叫量",
     needWho:"請先填寫叫貨人姓名", needLines:"還沒有要叫的品項：先填現有量或加臨時品項",
     sending:"送出中…", sendFail:"送出失敗，請檢查網路後再試一次（草稿已保留）",
     copied:"已複製", copyFail:"複製失敗，請長按文字手動複製", pinBad:"密碼錯誤", noOrders:"尚無叫貨紀錄",
@@ -242,7 +251,8 @@ var I18N = {
     recentOrders:"Recent orders (this store)", loading:"Loading…", parEdit:"Par settings (this store)",
     parEditHint:"Tap Save after editing — new pars apply to future orders.", savePar:"Save par", footer:"Ordering system",
     orderDone:"Order submitted", orderDoneHint:"Copy the text below and paste it to the supplier.", copy:"Copy order text", close:"Close",
-    lines:"lines", est:"est.", submit:"Place order", today:"Today", onhand:"On hand", par:"Par", qty:"Order",
+    lines:"lines", est:"est.", submit:"Place order", submitCount:"Update stock", modeOrder:"🛒 Order", modeCount:"📋 Count only / Fix stock",
+    countDone:"Stock updated ✓", needCount:"No on-hand qty entered yet — enter at least one item first", today:"Today", onhand:"On hand", par:"Par", qty:"Order",
     needWho:"Please enter your name first", needLines:"Nothing to order yet — enter on-hand qty or add an ad-hoc item",
     sending:"Sending…", sendFail:"Send failed — check the connection and retry (draft kept)",
     copied:"Copied", copyFail:"Copy failed — long-press the text to copy manually", pinBad:"Wrong PIN", noOrders:"No orders yet",
@@ -258,6 +268,7 @@ function applyLang(){
   document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
   document.getElementById("langBtn").textContent = (lang === "zh") ? "EN" : "中文";
   renderAll();
+  if (typeof applyMode === "function") applyMode();
 }
 document.getElementById("langBtn").addEventListener("click", function(){
   lang = (lang === "zh") ? "en" : "zh"; lsSet("hoja-order-lang", lang); applyLang();
@@ -299,13 +310,13 @@ function isToday(freq){ var d = orderDays(freq); return d ? d.indexOf(todayDow) 
 
 /* ---------- 狀態 ---------- */
 var DRAFT_KEY = "hoja-order-draft-" + STORE_KEY;
-var state = { vendor: null, onhand: {}, ovr: {}, extras: {}, orderedBy: "" };
+var state = { vendor: null, onhand: {}, ovr: {}, extras: {}, orderedBy: "", mode: "order" };
 (STORE_DATA.vendors || []).forEach(function(v){ state.extras[v.code || v.name] = []; });
 if (STORE_DATA.vendors && STORE_DATA.vendors.length) state.vendor = STORE_DATA.vendors[0].code || STORE_DATA.vendors[0].name;
 
 function saveDraft(){
   lsSet(DRAFT_KEY, JSON.stringify({ vendor: state.vendor, onhand: state.onhand, ovr: state.ovr,
-    extras: state.extras, orderedBy: state.orderedBy, savedAt: new Date().toISOString() }));
+    extras: state.extras, orderedBy: state.orderedBy, mode: state.mode, savedAt: new Date().toISOString() }));
 }
 function loadDraft(){
   try{
@@ -314,6 +325,7 @@ function loadDraft(){
     state.vendor = d.vendor || state.vendor;
     state.onhand = d.onhand || {}; state.ovr = d.ovr || {};
     state.extras = d.extras || state.extras; state.orderedBy = d.orderedBy || "";
+    if (d.mode === "count" || d.mode === "order") state.mode = d.mode;
     return true;
   }catch(e){ return false; }
 }
@@ -337,14 +349,22 @@ function effQty(it){
   }
   return autoQty(it);
 }
-/* 目前廠商的訂單行（叫量 > 0） */
+/* 目前廠商的訂單行（叫量 > 0）＋點貨行（有填現有量 onhand 的 par 品項，含叫量 0） */
 function orderLines(){
-  var v = curVendor(); if (!v) return { vendor: null, lines: [], total: 0 };
-  var lines = [], total = 0;
+  var v = curVendor(); if (!v) return { vendor: null, lines: [], counted: [], total: 0 };
+  var lines = [], counted = [], total = 0;
   v.items.forEach(function(it){
+    var ohRaw = state.onhand[key(vkey(v), it.item)];
+    var oh = (ohRaw === undefined || ohRaw === "" || ohRaw === null) ? null : parseFloat(ohRaw);
+    if (oh !== null && isNaN(oh)) oh = null;
     var q = effQty(it);
+    if (oh !== null){
+      counted.push({ item: it.item, unit: it.unit, qty: (q === null ? 0 : q), price: (it.price == null ? null : it.price), onhand: oh });
+    }
     if (q !== null && q > 0){
-      lines.push({ item: it.item, unit: it.unit, qty: q, price: (it.price == null ? null : it.price) });
+      var line = { item: it.item, unit: it.unit, qty: q, price: (it.price == null ? null : it.price) };
+      if (oh !== null) line.onhand = oh;
+      lines.push(line);
       if (it.price != null) total += it.price * q;
     }
   });
@@ -355,7 +375,16 @@ function orderLines(){
       if (x.price != null) total += x.price * q;
     }
   });
-  return { vendor: v, lines: lines, total: total };
+  return { vendor: v, lines: lines, counted: counted, total: total };
+}
+/* 送出用 items：叫量 > 0 的訂單行，再補上只有點貨（叫量 0）的品項留紀錄；extras 不帶 onhand。
+   給廠商的訂單文字只用 lines（qty > 0），不含 onhand。 */
+function payloadItems(r){
+  var items = r.lines.slice();
+  var seen = {};
+  items.forEach(function(l){ seen[l.item] = 1; });
+  (r.counted || []).forEach(function(c){ if (!seen[c.item]) items.push(c); });
+  return items;
 }
 
 /* ---------- 渲染 ---------- */
@@ -378,7 +407,7 @@ function renderItems(){
   var html = '<div class="irow" style="border-bottom:1.5px solid var(--line); padding-bottom:4px;">'
     + '<div class="nm" style="font-size:13px; color:var(--muted);">' + esc(v.name)
     + (v.freq ? ' · ' + esc(v.freq) : "") + '</div>'
-    + '<div class="hd">' + t("par") + '</div><div class="hd">' + t("onhand") + '</div><div class="hd">' + t("qty") + "</div></div>";
+    + '<div class="hd">' + t("par") + '</div><div class="hd">' + t("onhand") + '</div><div class="hd qtycol">' + t("qty") + "</div></div>";
   var _cats = {}; v.items.forEach(function(x){ if (x.cat) _cats[x.cat] = 1; });
   var _showCat = v.items.length >= 8 && Object.keys(_cats).length > 1;
   var _lastCat = null;
@@ -395,7 +424,7 @@ function renderItems(){
       + '<div class="hd" style="font-size:15px; color:var(--ink); font-weight:700;">' + esc(it.par) + "</div>"
       + '<input type="number" min="0" step="any" inputmode="decimal" data-oh="' + i + '" value="'
       + esc(state.onhand[k] === undefined ? "" : state.onhand[k]) + '" placeholder="—">'
-      + '<div class="qty' + (ovr ? " ovr" : "") + '" data-qty="' + i + '" title="' + t("tapQty") + '">'
+      + '<div class="qty qtycol' + (ovr ? " ovr" : "") + '" data-qty="' + i + '" title="' + t("tapQty") + '">'
       + (q === null ? "—" : q) + "</div></div>";
   });
   $("itemList").innerHTML = html;
@@ -445,7 +474,7 @@ function renderExtras(){
 function updateSummary(){
   var r = orderLines();
   $("sumVendor").textContent = r.vendor ? r.vendor.name : "—";
-  $("sumLines").textContent = r.lines.length;
+  $("sumLines").textContent = (state.mode === "count") ? r.counted.length : r.lines.length;
   $("sumAmt").textContent = fmt(r.total);
 }
 function renderAll(){ renderChips(); renderItems(); renderExtras(); updateSummary(); }
@@ -483,6 +512,22 @@ $("freeAddBtn").addEventListener("click", function(){
   saveDraft(); renderExtras(); updateSummary();
 });
 
+/* ---------- 模式切換：叫貨 / 只點貨・修正庫存 ---------- */
+function applyMode(){
+  var count = state.mode === "count";
+  document.body.classList.toggle("count-mode", count);
+  $("modeOrderBtn").classList.toggle("on", !count);
+  $("modeCountBtn").classList.toggle("on", count);
+  $("submitBtn").textContent = t(count ? "submitCount" : "submit");
+  updateSummary();
+}
+function setMode(m){
+  if (state.mode !== m){ state.mode = m; saveDraft(); } /* onhand 草稿兩模式共用，不清除 */
+  applyMode();
+}
+$("modeOrderBtn").addEventListener("click", function(){ setMode("order"); });
+$("modeCountBtn").addEventListener("click", function(){ setMode("count"); });
+
 /* ---------- 送出 ---------- */
 $("orderedBy").addEventListener("input", function(){ state.orderedBy = this.value; saveDraft(); });
 function postJSON(obj){
@@ -493,12 +538,33 @@ $("submitBtn").addEventListener("click", function(){
   var r = orderLines();
   if (!state.orderedBy.trim()){ flag("whoFlag", t("needWho"), "bad"); $("orderedBy").focus(); return; }
   flag("whoFlag", "");
-  if (!r.lines.length){ flag("sendFlag", t("needLines"), "warn"); return; }
+  var countMode = state.mode === "count";
+  var sendItems, sendTotal;
+  if (countMode){
+    /* 只點貨：有填現有量的品項 qty=0 帶 onhand，未填的不帶；不含臨時品項 */
+    sendItems = (r.counted || []).map(function(c){
+      return { item: c.item, unit: c.unit, qty: 0, price: c.price, onhand: c.onhand };
+    });
+    sendTotal = 0;
+    if (!sendItems.length){ flag("sendFlag", t("needCount"), "warn"); return; }
+  } else {
+    sendItems = payloadItems(r);
+    sendTotal = r.total;
+    if (!sendItems.length){ flag("sendFlag", t("needLines"), "warn"); return; }
+  }
   flag("sendFlag", t("sending"), "warn");
   var rec = { type: "order", store: STORE, vendor: r.vendor.code || "", vendorName: r.vendor.name,
-    orderedBy: state.orderedBy.trim(), items: r.lines, estTotal: Math.round(r.total * 100) / 100 };
+    orderedBy: state.orderedBy.trim(), items: sendItems, estTotal: Math.round(sendTotal * 100) / 100 };
   postJSON(rec).then(function(j){
     if (!j || !j.ok) throw new Error("bad");
+    if (countMode){
+      flag("sendFlag", t("countDone"), "ok");
+      toast(t("countDone"));
+      var cvk = vkey(r.vendor);
+      r.vendor.items.forEach(function(it){ delete state.onhand[key(cvk, it.item)]; delete state.ovr[key(cvk, it.item)]; });
+      saveDraft(); renderAll();
+      return;
+    }
     flag("sendFlag", "");
     var now = new Date();
     var dateStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
