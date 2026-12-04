@@ -296,6 +296,11 @@
       @media (prefers-reduced-motion: reduce) {
         .chev, .ig-chev, .rcpt-chev { transition: none; }
       }
+    
+      /* ── 店內庫存（點貨） ─────────────── */
+      .inv-zone { font-size: 1.08rem; margin: 22px 2px 8px; }
+      .inv-group-title { font-size: .95rem; color: var(--ink-2); margin: 14px 2px 6px; }
+      .inv-meta { color: var(--ink-2); font-size: .92rem; margin: 0 2px 10px; }
     </style>
   <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -322,14 +327,100 @@
       <section id="sec-inventory" aria-labelledby="inv-title">
         <h2 class="sec-title" id="inv-title">店內庫存（點貨）</h2>
         <p class="sec-note">各店點貨表的庫存快照，與叫貨 par 對照：庫存（點貨）→ 叫量（par − 現有）→ 叫貨紀錄，三個數字在同一頁對得起來。</p>
-        <div class="status-card">
-          <span class="status-tag">二店尚未接入</span>
-          <h3>等二店點貨表分享後接入</h3>
-          <p>一店點貨已先在 CEO 主版接入（2026-12-02 快照：後廚／中場／外場共 167 項，每週二、五抓最新版留快照）。二店的點貨表連結尚未收到，收到後比照一店把最新一版接進這一區，不會用估的數字補。</p>
-          <p>接入後會顯示的欄位（照點貨表原樣）：</p>
-          <div class="struct-chips"><span>後廚／中場／外場分區</span><span>長備庫存（par）</span><span>店內庫存（週一）</span><span>店內庫存（週四）</span><span>每週用量</span><span>庫存 0 標示</span></div>
-          <p style="margin-top:10px;">在點貨接入前，二店的叫貨基準先看下方叫貨單區的 <a href="#sec-order">par 基準量（134 項草案）</a>。</p>
-        </div>
+        <p class="inv-meta">外場點貨快照・2026-12-04・共 64 項（來源：二店點貨單「貨」Google Sheet「二店叫貨表格」分頁；原表覆寫式、無歷史，本頁為抓取留存的快照）。目前僅接入外場；後廚／中場點貨表尚未取得。廠商欄照原表原文顯示。</p>
+          <h3 class="inv-zone">外場</h3>
+          <h4 class="inv-group-title">松勝</h4>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <tr><td>2500ml 圓膠盒</td><td>3 條</td><td>3 條</td></tr>
+          <tr><td>1700ml 圓膠盒</td><td>3 條</td><td>3 條</td></tr>
+          <tr><td>圓膠盒蓋</td><td>6 條</td><td>6 條</td></tr>
+          <tr><td>#8 外帶紙盒 大</td><td>3 條</td><td>3 條</td></tr>
+          <tr><td>#1 外帶紙盒 小</td><td>3 條</td><td>3 條</td></tr>
+          <tr><td>1100ml 沙拉碗</td><td>3 條</td><td>3 條</td></tr>
+          <tr><td>1100ml 沙拉蓋</td><td>3 條</td><td>3 條</td></tr>
+          <tr><td>Ksc12 小湯碗</td><td>5 條</td><td>10 條</td></tr>
+          <tr><td>ksc12 小湯蓋</td><td>5 條</td><td>8 條</td></tr>
+          <tr><td>500ml透明外帶飲料杯</td><td>3 條</td><td>5 條</td></tr>
+          <tr><td>500ml透明外帶飲料蓋</td><td>3 條</td><td>5 條</td></tr>
+          <tr><td>JN-306五格便當盒/蓋</td><td>3 條</td><td>5 條</td></tr>
+          <tr><td>大白色炸物袋</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>4oz 醬料盒</td><td>2 條</td><td>3 條</td></tr>
+          <tr><td>4oz 醬料蓋</td><td>2 條</td><td>3 條</td></tr>
+          <tr><td>0.75 Oz 醬料盒</td><td>5 條</td><td>6 條</td></tr>
+          <tr><td>0.75 Oz 醬料蓋</td><td>5 條</td><td>6 條</td></tr>
+          <tr><td>S1白色外帶袋</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>S2白色外帶袋</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>S6白色外帶袋</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>熱敏紙</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>外帶中式湯匙</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>白色長餐巾紙</td><td>8 包</td><td>10 包</td></tr>
+          <tr><td>大卷白廁所紙</td><td>3 捲</td><td>10 捲</td></tr>
+          <tr><td>大卷咖啡擦手紙</td><td>3 捲</td><td>10 捲</td></tr>
+          <tr><td>30x38 垃圾袋</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>竹籤</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>筷子</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>可樂</td><td>25 瓶</td><td>30 瓶</td></tr>
+          <tr><td>低卡可樂</td><td>25 瓶</td><td>30 瓶</td></tr>
+          <tr><td>檸檬茶</td><td>100 瓶</td><td>120 瓶</td></tr>
+          <tr><td>薑汁汽水</td><td>75 瓶</td><td>80 瓶</td></tr>
+          <tr><td>S黑手套</td><td>盒</td><td>盒</td></tr>
+          </tbody></table></div>
+          <h4 class="inv-group-title">Elsa beer store</h4>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <tr><td>Sapporo</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>Asahi</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>Canadian</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>1664</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>Stella</td><td>1 箱</td><td>1 箱</td></tr>
+          <tr><td>Budweiser</td><td>1 箱</td><td>1 箱</td></tr>
+          </tbody></table></div>
+          <h4 class="inv-group-title">Elsa LCBO</h4>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <tr><td>真露清爽燒酒</td><td>3 瓶</td><td>28 瓶</td></tr>
+          <tr><td>松竹海「澪」</td><td>3 瓶</td><td>6 瓶</td></tr>
+          <tr><td>初飲初樂-優格味</td><td>3 瓶</td><td>6 瓶</td></tr>
+          <tr><td>真澄梅酒</td><td>3 瓶</td><td>6 瓶</td></tr>
+          <tr><td>荔枝濁酒</td><td>3 瓶</td><td>6 瓶</td></tr>
+          <tr><td>信-紅酒梅酒</td><td>3 瓶</td><td>6 瓶</td></tr>
+          <tr><td>雄町純米清酒</td><td>3 瓶</td><td>6 瓶</td></tr>
+          <tr><td>好日子荔枝燒酒</td><td>3 瓶</td><td>6 瓶</td></tr>
+          <tr><td>柚子阿拉丁清酒</td><td>3 瓶</td><td>6 瓶</td></tr>
+          <tr><td>大關One Cup</td><td>3 瓶</td><td>6 瓶</td></tr>
+          <tr><td>金紋清酒</td><td>3 瓶</td><td>6 瓶</td></tr>
+          </tbody></table></div>
+          <h4 class="inv-group-title">Elsa 韓超</h4>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <tr><td>布丁</td><td>10 條</td><td>55 條</td></tr>
+          </tbody></table></div>
+          <h4 class="inv-group-title">Foodsup Ike</h4>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <tr><td>手套 L</td><td>5 盒</td><td>7 盒</td></tr>
+          <tr><td>手套 M</td><td>5 盒</td><td>7 盒</td></tr>
+          </tbody></table></div>
+          <h4 class="inv-group-title">Ike Costco</h4>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <tr><td>2kg冰凍芒果</td><td>6 包</td><td>24 包</td></tr>
+          </tbody></table></div>
+          <h4 class="inv-group-title">front house</h4>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <tr><td>冷凍櫃的刨冰磚</td><td>25 包</td><td>25 包</td></tr>
+          <tr><td>調配好的芒果包</td><td>25 包</td><td>25 包</td></tr>
+          </tbody></table></div>
+          <h4 class="inv-group-title">邦記</h4>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <tr><td>罐頭芒果醬</td><td>3 瓶</td><td>3 瓶</td></tr>
+          <tr><td>煉奶</td><td>3 瓶</td><td>3 瓶</td></tr>
+          <tr><td>三花奶</td><td>3 瓶</td><td>3 瓶</td></tr>
+          </tbody></table></div>
+          <h4 class="inv-group-title">國華</h4>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <tr><td>沙士</td><td>1 箱</td><td>48 箱</td></tr>
+          <tr><td>蘋果西打</td><td>1 箱</td><td>48 箱</td></tr>
+          <tr><td>芭樂汁</td><td>6 瓶</td><td>10 瓶</td></tr>
+          <tr><td>台灣春茶無糖</td><td>6 瓶</td><td>10 瓶</td></tr>
+          <tr><td>酸梅汁</td><td>6 瓶</td><td>10 瓶</td></tr>
+          </tbody></table></div>
+          <p class="inv-meta">註：第 23 列「Elsa超市」與第 32 列「佳利」原表有數量但品名空白，未列入。</p>
       </section>
       <section id="sec-order" aria-labelledby="order-title">
         <h2 class="sec-title" id="order-title">叫貨單</h2>
@@ -440,7 +531,7 @@
       </section>
 
 
-      <footer class="page-foot">金額幣別為 CAD；收據紀錄期間 2026-09-29 – 2026-11-28。叫貨紀錄來源：HOJA 叫貨資料庫（2026-12-02 同步）；par 基準量為 2026-12-01 草案。</footer>
+      <footer class="page-foot">金額幣別為 CAD；收據紀錄期間 2026-09-29 – 2026-11-28。叫貨紀錄來源：HOJA 叫貨資料庫（2026-12-02 同步）；par 基準量為 2026-12-01 草案。店內庫存來源：二店點貨單「貨」（外場，2026-12-04 快照）。</footer>
     </div>
 
     <script>
