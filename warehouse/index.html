@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#37474f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="HOJA 倉庫">
+<link rel="apple-touch-icon" href="icon-warehouse-192.png">
+<link rel="icon" type="image/png" href="icon-warehouse-192.png">
+<link rel="manifest" href="manifest-warehouse.json">
+<title>HOJA 倉庫 · 總公司</title>
+<style>
+  :root{
+    --accent:#37474f; --accent-dark:#263238; --accent-soft:#eceff1;
+    --ink:#221d1a; --muted:#7a6f68; --line:#e0d9d2;
+    --bg:#f5f2ee; --card:#ffffff; --ok:#1e7d4f; --warn:#b3541e; --bad:#c0272d;
+    --cream:#faf0dc;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{font-family:"PingFang TC","PingFang SC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+       background:var(--bg); color:var(--ink); font-size:16px; line-height:1.5;}
+  .wrap{max-width:680px; margin:0 auto; padding:0 14px 60px;}
+  header.top{position:sticky; top:0; z-index:20; background:var(--cream);
+    margin:0 -14px; padding:14px 18px 12px; box-shadow:0 2px 10px rgba(0,0,0,.12);
+    border-bottom:3px solid var(--accent);}
+  header.top h1{margin:0; font-size:20px; letter-spacing:.5px; color:var(--accent-dark);}
+  header.top .logo-badge{float:left; background:#fff; border:1px solid var(--line); border-radius:10px; padding:5px 9px; margin:1px 12px 0 0;}
+  header.top .logo{height:32px; display:block;}
+  header.top .sub{font-size:12.5px; color:var(--muted); margin-top:2px;}
+  .lockbtn{float:right; border:1.5px solid var(--accent); background:#fff; color:var(--accent-dark);
+    border-radius:999px; padding:6px 14px; font-size:13.5px; font-weight:700; cursor:pointer;}
+  .tabs{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px; position:sticky; top:76px; z-index:15;}
+  .tabs button{padding:14px 2px; border-radius:12px; border:1.5px solid var(--line); background:#fff;
+    font-size:16.5px; font-weight:700; cursor:pointer; color:var(--ink); position:relative; box-shadow:0 1px 3px rgba(60,30,20,.06);}
+  .tabs button.on{border-color:var(--accent); background:var(--accent); color:#fff;}
+  .tabs .bdg{position:absolute; top:-8px; right:-4px; background:var(--bad); color:#fff;
+    font-size:12px; min-width:24px; height:24px; line-height:24px; padding:0 6px; border-radius:999px; font-weight:800;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(60,30,20,.05);}
+  .card h2{margin:0 0 6px; font-size:17px; color:var(--accent-dark);}
+  .hint{font-size:13px; color:var(--muted); margin:2px 0 8px;}
+  label.lbl{display:block; font-size:13.5px; color:var(--muted); margin:10px 0 4px;}
+  input[type="number"], input[type="text"], input[type="password"], select, textarea{
+    width:100%; padding:12px; border:1.5px solid var(--line); border-radius:10px; font-size:17px;
+    background:#fff; color:var(--ink); outline:none;}
+  input:focus, select:focus{border-color:var(--accent);}
+  input[type="number"]{text-align:center; font-variant-numeric:tabular-nums;}
+  .btn{display:block; width:100%; border:none; border-radius:12px; padding:16px; font-size:17.5px; font-weight:700;
+    background:var(--accent); color:#fff; cursor:pointer; margin-top:14px; box-shadow:0 3px 8px rgba(0,0,0,.22);}
+  .btn:active{background:var(--accent-dark);}
+  .btn.ghost{background:#fff; color:var(--accent-dark); border:1.5px solid var(--accent); box-shadow:none; font-size:15px; padding:12px;}
+  .btn.ok{background:var(--ok);}
+  .flag{display:none; border-radius:10px; padding:10px 12px; font-size:14.5px; margin-top:10px;}
+  .flag.warn{display:block; background:#fdf0e4; color:var(--warn); border:1px solid #f0d3ae;}
+  .flag.bad{display:block; background:#fdeaea; color:var(--bad); border:1px solid #f2bcbc;}
+  .flag.ok{display:block; background:#e8f5ee; color:var(--ok); border:1px solid #bfe3cf;}
+  .toast{display:none; position:fixed; left:50%; bottom:36px; transform:translateX(-50%); z-index:60;
+    background:#221d1a; color:#fff; padding:12px 20px; border-radius:999px; font-size:15px;
+    box-shadow:0 6px 20px rgba(0,0,0,.3); max-width:88vw; text-align:center;}
+  .toast.show{display:block;}
+  .zone{margin:16px 0 4px; padding:5px 10px; background:var(--accent-soft); color:var(--accent-dark);
+    font-weight:800; font-size:14.5px; border-radius:8px;}
+  .srow{display:flex; align-items:center; gap:10px; padding:11px 2px; border-bottom:1px dashed var(--line);}
+  .srow:last-child{border-bottom:none;}
+  .srow.low{background:#fdf3f3; border-left:4px solid var(--bad); padding-left:8px; border-radius:6px;}
+  .srow .nm{flex:1; min-width:0;}
+  .srow .nm .s{font-size:16.5px; font-weight:700;}
+  .srow .nm .f{font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .srow .nm .m{font-size:12px; color:var(--muted);}
+  .srow .bk{text-align:right; flex:none;}
+  .srow .bk .n{font-size:21px; font-weight:800; color:var(--accent-dark); font-variant-numeric:tabular-nums;}
+  .srow .bk .u{font-size:12px; color:var(--muted);}
+  .tag{display:inline-block; font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:999px; vertical-align:2px;}
+  .tag.bad{background:#fdeaea; color:var(--bad); border:1px solid #f2bcbc;}
+  .tag.warn{background:#fdf0e4; color:var(--warn); border:1px solid #f0d3ae;}
+  .crow{display:grid; grid-template-columns:minmax(0,1fr) 96px; gap:10px; align-items:center;
+    padding:9px 0; border-bottom:1px dashed var(--line);}
+  .crow:last-child{border-bottom:none;}
+  .crow .nm{font-size:15.5px; font-weight:600; min-width:0;}
+  .crow .nm small{display:block; color:var(--muted); font-weight:500; font-size:12px;}
+  .crow input{padding:11px 4px; font-size:17px;}
+  .sum3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px;}
+  .sum3 .b{background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 6px; text-align:center;}
+  .sum3 .b .n{font-size:22px; font-weight:800; color:var(--accent-dark);}
+  .sum3 .b .l{font-size:12px; color:var(--muted);}
+  .sum3 .b.alert .n{color:var(--bad);}
+  .ord{border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:12px; background:#fff;}
+  .ord .h{display:flex; justify-content:space-between; font-weight:800; font-size:16.5px; color:var(--accent-dark);}
+  .ord .m{font-size:13px; color:var(--muted); margin-top:2px;}
+  .ord .irow{display:grid; grid-template-columns:minmax(0,1fr) 84px; gap:10px; align-items:center; padding:7px 0; border-bottom:1px dashed var(--line);}
+  .ord .irow .nm{font-size:15px; font-weight:600;}
+  .ord .irow .nm small{display:block; color:var(--muted); font-weight:500; font-size:12px;}
+  .agg{display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed var(--line); font-size:15px;}
+  .agg:last-child{border-bottom:none;}
+  .agg .q{font-weight:800; font-variant-numeric:tabular-nums;}
+  .view{display:none;} .view.on{display:block;}
+  .pinwrap{max-width:260px; margin:10px auto 0;}
+  footer{text-align:center; color:var(--muted); font-size:12px; margin-top:26px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="lockbtn" id="lockBtn" style="display:none;">🔒 鎖定</button>
+    <div class="logo-badge"><img class="logo" src="logo.png" alt="HOJA"></div>
+    <h1>HOJA 倉庫</h1>
+    <div class="sub">總公司倉庫 · 帳面庫存管理 · <span id="todayLine"></span></div>
+  </header>
+
+  <!-- PIN  gate -->
+  <div class="view on" id="viewGate">
+    <div class="card">
+      <h2>🔐 倉庫登入</h2>
+      <p class="hint">輸入管理密碼（與店長專區相同）。入庫、出貨、點貨都會記下操作者，請先填名字。</p>
+      <label class="lbl">操作者</label>
+      <input type="text" id="byInput" placeholder="例如：Larry" autocomplete="off">
+      <label class="lbl">管理密碼</label>
+      <div class="pinwrap"><input type="password" id="pinInput" inputmode="numeric" placeholder="管理密碼"></div>
+      <button class="btn" id="pinBtn">解鎖</button>
+      <div class="flag" id="pinFlag"></div>
+    </div>
+    <div class="card">
+      <h2>帳面庫存是什麼？</h2>
+      <p class="hint" style="font-size:14px; color:var(--ink);">
+        系統用「上次點貨量 ＋ 入庫 − 出貨」自動算出每個品項的帳面庫存。
+        只要每次台灣貨到倉有登記入庫、分店取貨有確認出貨，數字就會準，
+        不用常常跑倉庫點貨；點貨只是久久一次的校準。</p>
+    </div>
+  </div>
+
+  <!-- 主畫面 -->
+  <div class="view" id="viewMain">
+    <div class="tabs" role="tablist">
+      <button id="tabStock" class="on">📦 庫存</button>
+      <button id="tabCount">📋 點貨</button>
+      <button id="tabIn">📥 入庫</button>
+      <button id="tabOut">📤 出貨<span class="bdg" id="outBdg" style="display:none;">0</span></button>
+    </div>
+    <div class="flag" id="mainFlag"></div>
+
+    <div class="view on" id="paneStock">
+      <div class="sum3">
+        <div class="b"><div class="n" id="sumItems">–</div><div class="l">品項總數</div></div>
+        <div class="b" id="sumLowBox"><div class="n" id="sumLow">–</div><div class="l">低於安全量</div></div>
+        <div class="b"><div class="n" id="sumPend">–</div><div class="l">待出貨訂單</div></div>
+      </div>
+      <div class="card" id="alertCard" style="display:none;">
+        <h2>⚠️ 待入庫提醒</h2>
+        <p class="hint">低於安全量，或預估在下一船到倉前會用完的品項（船期約 6 週）。</p>
+        <div id="alertList"></div>
+      </div>
+      <div class="card">
+        <h2>倉庫庫存</h2>
+        <p class="hint">帳面庫存＝上次點貨 ＋ 入庫 − 出貨。點「重新整理」抓最新數字。</p>
+        <div id="stockList"><p class="hint">載入中…</p></div>
+        <button class="btn ghost" id="refreshBtn">🔄 重新整理</button>
+      </div>
+    </div>
+
+    <div class="view" id="paneCount">
+      <div class="card">
+        <h2>📋 點貨校準</h2>
+        <p class="hint">到倉庫盤點時用。逐項填「實際現有量」送出，系統會以實際量重新校準帳面庫存。
+          沒填的品項不會更動。可以先按「帶入帳面量」，只改不一樣的地方。</p>
+        <button class="btn ghost" id="fillBookBtn">帶入帳面量</button>
+        <div id="countList"></div>
+        <label class="lbl">備註（可留空）</label>
+        <input type="text" id="countNote" placeholder="例如：12 月盤點" autocomplete="off">
+        <button class="btn" id="countSubmit">送出點貨校準</button>
+        <div class="flag" id="countFlag"></div>
+      </div>
+    </div>
+
+    <div class="view" id="paneIn">
+      <div class="card">
+        <h2>📥 入庫登記</h2>
+        <p class="hint">台灣貨到倉就登記，帳面庫存會自動增加。一筆登記一個品項。</p>
+        <label class="lbl">品項</label>
+        <select id="inItem"></select>
+        <label class="lbl">數量</label>
+        <input type="number" id="inQty" min="0" step="any" inputmode="decimal" placeholder="0">
+        <label class="lbl">備註（船次／出貨單號）</label>
+        <input type="text" id="inNote" placeholder="例如：12/17 到倉那一船" autocomplete="off">
+        <button class="btn" id="inSubmit">登記入庫</button>
+        <div class="flag" id="inFlag"></div>
+      </div>
+      <div class="card" id="inSuggestCard" style="display:none;">
+        <h2>目前低於安全量</h2>
+        <div id="inSuggest"></div>
+      </div>
+    </div>
+
+    <div class="view" id="paneOut">
+      <div class="card">
+        <h2>🧺 本次到倉清單</h2>
+        <p class="hint">所有待出貨訂單彙總：這次去倉庫要拿的東西和數量。出貨後剩餘低於 0 表示庫存不夠。</p>
+        <div id="aggList"><p class="hint">目前沒有待出貨訂單。</p></div>
+      </div>
+      <div id="orderCards"></div>
+    </div>
+  </div>
+
+  <footer>HOJA 總公司倉庫 · 入庫／出貨每筆必記，點貨只是校準</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var EXEC_URL = "https://script.google.com/macros/s/AKfycbxCz9IhN7iF26NuFToZo6-8r2AI0IwHrUeXxadAuL3yYZBDB8pT7oUgRZZCZH5uKCah/exec";
+var ZONES = ["一店", "共用", "二店", "二店地下室"];
+
+/* ---------- 安全儲存 ---------- */
+var _storageOK = null;
+function storageOK(){
+  if (_storageOK !== null) return _storageOK;
+  try{ localStorage.setItem("__hoja_t","1"); localStorage.removeItem("__hoja_t"); _storageOK = true; }
+  catch(e){ _storageOK = false; }
+  return _storageOK;
+}
+var _mem = {};
+function lsGet(k){ if (storageOK()){ try{ return localStorage.getItem(k); }catch(e){} } return (k in _mem) ? _mem[k] : null; }
+function lsSet(k,v){ if (storageOK()){ try{ localStorage.setItem(k,v); return; }catch(e){} } _mem[k]=v; }
+function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return (k in _mem) ? _mem[k] : null; } }
+function ssSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){ _mem[k]=v; } }
+function ssDel(k){ try{ sessionStorage.removeItem(k); }catch(e){} delete _mem[k]; }
+
+/* ---------- 工具 ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmtQty(n){
+  if (n === null || n === undefined || n === "") return "—";
+  var v = Math.round(Number(n) * 100) / 100;
+  return v.toLocaleString("en-CA", {maximumFractionDigits: 2});
+}
+function toast(msg){ var el = $("toast"); el.textContent = msg; el.classList.add("show");
+  setTimeout(function(){ el.classList.remove("show"); }, 2800); }
+function flag(id, msg, kind){ var el = $(id); if (!msg){ el.className = "flag"; el.textContent = ""; return; }
+  el.className = "flag " + kind; el.textContent = msg; }
+function jsonp(url){
+  return new Promise(function(resolve, reject){
+    var cb = "hojaCb" + Math.random().toString(36).slice(2);
+    var s = document.createElement("script");
+    window[cb] = function(j){ cleanup(); resolve(j); };
+    function cleanup(){ delete window[cb]; if (s.parentNode) s.parentNode.removeChild(s); }
+    s.onerror = function(){ cleanup(); reject(new Error("net")); };
+    s.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + cb;
+    document.body.appendChild(s);
+  });
+}
+function getJSON(url){
+  return fetch(url).then(function(r){ return r.json(); }).catch(function(){ return jsonp(url); });
+}
+function postJSON(obj){
+  return fetch(EXEC_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(obj) }).then(function(r){ return r.json(); });
+}
+
+/* ---------- 狀態 ---------- */
+var pin = ssGet("hoja-wh-pin") || "";
+var byName = lsGet("hoja-wh-by") || "Larry";
+var items = [];        /* wh_state items */
+var pending = [];      /* wh_state pendingOrders */
+var itemByName = {};
+var tab = "stock";
+
+function zoneOf(it){ return ZONES.indexOf(it.zone) >= 0 ? it.zone : "其他"; }
+function grouped(list){
+  var g = {};
+  list.forEach(function(it){ var z = zoneOf(it); (g[z] = g[z] || []).push(it); });
+  var out = [];
+  ZONES.concat(["其他"]).forEach(function(z){ if (g[z]) out.push({ zone: z, items: g[z] }); });
+  return out;
+}
+function lowSoon(it){
+  if (it.low) return true;
+  if (it.estDaysLeft !== null && it.estDaysLeft !== undefined && it.estDaysLeft <= 45 && it.book !== null) return true;
+  return false;
+}
+
+/* ---------- 載入 ---------- */
+function loadState(){
+  if (!pin) return Promise.resolve();
+  return getJSON(EXEC_URL + "?type=wh_state&pin=" + encodeURIComponent(pin)).then(function(j){
+    if (!j || !j.ok) throw new Error("bad");
+    if (!j.auth){ lock("密碼錯誤或已失效，請重新登入"); throw new Error("auth"); }
+    if (!j.items){ flag("mainFlag", "後端尚未更新到倉庫版本（wh_state 無資料），請先完成後端部署。", "warn"); items = []; pending = []; }
+    else { items = j.items; pending = j.pendingOrders || []; flag("mainFlag", ""); }
+    itemByName = {};
+    items.forEach(function(it){ itemByName[it.item] = it; });
+    renderAll();
+  }).catch(function(e){
+    if (String(e && e.message) !== "auth") flag("mainFlag", "載入失敗，請檢查網路後按重新整理。", "bad");
+  });
+}
+
+/* ---------- 渲染：庫存 ---------- */
+function renderStock(){
+  $("sumItems").textContent = items.length;
+  var lowN = items.filter(function(it){ return it.low; }).length;
+  $("sumLow").textContent = lowN;
+  $("sumLowBox").classList.toggle("alert", lowN > 0);
+  $("sumPend").textContent = pending.length;
+  var bdg = $("outBdg");
+  bdg.style.display = pending.length ? "block" : "none";
+  bdg.textContent = pending.length;
+  var alerts = items.filter(lowSoon);
+  $("alertCard").style.display = alerts.length ? "block" : "none";
+  $("alertList").innerHTML = alerts.map(function(it){
+    return '<div class="agg"><span>' + esc(it.short || it.item) + ' <span style="color:var(--muted); font-size:12.5px;">'
+      + esc(it.zone) + '</span></span><span class="q">剩 ' + fmtQty(it.book) + " " + esc(it.unit)
+      + (it.safety !== null ? "（安全量 " + fmtQty(it.safety) + "）" : "")
+      + (it.runOutDate ? " · 約 " + esc(it.runOutDate) + " 用完" : "") + "</span></div>";
+  }).join("");
+  if (!items.length){ $("stockList").innerHTML = '<p class="hint">尚無資料。</p>'; return; }
+  $("stockList").innerHTML = grouped(items).map(function(g){
+    var h = '<div class="zone">▸ ' + esc(g.zone) + "</div>";
+    h += g.items.map(function(it){
+      var meta = [];
+      if (it.lastCountDate) meta.push("上次點貨 " + esc(it.lastCountDate) + (it.daysSinceCount !== null ? "（" + it.daysSinceCount + " 天前）" : ""));
+      else meta.push("尚未點貨校準");
+      if (it.useTotal > 0) meta.push("三店月用量合計 " + fmtQty(it.useTotal) + " " + esc(it.unit));
+      if (it.safety !== null) meta.push("安全量 " + fmtQty(it.safety));
+      if (it.runOutDate) meta.push("約 " + esc(it.runOutDate) + " 用完");
+      return '<div class="srow' + (it.low ? " low" : "") + '"><div class="nm">'
+        + '<span class="s">' + esc(it.short || it.item) + "</span>"
+        + (it.low ? ' <span class="tag bad">低於安全量</span>' : "")
+        + (it.book === null ? ' <span class="tag warn">未清點</span>' : "")
+        + '<div class="f">' + esc(it.item) + '</div><div class="m">' + meta.join(" · ") + "</div></div>"
+        + '<div class="bk"><span class="n">' + fmtQty(it.book) + '</span> <span class="u">' + esc(it.unit) + "</span></div></div>";
+    }).join("");
+    return h;
+  }).join("");
+}
+
+/* ---------- 渲染：點貨 ---------- */
+function renderCount(){
+  if (!items.length){ $("countList").innerHTML = '<p class="hint">尚無資料。</p>'; return; }
+  $("countList").innerHTML = grouped(items).map(function(g){
+    var h = '<div class="zone">▸ ' + esc(g.zone) + "</div>";
+    h += g.items.map(function(it){
+      return '<div class="crow"><div class="nm">' + esc(it.short || it.item)
+        + "<small>帳面 " + fmtQty(it.book) + " " + esc(it.unit) + " · " + esc(it.item) + "</small></div>"
+        + '<input type="number" min="0" step="any" inputmode="decimal" data-cnt="' + esc(it.item) + '" placeholder="實際量"></div>';
+    }).join("");
+    return h;
+  }).join("");
+}
+$("fillBookBtn").addEventListener("click", function(){
+  document.querySelectorAll("[data-cnt]").forEach(function(inp){
+    var it = itemByName[inp.getAttribute("data-cnt")];
+    if (it && it.book !== null && inp.value === "") inp.value = it.book;
+  });
+  toast("已帶入帳面量，請逐項核對修改");
+});
+$("countSubmit").addEventListener("click", function(){
+  var rows = [];
+  document.querySelectorAll("[data-cnt]").forEach(function(inp){
+    if (inp.value !== "" && !isNaN(parseFloat(inp.value)))
+      rows.push({ item: inp.getAttribute("data-cnt"), qty: parseFloat(inp.value) });
+  });
+  if (!rows.length){ flag("countFlag", "還沒有填任何品項：先填至少一項實際量。", "warn"); return; }
+  if (!window.confirm("確定送出 " + rows.length + " 項點貨校準？帳面庫存會以實際量為準重新起算。")) return;
+  flag("countFlag", "送出中…", "warn");
+  postJSON({ type: "wh_count", pin: pin, by: byName, rows: rows, note: $("countNote").value.trim() }).then(function(j){
+    if (!j || !j.ok) throw new Error("bad");
+    flag("countFlag", "點貨校準完成 ✓ 共 " + rows.length + " 項", "ok");
+    toast("點貨校準完成 ✓");
+    $("countNote").value = "";
+    loadState();
+  }).catch(function(){ flag("countFlag", "送出失敗，請檢查網路後再試一次。", "bad"); });
+});
+
+/* ---------- 渲染：入庫 ---------- */
+function renderIn(){
+  var sel = $("inItem");
+  var cur = sel.value;
+  sel.innerHTML = grouped(items).map(function(g){
+    return '<optgroup label="' + esc(g.zone) + '">' + g.items.map(function(it){
+      return '<option value="' + esc(it.item) + '">' + esc(it.short || it.item) + "（帳面 " + fmtQty(it.book) + " " + esc(it.unit) + "）</option>";
+    }).join("") + "</optgroup>";
+  }).join("");
+  if (cur) sel.value = cur;
+  var lows = items.filter(function(it){ return it.low; });
+  $("inSuggestCard").style.display = lows.length ? "block" : "none";
+  $("inSuggest").innerHTML = lows.map(function(it){
+    return '<div class="agg"><span>' + esc(it.short || it.item) + '</span><span class="q">剩 ' + fmtQty(it.book)
+      + " / 安全量 " + fmtQty(it.safety) + " " + esc(it.unit) + "</span></div>";
+  }).join("");
+}
+$("inSubmit").addEventListener("click", function(){
+  var item = $("inItem").value;
+  var qty = parseFloat($("inQty").value);
+  if (!item){ flag("inFlag", "請先選擇品項。", "warn"); return; }
+  if (isNaN(qty) || qty <= 0){ flag("inFlag", "請填入庫數量（要大於 0）。", "warn"); return; }
+  flag("inFlag", "送出中…", "warn");
+  postJSON({ type: "wh_in", pin: pin, by: byName, item: item, qty: qty, note: $("inNote").value.trim() }).then(function(j){
+    if (!j || !j.ok) throw new Error("bad");
+    $("inQty").value = ""; $("inNote").value = "";
+    flag("inFlag", "入庫已登記 ✓", "ok");
+    toast("入庫已登記 ✓");
+    loadState();
+  }).catch(function(){ flag("inFlag", "送出失敗，請檢查網路後再試一次。", "bad"); });
+});
+
+/* ---------- 渲染：出貨 ---------- */
+function renderOut(){
+  var agg = {};
+  pending.forEach(function(o){
+    (o.items || []).forEach(function(l){
+      var q = Number(l.qty) || 0;
+      if (q <= 0) return;
+      agg[l.item] = (agg[l.item] || 0) + q;
+    });
+  });
+  var names = Object.keys(agg);
+  if (!names.length){
+    $("aggList").innerHTML = '<p class="hint">目前沒有待出貨訂單。</p>';
+    $("orderCards").innerHTML = "";
+    return;
+  }
+  $("aggList").innerHTML = names.map(function(name){
+    var it = itemByName[name];
+    var book = it ? it.book : null;
+    var remain = (book === null) ? null : Math.round((book - agg[name]) * 100) / 100;
+    return '<div class="agg"><span>' + esc(it ? (it.short || name) : name) + ' <span style="color:var(--muted); font-size:12.5px;">'
+      + (it ? esc(it.zone) : "") + '</span></span><span class="q">拿 ' + fmtQty(agg[name]) + " " + (it ? esc(it.unit) : "")
+      + ' <span style="color:var(--muted); font-weight:600;">（帳面 ' + fmtQty(book)
+      + (remain !== null ? " → 剩 " + fmtQty(remain) : "") + "）</span>"
+      + (remain !== null && remain < 0 ? ' <span class="tag bad">庫存不足</span>' : "") + "</span></div>";
+  }).join("");
+  $("orderCards").innerHTML = pending.map(function(o, oi){
+    var h = '<div class="ord"><div class="h"><span>' + esc(o.store) + '</span><span>' + esc(String(o.submittedAt || "").slice(5, 16)) + '</span></div>'
+      + '<div class="m">叫貨人：' + esc(o.orderedBy || "") + "</div>";
+    h += (o.items || []).map(function(l, li){
+      var it = itemByName[l.item];
+      return '<div class="irow"><div class="nm">' + esc(it ? (it.short || l.item) : l.item)
+        + "<small>帳面 " + (it ? fmtQty(it.book) : "—") + " " + esc(l.unit || (it ? it.unit : "")) + " · " + esc(l.item) + "</small></div>"
+        + '<input type="number" min="0" step="any" inputmode="decimal" data-out="' + oi + ":" + li + '" value="' + esc(l.qty) + '"></div>';
+    }).join("");
+    h += '<button class="btn ok" data-ship="' + oi + '">✓ 確認出貨（' + esc(o.store) + '）</button>'
+      + '<div class="flag" id="shipFlag' + oi + '"></div></div>';
+    return h;
+  }).join("");
+  document.querySelectorAll("[data-ship]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var oi = parseInt(btn.getAttribute("data-ship"), 10);
+      var o = pending[oi];
+      var lines = [];
+      (o.items || []).forEach(function(l, li){
+        var inp = document.querySelector('[data-out="' + oi + ":" + li + '"]');
+        var q = inp ? parseFloat(inp.value) : NaN;
+        if (!isNaN(q) && q > 0) lines.push({ item: l.item, qty: q });
+      });
+      if (!lines.length){ flag("shipFlag" + oi, "沒有要出貨的品項（數量都為 0）。", "warn"); return; }
+      if (!window.confirm("確定 " + o.store + " 這張單已出貨？帳面庫存會扣掉出貨量。")) return;
+      flag("shipFlag" + oi, "送出中…", "warn");
+      postJSON({ type: "wh_out", pin: pin, by: byName, store: o.store, orderRef: o.ref, items: lines }).then(function(j){
+        if (!j || !j.ok) throw new Error("bad");
+        toast(o.store + " 出貨完成 ✓");
+        loadState();
+      }).catch(function(){ flag("shipFlag" + oi, "送出失敗，請檢查網路後再試一次。", "bad"); });
+    });
+  });
+}
+
+function renderAll(){ renderStock(); renderCount(); renderIn(); renderOut(); }
+
+/* ---------- 分頁 ---------- */
+function setTab(t){
+  tab = t;
+  ["Stock", "Count", "In", "Out"].forEach(function(k){
+    $("tab" + k).classList.toggle("on", tab === k.toLowerCase());
+    $("pane" + k).classList.toggle("on", tab === k.toLowerCase());
+  });
+}
+$("tabStock").addEventListener("click", function(){ setTab("stock"); });
+$("tabCount").addEventListener("click", function(){ setTab("count"); });
+$("tabIn").addEventListener("click", function(){ setTab("in"); });
+$("tabOut").addEventListener("click", function(){ setTab("out"); });
+$("refreshBtn").addEventListener("click", function(){ loadState().then(function(){ toast("已重新整理"); }); });
+
+/* ---------- 登入／鎖定 ---------- */
+function showMain(){
+  $("viewGate").classList.remove("on");
+  $("viewMain").classList.add("on");
+  $("lockBtn").style.display = "block";
+}
+function lock(msg){
+  pin = ""; ssDel("hoja-wh-pin");
+  $("viewMain").classList.remove("on");
+  $("viewGate").classList.add("on");
+  $("lockBtn").style.display = "none";
+  if (msg) flag("pinFlag", msg, "bad");
+}
+$("lockBtn").addEventListener("click", function(){ lock(""); });
+$("pinBtn").addEventListener("click", function(){
+  var p = $("pinInput").value.trim();
+  var nm = $("byInput").value.trim();
+  if (!nm){ flag("pinFlag", "請先填操作者名字。", "warn"); return; }
+  if (!p){ flag("pinFlag", "請輸入管理密碼。", "warn"); return; }
+  byName = nm; lsSet("hoja-wh-by", nm);
+  flag("pinFlag", "驗證中…", "warn");
+  getJSON(EXEC_URL + "?type=wh_state&pin=" + encodeURIComponent(p)).then(function(j){
+    if (!j || !j.ok || !j.auth){ flag("pinFlag", "密碼錯誤，請再試一次。", "bad"); return; }
+    pin = p; ssSet("hoja-wh-pin", p);
+    flag("pinFlag", "");
+    showMain();
+    if (!j.items){ flag("mainFlag", "後端尚未更新到倉庫版本（wh_state 無資料），請先完成後端部署。", "warn"); items = []; pending = []; renderAll(); }
+    else { items = j.items; pending = j.pendingOrders || []; itemByName = {}; items.forEach(function(it){ itemByName[it.item] = it; }); renderAll(); }
+  }).catch(function(){ flag("pinFlag", "連線失敗，請檢查網路後再試一次。", "bad"); });
+});
+
+/* ---------- 啟動 ---------- */
+(function init(){
+  var now = new Date();
+  var wk = ["日","一","二","三","四","五","六"][now.getDay()];
+  $("todayLine").textContent = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0")
+    + "-" + String(now.getDate()).padStart(2, "0") + "（" + wk + "）";
+  $("byInput").value = byName;
+  if (pin){ showMain(); loadState(); }
+})();
+</script>
+</body>
+</html>
