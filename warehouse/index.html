@@ -178,14 +178,11 @@
     <div class="view" id="paneIn">
       <div class="card">
         <h2>📥 入庫登記</h2>
-        <p class="hint">台灣貨到倉就登記，帳面庫存會自動增加。一筆登記一個品項。</p>
-        <label class="lbl">品項</label>
-        <select id="inItem"></select>
-        <label class="lbl">數量</label>
-        <input type="number" id="inQty" min="0" step="any" inputmode="decimal" placeholder="0">
-        <label class="lbl">備註（船次／出貨單號）</label>
+        <p class="hint">台灣貨到倉就登記，帳面庫存會自動增加。一船貨一次填完、按一次送出：先寫共用備註，再逐項填到貨數量，沒到的品項留空就好。</p>
+        <label class="lbl">備註（船次／出貨單號，這一船共用）</label>
         <input type="text" id="inNote" placeholder="例如：12/17 到倉那一船" autocomplete="off">
-        <button class="btn" id="inSubmit">登記入庫</button>
+        <div id="inList"></div>
+        <button class="btn" id="inSubmit">登記入庫（0 項）</button>
         <div class="flag" id="inFlag"></div>
       </div>
       <div class="card" id="inSuggestCard" style="display:none;">
@@ -375,16 +372,21 @@ $("countSubmit").addEventListener("click", function(){
   }).catch(function(){ flag("countFlag", "送出失敗，請檢查網路後再試一次。", "bad"); });
 });
 
-/* ---------- 渲染：入庫 ---------- */
+/* ---------- 渲染：入庫（整批登記） ---------- */
 function renderIn(){
-  var sel = $("inItem");
-  var cur = sel.value;
-  sel.innerHTML = grouped(items).map(function(g){
-    return '<optgroup label="' + esc(g.zone) + '">' + g.items.map(function(it){
-      return '<option value="' + esc(it.item) + '">' + esc(it.short || it.item) + "（帳面 " + fmtQty(it.book) + " " + esc(it.unit) + "）</option>";
-    }).join("") + "</optgroup>";
-  }).join("");
-  if (cur) sel.value = cur;
+  if (!items.length){ $("inList").innerHTML = '<p class="hint">尚無資料。</p>'; }
+  else {
+    $("inList").innerHTML = grouped(items).map(function(g){
+      var h = '<div class="zone">▸ ' + esc(g.zone) + "</div>";
+      h += g.items.map(function(it){
+        return '<div class="crow"><div class="nm">' + esc(it.short || it.item)
+          + "<small>帳面 " + fmtQty(it.book) + " " + esc(it.unit) + " · " + esc(it.item) + "</small></div>"
+          + '<input type="number" min="0" step="any" inputmode="decimal" data-in="' + esc(it.item) + '" placeholder="到貨量"></div>';
+      }).join("");
+      return h;
+    }).join("");
+  }
+  updateInBtn();
   var lows = items.filter(function(it){ return it.low; });
   $("inSuggestCard").style.display = lows.length ? "block" : "none";
   $("inSuggest").innerHTML = lows.map(function(it){
@@ -392,17 +394,31 @@ function renderIn(){
       + " / 安全量 " + fmtQty(it.safety) + " " + esc(it.unit) + "</span></div>";
   }).join("");
 }
+function inRows(){
+  var rows = [];
+  document.querySelectorAll("[data-in]").forEach(function(inp){
+    var v = parseFloat(inp.value);
+    if (inp.value !== "" && !isNaN(v) && v > 0) rows.push({ item: inp.getAttribute("data-in"), qty: v });
+  });
+  return rows;
+}
+function updateInBtn(){ $("inSubmit").textContent = "登記入庫（" + inRows().length + " 項）"; }
+$("inList").addEventListener("input", updateInBtn);
 $("inSubmit").addEventListener("click", function(){
-  var item = $("inItem").value;
-  var qty = parseFloat($("inQty").value);
-  if (!item){ flag("inFlag", "請先選擇品項。", "warn"); return; }
-  if (isNaN(qty) || qty <= 0){ flag("inFlag", "請填入庫數量（要大於 0）。", "warn"); return; }
+  var rows = inRows();
+  if (!rows.length){ flag("inFlag", "還沒有填任何品項：先填至少一項到貨數量。", "warn"); return; }
+  if (!window.confirm("確定登記 " + rows.length + " 項入庫？帳面庫存會加上這些數量。")) return;
   flag("inFlag", "送出中…", "warn");
-  postJSON({ type: "wh_in", pin: pin, by: byName, item: item, qty: qty, note: $("inNote").value.trim() }).then(function(j){
-    if (!j || !j.ok) throw new Error("bad");
-    $("inQty").value = ""; $("inNote").value = "";
-    flag("inFlag", "入庫已登記 ✓", "ok");
-    toast("入庫已登記 ✓");
+  postJSON({ type: "wh_in", pin: pin, by: byName, rows: rows, note: $("inNote").value.trim() }).then(function(j){
+    if (!j || !j.ok){
+      if (j && j.error === "bad_row") flag("inFlag", "品項「" + (j.item || "") + "」的數量有問題，整批都沒有登記，請檢查後再送出。", "bad");
+      else flag("inFlag", "送出失敗，請檢查網路後再試一次。", "bad");
+      return;
+    }
+    var n = (j.written !== undefined && j.written !== null) ? j.written : rows.length;
+    $("inNote").value = "";
+    flag("inFlag", "入庫已登記 ✓ 共 " + n + " 項", "ok");
+    toast("入庫已登記 ✓ 共 " + n + " 項");
     loadState();
   }).catch(function(){ flag("inFlag", "送出失敗，請檢查網路後再試一次。", "bad"); });
 });
