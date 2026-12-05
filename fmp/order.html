@@ -171,8 +171,8 @@
   <div class="view" id="viewMgr">
     <div class="card" id="pinCard">
       <h2 data-i18n="mgrLogin">店長登入</h2>
-      <p class="hint" data-i18n="mgrLoginHint">輸入管理密碼查看叫貨紀錄與調整 par。</p>
-      <div class="pinwrap"><input type="password" id="pinInput" inputmode="numeric" data-i18n-ph="pinPh" placeholder="管理密碼"></div>
+      <p class="hint" data-i18n="mgrLoginHint">輸入個人密碼（與店長後台相同）查看叫貨紀錄與調整 par。</p>
+      <div class="pinwrap"><input type="password" id="pinInput" inputmode="numeric" data-i18n-ph="pinPh" placeholder="個人密碼"></div>
       <button class="btn" id="pinBtn" data-i18n="unlock">解鎖</button>
       <div class="flag" id="pinFlag"></div>
     </div>
@@ -242,7 +242,7 @@ var I18N = {
     who:"叫貨人", whoPh:"請輸入姓名（必填）", pickVendor:"選擇廠商", pickVendorHint:"有「今日」標記者是今天的叫貨日。",
     addExtra:"＋ 臨時品項", searchCat:"從完整目錄搜尋", searchCatPh:"輸入品項名稱搜尋…", freeText:"或自由輸入",
     freeNamePh:"品項名稱", qtyPh:"數量", unitPh:"單位", addBtn:"加入", mgrLogin:"店長登入",
-    mgrLoginHint:"輸入管理密碼查看叫貨紀錄與調整 par。", pinPh:"管理密碼", unlock:"解鎖",
+    mgrLoginHint:"輸入個人密碼（與店長後台相同）查看叫貨紀錄與調整 par。", pinPh:"個人密碼", unlock:"解鎖",
     recentOrders:"最近叫貨紀錄（本店）", loading:"載入中…", parEdit:"par 設定（本店）",
     parEditHint:"修改後按儲存，之後叫貨會用新 par。", savePar:"儲存 par", footer:"叫貨系統",
     orderDone:"訂單已送出", orderDoneHint:"複製下面文字，貼給廠商即可。", copy:"複製訂單文字", close:"關閉",
@@ -258,7 +258,7 @@ var I18N = {
     who:"Ordered by", whoPh:"Your name (required)", pickVendor:"Choose vendor", pickVendorHint:"Vendors marked “Today” take orders today.",
     addExtra:"＋ Ad-hoc item", searchCat:"Search the full catalog", searchCatPh:"Type an item name…", freeText:"Or enter free text",
     freeNamePh:"Item name", qtyPh:"Qty", unitPh:"Unit", addBtn:"Add", mgrLogin:"Manager login",
-    mgrLoginHint:"Enter the manager PIN to see orders and edit par levels.", pinPh:"Manager PIN", unlock:"Unlock",
+    mgrLoginHint:"Enter your personal PIN (same as the manager backend) to see orders and edit par levels.", pinPh:"Personal PIN", unlock:"Unlock",
     recentOrders:"Recent orders (this store)", loading:"Loading…", parEdit:"Par settings (this store)",
     parEditHint:"Tap Save after editing — new pars apply to future orders.", savePar:"Save par", footer:"Ordering system",
     orderDone:"Order submitted", orderDoneHint:"Copy the text below and paste it to the supplier.", copy:"Copy order text", close:"Close",
@@ -687,7 +687,7 @@ function getJSON(url){
 $("pinBtn").addEventListener("click", function(){
   var pin = $("pinInput").value.trim(); if (!pin) return;
   flag("pinFlag", t("loading"), "warn");
-  getJSON(EXEC_URL + "?pin=" + encodeURIComponent(pin)).then(function(j){
+  getJSON(EXEC_URL + "?pin=" + encodeURIComponent(pin) + "&store=" + encodeURIComponent(STORE)).then(function(j){
     if (!j || !j.auth){ flag("pinFlag", t("pinBad"), "bad"); return; }
     flag("pinFlag", ""); mgrPin = pin;
     $("pinCard").style.display = "none"; $("mgrArea").style.display = "block";
