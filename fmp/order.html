@@ -151,8 +151,6 @@
     <div class="card">
       <h2 data-i18n="whoCount">點貨人</h2>
       <input type="text" id="countBy" data-i18n-ph="whoPh" placeholder="請輸入姓名（必填）" autocomplete="off">
-      <label class="lbl" data-i18n="pinL">密碼（店長個人密碼或管理密碼）</label>
-      <div class="pinwrap" style="margin:0;"><input type="password" id="countPin" inputmode="numeric" data-i18n-ph="pinPh" placeholder="密碼"></div>
       <div class="flag" id="whoFlag"></div>
     </div>
 
@@ -252,10 +250,10 @@ function lsDel(k){ if (storageOK()){ try{ localStorage.removeItem(k); }catch(e){
 /* ---------- i18n ---------- */
 var I18N = {
   zh: { pageName:"Hoja FMP叫貨系統", title:"點貨", subtitle:"各崗位先點貨，店長彙總叫貨", tabCount:"📋 點貨", tabMgrFull:"🔐 店長專區",
-    whoCount:"點貨人", whoPh:"請輸入姓名（必填）", pinL:"密碼（店長個人密碼或管理密碼）", pinPh:"密碼",
+    whoCount:"點貨人", whoPh:"請輸入姓名（必填）", pinPh:"密碼",
     pickZone:"選擇崗位", pickZoneHint:"只填你負責崗位的現有量，按「儲存點貨」存檔；店長會彙總各崗位數量後統一叫貨。",
     saveCount:"儲存點貨", filledL:"項已填", savedCount:"點貨已儲存 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量",
-    needWho:"請先填寫點貨人姓名", needPin:"請輸入密碼", pinBad:"密碼錯誤", saving:"儲存中…",
+    needWho:"請先填寫點貨人姓名", pinBad:"密碼錯誤", saving:"儲存中…",
     sendFail:"送出失敗，請檢查網路後再試一次（草稿已保留）",
     mgrLogin:"店長登入", mgrLoginHint:"輸入個人密碼（與店長後台相同）查看叫貨紀錄與調整 par。", unlock:"解鎖",
     recentOrders:"最近叫貨紀錄（本店）", loading:"載入中…", parEdit:"par 設定（本店）",
@@ -272,10 +270,10 @@ var I18N = {
     sending:"送出中…", needLines:"沒有叫量大於 0 的品項",
     hqTitle:"總公司倉庫", hqHint:"向總公司叫貨：填數量後按送出，單子會直接進總公司倉庫的待出貨清單。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。", hqSubmit:"送出總公司叫貨單", hqStock:"倉庫帳面", hqSent:"已送出，總公司會備貨 ✓", hqNeed:"還沒有填數量：先在總公司倉庫區填要叫的數量", hqSending:"送出中…" },
   en: { pageName:"Hoja FMP Ordering System", title:"Stock Count", subtitle:"Each station counts first — the manager places one combined order", tabCount:"📋 Count", tabMgrFull:"🔐 Manager",
-    whoCount:"Counted by", whoPh:"Your name (required)", pinL:"PIN (manager personal PIN or shared password)", pinPh:"PIN",
+    whoCount:"Counted by", whoPh:"Your name (required)", pinPh:"PIN",
     pickZone:"Choose your station", pickZoneHint:"Enter on-hand qty for your station only and tap Save Count — the manager combines all stations into one order per vendor.",
     saveCount:"Save count", filledL:"items entered", savedCount:"Count saved ✓", needCount:"No on-hand qty entered yet — enter at least one item first",
-    needWho:"Please enter your name first", needPin:"Please enter the PIN", pinBad:"Wrong PIN", saving:"Saving…",
+    needWho:"Please enter your name first", pinBad:"Wrong PIN", saving:"Saving…",
     sendFail:"Send failed — check the connection and retry (draft kept)",
     mgrLogin:"Manager login", mgrLoginHint:"Enter your personal PIN (same as the manager backend) to see orders and edit par levels.", unlock:"Unlock",
     recentOrders:"Recent orders (this store)", loading:"Loading…", parEdit:"Par settings (this store)",
@@ -440,13 +438,11 @@ $("countBy").addEventListener("input", function(){ state.countBy = this.value; s
 $("saveCountBtn").addEventListener("click", function(){
   var by = state.countBy.trim();
   if (!by){ flag("whoFlag", t("needWho"), "bad"); $("countBy").focus(); window.scrollTo(0, 0); return; }
-  var pin = $("countPin").value.trim();
-  if (!pin){ flag("whoFlag", t("needPin"), "bad"); $("countPin").focus(); window.scrollTo(0, 0); return; }
   flag("whoFlag", "");
   var rows = filledRows();
   if (!rows.length){ flag("saveFlag", t("needCount"), "warn"); return; }
   flag("saveFlag", t("saving"), "warn");
-  postJSON({ type: "count_save", pin: pin, store: STORE, date: torontoToday(), zone: state.zone, by: by,
+  postJSON({ type: "count_save", store: STORE, date: torontoToday(), zone: state.zone, by: by,
     rows: rows.map(function(r){ return { vendor: r.vendor, item: r.item, onhand: r.onhand }; }) }).then(function(j){
     if (!j || !j.ok) throw new Error((j && j.error) || "bad");
     flag("saveFlag", t("savedCount") + "（" + rows.length + "）", "ok");
@@ -454,7 +450,7 @@ $("saveCountBtn").addEventListener("click", function(){
     rows.forEach(function(r){ delete state.onhand[key(r.vendor, r.item)]; });
     saveDraft(); renderCount();
   }).catch(function(e){
-    flag("saveFlag", (e && e.message === "auth") ? t("pinBad") : t("sendFail"), "bad");
+    flag("saveFlag", t("sendFail"), "bad");
   });
 });
 
