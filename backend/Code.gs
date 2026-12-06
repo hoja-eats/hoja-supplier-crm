@@ -1,8 +1,8 @@
 /**
- * HOJA 叫貨系統 — Google Apps Script 後台（v2.4，含總公司倉庫模組；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
+ * HOJA 叫貨系統 — Google Apps Script 後台（v2.5，含總公司倉庫模組；v2.5：雙單位設計（一店先行）——par設定新增 orderUnit（叫貨單位）／perCase（每 1 叫貨單位＝幾點貨單位）兩欄（表尾第 6、7 欄，留空＝orderUnit 同 unit、perCase 視為 1）；GET par 與 count_summary 回傳 orderUnit／perCase，count_summary 每品項另附 suggestedQty（叫貨單位，＝ceil(max(0, par−合計現有)/perCase)）；par 更新接受 orderUnit／perCase 並逐列驗證（perCase 須為 ≥1 數字、orderUnit 非空，錯誤列拒絕並於回應 rejected 回報，未帶欄位的列保留原值）；viaSummary 送單驗證 qty 為非負整數；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
  * 搭配試算表「HOJA 叫貨資料庫」，工作表：
  *   「叫貨紀錄」：每次送出的叫貨單一列（時間戳、店別、廠商、叫貨人、品項 JSON、品項數、預估金額）
- *   「par設定」 ：每店每廠商每品項的基準庫存量（store, vendor, item, unit, par）
+ *   「par設定」 ：每店每廠商每品項的基準庫存量（store, vendor, item, unit, par, orderUnit, perCase）；par 以點貨單位記，orderUnit/perCase 為雙單位換算（v2.5，留空＝不換算）
  *   「倉庫品項」：總公司倉庫品項主檔（item, short, unit, zone, openQty, openDate, use1, use2, use3, safety）
  *   「倉庫異動」：倉庫流水（time, type[期初|點貨校準|入庫|出貨], item, qty, store, by, note）
  *   「點貨紀錄」：一店分區點貨（store, date, zone, vendor, item, onhand, by, updatedAt）；同店同日同區同品項覆寫
@@ -25,7 +25,7 @@
  *   GET  ?type=wh_state&pin=<ORDER_PIN>  → 同上 ＋ pendingOrders:[待出貨的總公司訂單...]
  *   POST {type:"order", store, vendor, vendorName, orderedBy, items:[{item,unit,qty,price,onhand}], estTotal}
  *                                        → 免 pin；vendor="HQ" 即向總公司倉庫叫貨，會出現在 Larry 的待出貨清單
- *   POST {type:"par", pin, store, rows:[{vendor,item,unit,par}]} → 驗 pin（店長限自己店），覆蓋更新 par
+ *   POST {type:"par", pin, store, rows:[{vendor,item,unit,par,orderUnit,perCase}]} → 驗 pin（店長限自己店），覆蓋更新 par；orderUnit/perCase 選填（未帶＝保留原值），帶了就驗證（perCase ≥1 數字、orderUnit 非空），錯誤列拒絕並回 rejected
  *   POST {type:"wh_count", pin, by, rows:[{item, qty}]}          → 驗 pin；逐項寫「點貨校準」異動（qty＝實際現有量）
  *   POST {type:"wh_in",  pin, by, item, qty, note}               → 驗 pin；寫「入庫」異動（台灣貨到倉，單筆）
  *   POST {type:"wh_in",  pin, by, rows:[{item, qty}], note}      → 驗 pin；整批寫「入庫」異動（共用 note；任一列不合格整批拒絕、不部分寫入）
@@ -34,14 +34,14 @@
  *   POST {type:"count_save", store, date, zone, by, rows:[{vendor,item,onhand}]}
  *                                        → 免 pin（v2.4 記名制，body 若仍帶 pin 則忽略）；by 必填＝點貨人姓名（空白回 name_required）；逐列驗證後寫入，同店同日同區同品項覆寫
  *   GET  ?type=count_summary&pin=...&store=一店&date=yyyy-MM-dd
- *                                        → { ok, auth, who, store, date, counts:[{vendor,item,zones,total,by,updatedAt}], ordered:{vendor:{submittedAt,orderedBy,ref}} }
- *   POST {type:"order", viaSummary:true, pin, ...} → 彙總送單：限店長個人 PIN（拒絕共用密碼），orderedBy 強制為帳號姓名，qty 以前端確認值為準
+ *                                        → { ok, auth, who, store, date, counts:[{vendor,item,zones,total,by,updatedAt,unit,par,orderUnit,perCase,suggestedQty}], ordered:{vendor:{submittedAt,orderedBy,ref}} }
+ *   POST {type:"order", viaSummary:true, pin, ...} → 彙總送單：限店長個人 PIN（拒絕共用密碼），orderedBy 強制為帳號姓名，qty 以前端確認值為準且須為非負整數（叫貨單位）；items 的 onhand 維持點貨單位原樣
  *   GET/POST 皆支援 ?callback= JSONP。
  */
 var ORDER_SHEET = "叫貨紀錄";
 var PAR_SHEET = "par設定";
 var ORDER_HEADERS = ["submittedAt", "store", "vendor", "vendorName", "orderedBy", "itemsJSON", "itemCount", "estTotal"];
-var PAR_HEADERS = ["store", "vendor", "item", "unit", "par"];
+var PAR_HEADERS = ["store", "vendor", "item", "unit", "par", "orderUnit", "perCase"]; /* v2.5：orderUnit/perCase 加在表尾（第 6、7 欄），既有欄位順序不動；留空＝orderUnit 同 unit、perCase 視為 1 */
 var ORDER_TEXT_COLS = [0]; /* submittedAt 以純文字寫入 */
 
 var WH_ITEM_SHEET = "倉庫品項";
@@ -116,7 +116,8 @@ function setupSeed() {
   Object.keys(SEED_JSON).forEach(function(store) {
     (SEED_JSON[store].vendors || []).forEach(function(v) {
       (v.items || []).forEach(function(it) {
-        rows.push({ store: store, vendor: v.code || v.name || "", item: it.item, unit: it.unit || "", par: it.par });
+        rows.push({ store: store, vendor: v.code || v.name || "", item: it.item, unit: it.unit || "", par: it.par,
+                    orderUnit: it.orderUnit, perCase: it.perCase });
       });
     });
   });
@@ -131,21 +132,29 @@ function writeRow_(sh, rowIdx, row, textCols) {
   sh.getRange(rowIdx, 1, 1, row.length).setValues([row]);
 }
 
-/* par 覆蓋更新：key = store + vendor + item */
+/* par 覆蓋更新：key = store + vendor + item。
+   v2.5：寫入固定 7 欄；orderUnit/perCase 未帶（undefined/null）的列保留試算表原值，不清空。 */
 function upsertPar_(sh, rows) {
   var last = sh.getLastRow();
-  var index = {};
+  var index = {}, existing = {};
   if (last > 1) {
-    var keys = sh.getRange(2, 1, last - 1, 3).getValues();
-    for (var i = 0; i < keys.length; i++) {
-      index[String(keys[i][0]) + "|" + String(keys[i][1]) + "|" + String(keys[i][2])] = i + 2;
+    var vals = sh.getRange(2, 1, last - 1, PAR_HEADERS.length).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      var k = String(vals[i][0]) + "|" + String(vals[i][1]) + "|" + String(vals[i][2]);
+      index[k] = i + 2;
+      existing[k] = vals[i];
     }
   }
   rows.forEach(function(r) {
     var key = r.store + "|" + r.vendor + "|" + r.item;
-    var row = [r.store, r.vendor, r.item, r.unit || "", r.par];
+    var ex = existing[key];
+    var ou = (r.orderUnit !== undefined && r.orderUnit !== null) ? String(r.orderUnit)
+             : (ex ? String(ex[5] || "") : "");
+    var pc = (r.perCase !== undefined && r.perCase !== null && r.perCase !== "") ? Number(r.perCase)
+             : (ex ? ex[6] : "");
+    var row = [r.store, r.vendor, r.item, r.unit || "", r.par, ou, pc];
     if (index[key]) writeRow_(sh, index[key], row, []);
-    else { last = last + 1; writeRow_(sh, last, row, []); index[key] = last; }
+    else { last = last + 1; writeRow_(sh, last, row, []); index[key] = last; existing[key] = row; }
   });
 }
 
@@ -157,7 +166,11 @@ function readPar_(store) {
     var values = sh.getRange(2, 1, last - 1, PAR_HEADERS.length).getValues();
     values.forEach(function(r) {
       if (store && String(r[0]) !== String(store)) return;
-      out.push({ store: r[0], vendor: r[1], item: r[2], unit: r[3], par: r[4] });
+      /* v2.5 雙單位正規化：orderUnit 留空＝同 unit；perCase 留空或 <1 ＝1（不換算） */
+      var pc = whNum_(r[6]);
+      out.push({ store: r[0], vendor: r[1], item: r[2], unit: r[3], par: r[4],
+                 orderUnit: String(r[5] || "") || String(r[3] || ""),
+                 perCase: (pc === null || pc < 1) ? 1 : pc });
     });
   }
   return out;
@@ -231,6 +244,18 @@ function buildCountSummary_(store, date) {
     Object.keys(e.zones).forEach(function(z) { s += (e.zones[z] || 0); });
     e.total = Math.round(s * 100) / 100;
   });
+  /* v2.5 雙單位：併入 par 設定（點貨單位 par、叫貨單位 orderUnit、換算率 perCase），
+     並算建議叫量（叫貨單位）＝ceil(max(0, par − 合計現有) / perCase)；無 par 列時 par=null、suggestedQty=0 */
+  var parMap = {};
+  readPar_(store).forEach(function(p) { parMap[String(p.vendor) + "|" + String(p.item)] = p; });
+  list.forEach(function(e) {
+    var p = parMap[e.vendor + "|" + e.item];
+    e.unit = p ? String(p.unit || "") : "";
+    e.par = p ? whNum_(p.par) : null;
+    e.orderUnit = p ? p.orderUnit : e.unit;
+    e.perCase = p ? p.perCase : 1;
+    e.suggestedQty = (e.par === null) ? 0 : Math.ceil(Math.max(0, e.par - e.total) / e.perCase);
+  });
   var ordered = {};
   readOrders_(500).forEach(function(o) {
     if (String(o.store) !== String(store)) return;
@@ -284,8 +309,10 @@ function handleCountSave_(rec) {
 /**
  * 點貨模組自測（在 Apps Script 編輯器手動執行）：以 store="SELFTEST" 跑
  * 免 PIN 存檔 5 → 覆寫 8 → 彙總合計 → 一般叫貨後已叫貨標記 → viaSummary 用共用密碼應被拒
- * → by 空白應被拒（name_required）→ body 帶錯誤 pin 應被忽略仍成功（v2.4 記名制），
- * 最後清除 SELFTEST 的點貨與叫貨列。結果看 Logs：全過印 COUNT SELFTEST PASS。
+ * → by 空白應被拒（name_required）→ body 帶錯誤 pin 應被忽略仍成功（v2.4 記名制）
+ * → v2.5 雙單位換算：par 列（unit 盒、par 60、orderUnit 箱、perCase 20）＋點貨合計 38
+ *   → suggestedQty 應為 2；par 更新帶 perCase=0 應被拒（rejected）；叫貨紀錄以叫貨單位存 qty、onhand 維持點貨單位，
+ * 最後清除 SELFTEST 的點貨、叫貨與 par 列。結果看 Logs：全過印 COUNT SELFTEST PASS。
  */
 function countSelfTest() {
   var pin = PropertiesService.getScriptProperties().getProperty("ORDER_PIN");
@@ -321,8 +348,36 @@ function countSelfTest() {
     rows: [{ vendor: "PM", item: "SELFTEST品項2", onhand: 1 }] });
   Logger.log("count_save with stray pin (ignored): " + JSON.stringify(ign));
   check("count_save stray pin ignored, saved", ign.ok === true);
-  /* 清除 SELFTEST 列（點貨紀錄與叫貨紀錄，由下往上刪） */
-  [[COUNT_SHEET, COUNT_HEADERS, 0], [ORDER_SHEET, ORDER_HEADERS, 1]].forEach(function(cfg) {
+  /* v2.5 雙單位換算案例：SELFTEST品項 par=60 盒、orderUnit=箱、perCase=20；點貨合計改為 38 → 建議叫量 ceil((60−38)/20)=2 箱 */
+  var parRes = post({ type: "par", pin: pin, store: "SELFTEST",
+    rows: [{ vendor: "PM", item: "SELFTEST品項", unit: "盒", par: 60, orderUnit: "箱", perCase: 20 }] });
+  Logger.log("par set with conversion: " + JSON.stringify(parRes));
+  check("par set ok", parRes.ok === true && parRes.updated === 1);
+  var parBad = post({ type: "par", pin: pin, store: "SELFTEST",
+    rows: [{ vendor: "PM", item: "SELFTEST品項", unit: "盒", par: 60, orderUnit: "箱", perCase: 0 }] });
+  Logger.log("par set bad perCase: " + JSON.stringify(parBad));
+  check("par bad perCase rejected", parBad.ok === true && parBad.updated === 0
+    && parBad.rejected && parBad.rejected.length === 1 && parBad.rejected[0].error === "bad_per_case");
+  base.rows = [{ vendor: "PM", item: "SELFTEST品項", onhand: 38 }];
+  Logger.log("count_save 38 (conversion case): " + JSON.stringify(post(base)));
+  var s5 = buildCountSummary_("SELFTEST", today);
+  var conv = null;
+  s5.counts.forEach(function(c) { if (c.item === "SELFTEST品項") conv = c; });
+  check("conversion total=38", !!conv && conv.total === 38);
+  check("conversion fields (par 60, orderUnit 箱, perCase 20)", !!conv && conv.par === 60 && conv.orderUnit === "箱" && conv.perCase === 20);
+  check("conversion suggestedQty=2", !!conv && conv.suggestedQty === 2);
+  Logger.log("order in order-unit: " + JSON.stringify(post({ type: "order", store: "SELFTEST", vendor: "PM", vendorName: "邦記",
+    orderedBy: "SELFTEST", items: [{ item: "SELFTEST品項", unit: "箱", qty: 2, price: null, onhand: 38 }], estTotal: 0 })));
+  var recOk = false;
+  readOrders_(20).forEach(function(o) {
+    if (String(o.store) !== "SELFTEST") return;
+    (o.items || []).forEach(function(it) {
+      if (it.item === "SELFTEST品項" && it.unit === "箱" && Number(it.qty) === 2 && Number(it.onhand) === 38) recOk = true;
+    });
+  });
+  check("order record stores order-unit qty + count-unit onhand", recOk);
+  /* 清除 SELFTEST 列（點貨紀錄、叫貨紀錄與 par設定，由下往上刪） */
+  [[COUNT_SHEET, COUNT_HEADERS, 0], [ORDER_SHEET, ORDER_HEADERS, 1], [PAR_SHEET, PAR_HEADERS, 0]].forEach(function(cfg) {
     var sh = getSheet_(cfg[0], cfg[1]);
     var last = sh.getLastRow();
     if (last > 1) {
@@ -643,6 +698,15 @@ function doPost(e) {
         return jsonOut_({ ok: false, error: "wrong_store" }, e);
       }
       summaryBy = idnS.name;
+      /* v2.5：彙總送單的 qty 以叫貨單位記，須為非負整數 */
+      var badQty = null;
+      (rec.items || []).forEach(function(it) {
+        var q = Number(it.qty);
+        if (!isFinite(q) || q < 0 || Math.floor(q) !== q) badQty = it;
+      });
+      if (badQty) {
+        return jsonOut_({ ok: false, error: "bad_qty", item: badQty.item }, e);
+      }
     }
     var hasContent = (rec.items || []).some(function(it){
       return (Number(it.qty) || 0) > 0 || (it.onhand !== null && it.onhand !== undefined && it.onhand !== "");
@@ -678,11 +742,24 @@ function doPost(e) {
       return jsonOut_({ ok: false, error: "missing_fields" }, e);
     }
     var psh = getSheet_(PAR_SHEET, PAR_HEADERS);
-    var rows = rec.rows.map(function(r) {
-      return { store: rec.store, vendor: r.vendor || "", item: r.item, unit: r.unit || "", par: r.par };
+    /* v2.5：orderUnit/perCase 選填；帶了就逐列驗證，錯誤列拒絕（不寫入）並在 rejected 回報 */
+    var rows = [], rejected = [];
+    rec.rows.forEach(function(r) {
+      var row = { store: rec.store, vendor: r.vendor || "", item: r.item, unit: r.unit || "", par: r.par };
+      if (r.orderUnit !== undefined && r.orderUnit !== null) {
+        var ou = String(r.orderUnit).trim();
+        if (!ou) { rejected.push({ vendor: row.vendor, item: row.item, error: "bad_order_unit" }); return; }
+        row.orderUnit = ou;
+      }
+      if (r.perCase !== undefined && r.perCase !== null && r.perCase !== "") {
+        var pc = Number(r.perCase);
+        if (isNaN(pc) || pc < 1) { rejected.push({ vendor: row.vendor, item: row.item, error: "bad_per_case" }); return; }
+        row.perCase = pc;
+      }
+      rows.push(row);
     });
-    upsertPar_(psh, rows);
-    return jsonOut_({ ok: true, updated: rows.length }, e);
+    if (rows.length) upsertPar_(psh, rows);
+    return jsonOut_({ ok: true, updated: rows.length, rejected: rejected }, e);
   }
   if (rec.type === "wh_count" || rec.type === "wh_in" || rec.type === "wh_out") {
     return jsonOut_(handleWhPost_(rec), e);
