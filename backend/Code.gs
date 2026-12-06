@@ -1,30 +1,88 @@
 /**
- * HOJA 叫貨系統 — Google Apps Script 後台（v1.0）
- * 搭配試算表「HOJA 叫貨資料庫」，兩張工作表：
+ * HOJA 叫貨系統 — Google Apps Script 後台（v2.3，含總公司倉庫模組；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
+ * 搭配試算表「HOJA 叫貨資料庫」，工作表：
  *   「叫貨紀錄」：每次送出的叫貨單一列（時間戳、店別、廠商、叫貨人、品項 JSON、品項數、預估金額）
  *   「par設定」 ：每店每廠商每品項的基準庫存量（store, vendor, item, unit, par）
+ *   「倉庫品項」：總公司倉庫品項主檔（item, short, unit, zone, openQty, openDate, use1, use2, use3, safety）
+ *   「倉庫異動」：倉庫流水（time, type[期初|點貨校準|入庫|出貨], item, qty, store, by, note）
+ *   「點貨紀錄」：一店分區點貨（store, date, zone, vendor, item, onhand, by, updatedAt）；同店同日同區同品項覆寫
+ *                 帳面庫存＝最近一次「期初／點貨校準」量 ＋ 其後入庫 − 其後出貨（依列序計算）。
+ *                 分店向總公司叫貨＝叫貨紀錄裡 vendor="HQ" 的訂單；出貨確認時在 note 寫入
+ *                 "orderRef:<submittedAt>|<store>|<orderedBy>"，wh_state 據此判定待出貨。
  *
  * 部署步驟（詳見同目錄 README-部署.md）：
- *   1. 新建試算表「HOJA 叫貨資料庫」→ 擴充功能 → Apps Script → 貼上本檔案。
- *   2. 專案設定 → 指令碼屬性：新增 ORDER_PIN（店長管理密碼，自行設定，勿寫進程式碼）。
- *   3. 執行 setupSheet() 建表頭；把 order-data.json 的內容貼進 SEED_JSON（見 setupSeed 註解）後執行 setupSeed()。
- *   4. 部署 → 新增部署 → 網頁應用程式：執行身分＝我、存取權＝所有人 → 取得 /exec 網址，
- *      填回三個叫貨頁面的 EXEC_URL。
+ *   1. 試算表「HOJA 叫貨資料庫」→ 擴充功能 → Apps Script → 貼上本檔案。
+ *   2. 專案設定 → 指令碼屬性：ORDER_PIN（店長管理密碼，只存這裡，勿寫進程式碼）。
+ *   3. 部署 → 管理部署 → 編輯 → 版本選「新版本」→ 部署（/exec 網址不變）。
+ *   4. （選）執行 whSelfTest() 做倉庫模組自測：會用第一個有帳面量的品項跑
+ *      入庫+3 → 整批入庫+2 → 出貨-1 → 點貨校準回原量，並自動刪除測試異動列、Log 出 PASS/FAIL。
  *
- * 介面（比照每日結帳工具 v3 風格）：
- *   GET  ?type=par&store=一店            → { ok:true, par:[{vendor,vendorName,item,unit,par}...] }（免 pin，員工流程要用）
- *   GET  ?pin=<ORDER_PIN>                → { ok:true, auth:true, orders:[...最近 200 筆叫貨紀錄...] }
+ * 介面：
+ *   GET  ?type=par&store=一店            → { ok:true, par:[...] }（免 pin）
+ *   GET  ?pin=<個人PIN或ORDER_PIN>&store=二店 → { ok:true, auth:true, who, orders:[...最近 200 筆，店長只回自己店...] }
  *   GET  （無 pin）                      → { ok:true, auth:false }
- *   POST {type:"order", store, vendor, vendorName, orderedBy, items:[{item,unit,qty,price}], estTotal}
- *                                        → 免 pin（廚房員工每日流程），附加一列到「叫貨紀錄」
- *   POST {type:"par", pin, store, rows:[{vendor,item,unit,par}]} → 驗 pin，同店+廠商+品項覆蓋更新 par
- *   GET/POST 皆支援 ?callback= JSONP（前端跨網域讀取用）。
+ *   GET  ?type=wh_state                  → { ok:true, auth:false, items:[倉庫帳面狀態...] }（免 pin，只回庫存數字）
+ *   GET  ?type=wh_state&pin=<ORDER_PIN>  → 同上 ＋ pendingOrders:[待出貨的總公司訂單...]
+ *   POST {type:"order", store, vendor, vendorName, orderedBy, items:[{item,unit,qty,price,onhand}], estTotal}
+ *                                        → 免 pin；vendor="HQ" 即向總公司倉庫叫貨，會出現在 Larry 的待出貨清單
+ *   POST {type:"par", pin, store, rows:[{vendor,item,unit,par}]} → 驗 pin（店長限自己店），覆蓋更新 par
+ *   POST {type:"wh_count", pin, by, rows:[{item, qty}]}          → 驗 pin；逐項寫「點貨校準」異動（qty＝實際現有量）
+ *   POST {type:"wh_in",  pin, by, item, qty, note}               → 驗 pin；寫「入庫」異動（台灣貨到倉，單筆）
+ *   POST {type:"wh_in",  pin, by, rows:[{item, qty}], note}      → 驗 pin；整批寫「入庫」異動（共用 note；任一列不合格整批拒絕、不部分寫入）
+ *   POST {type:"wh_out", pin, by, store, orderRef, items:[{item, qty}], note}
+ *                                        → 驗 pin；逐項寫「出貨」異動並以 orderRef 標記該筆總公司訂單已出貨
+ *   POST {type:"count_save", pin, store, date, zone, by, rows:[{vendor,item,onhand}]}
+ *                                        → 驗 pin（個人 PIN 或 ORDER_PIN）；同店同日同區同品項覆寫；by 以驗證身分為準（個人 PIN 用帳號姓名）
+ *   GET  ?type=count_summary&pin=...&store=一店&date=yyyy-MM-dd
+ *                                        → { ok, auth, who, store, date, counts:[{vendor,item,zones,total,by,updatedAt}], ordered:{vendor:{submittedAt,orderedBy,ref}} }
+ *   POST {type:"order", viaSummary:true, pin, ...} → 彙總送單：限店長個人 PIN（拒絕共用密碼），orderedBy 強制為帳號姓名，qty 以前端確認值為準
+ *   GET/POST 皆支援 ?callback= JSONP。
  */
 var ORDER_SHEET = "叫貨紀錄";
 var PAR_SHEET = "par設定";
 var ORDER_HEADERS = ["submittedAt", "store", "vendor", "vendorName", "orderedBy", "itemsJSON", "itemCount", "estTotal"];
 var PAR_HEADERS = ["store", "vendor", "item", "unit", "par"];
 var ORDER_TEXT_COLS = [0]; /* submittedAt 以純文字寫入 */
+
+var WH_ITEM_SHEET = "倉庫品項";
+var WH_MOVE_SHEET = "倉庫異動";
+var WH_ITEM_HEADERS = ["item", "short", "unit", "zone", "openQty", "openDate", "use1", "use2", "use3", "safety"];
+var WH_MOVE_HEADERS = ["time", "type", "item", "qty", "store", "by", "note"];
+var WH_MOVE_TEXT_COLS = [0]; /* time 以純文字寫入 */
+var HQ_VENDOR = "HQ"; /* 總公司倉庫在叫貨紀錄中的 vendor 代碼 */
+
+var COUNT_SHEET = "點貨紀錄";
+var COUNT_HEADERS = ["store", "date", "zone", "vendor", "item", "onhand", "by", "updatedAt"];
+var COUNT_TEXT_COLS = [1, 7]; /* date / updatedAt 以純文字寫入 */
+
+/* 每日結帳後端：店長個人 PIN 的權威來源（與店長後台共用同一套帳號） */
+var CLOSING_EXEC = "https://script.google.com/macros/s/AKfycbxO6lz_u4VRalfLfmGfIVCT5vTpPTKRIP2QYVaAsqe28KD_0vlWm0C0jO7fS-jrrGOCxQ/exec";
+
+/**
+ * 驗證 PIN（v2.2）：先認本專案 ORDER_PIN（總管理密碼，向下相容，Larry 倉庫 App 照舊用），
+ * 再向每日結帳後端以 type:"login" 驗證店長個人 PIN（改密碼即時同步，不需兩邊維護）。
+ * 回傳 {role:"admin"} 或 {role:"manager", store, name}；失敗回 null。
+ */
+function verifyPin_(pin) {
+  if (!pin) return null;
+  pin = String(pin);
+  var expected = PropertiesService.getScriptProperties().getProperty("ORDER_PIN");
+  if (expected && pin === expected) return { role: "admin", store: "", name: "" };
+  try {
+    var resp = UrlFetchApp.fetch(CLOSING_EXEC, {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify({ type: "login", pin: pin }),
+      muteHttpExceptions: true
+    });
+    var j = JSON.parse(resp.getContentText());
+    if (j && j.ok && j.who) {
+      if (j.who.role === "admin") return { role: "admin", store: "", name: "" };
+      return { role: "manager", store: j.who.store || "", name: j.who.name || "" };
+    }
+  } catch (err) { /* 結帳後端暫時連不上：只認 ORDER_PIN */ }
+  return null;
+}
 
 function getSheet_(name, headers) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -36,10 +94,13 @@ function getSheet_(name, headers) {
   return sh;
 }
 
-/** 初次設定：建立兩張工作表與表頭（可重複執行，不會清資料） */
+/** 初次設定：建立工作表與表頭（可重複執行，不會清資料） */
 function setupSheet() {
   getSheet_(ORDER_SHEET, ORDER_HEADERS);
   getSheet_(PAR_SHEET, PAR_HEADERS);
+  getSheet_(WH_ITEM_SHEET, WH_ITEM_HEADERS);
+  getSheet_(WH_MOVE_SHEET, WH_MOVE_HEADERS);
+  getSheet_(COUNT_SHEET, COUNT_HEADERS);
 }
 
 /**
@@ -117,13 +178,407 @@ function readOrders_(limit) {
         if (v instanceof Date) v = Utilities.formatDate(v, tz, "yyyy-MM-dd HH:mm:ss");
         o[h] = v;
       });
-      try { o.items = JSON.parse(o.itemsJSON || "[]"); } catch (err) { o.items = []; }
+      try { o.items = JSON.parse(o.itemsJSON || "[]"); } catch (err) { o.items = []; } /* items 內的 onhand 原樣帶回 */
       out.push(o);
     });
     out.reverse(); /* 最新在前 */
   }
   return out;
 }
+
+
+/* ================= 一店點貨／彙總模組（v2.3） ================= */
+
+/* 讀點貨紀錄（可篩 store / date）；Date 欄位正規化為字串 */
+function readCounts_(store, date) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var tz = ss.getSpreadsheetTimeZone();
+  var sh = getSheet_(COUNT_SHEET, COUNT_HEADERS);
+  var last = sh.getLastRow();
+  var out = [];
+  if (last > 1) {
+    var values = sh.getRange(2, 1, last - 1, COUNT_HEADERS.length).getValues();
+    values.forEach(function(r) {
+      var d = (r[1] instanceof Date) ? Utilities.formatDate(r[1], tz, "yyyy-MM-dd") : String(r[1]);
+      var ua = (r[7] instanceof Date) ? Utilities.formatDate(r[7], tz, "yyyy-MM-dd HH:mm:ss") : String(r[7]);
+      var rec = { store: String(r[0]), date: d, zone: String(r[2]), vendor: String(r[3]),
+                  item: String(r[4]), onhand: whNum_(r[5]), by: String(r[6]), updatedAt: ua };
+      if (store && rec.store !== String(store)) return;
+      if (date && rec.date !== String(date)) return;
+      out.push(rec);
+    });
+  }
+  return out;
+}
+
+/* 彙總：逐廠商逐品項的各區現有量＋合計，附當日已叫貨標記 */
+function buildCountSummary_(store, date) {
+  var rows = readCounts_(store, date);
+  var byKey = {}, list = [];
+  rows.forEach(function(r) {
+    var k = r.vendor + "|" + r.item;
+    if (!byKey[k]) {
+      byKey[k] = { vendor: r.vendor, item: r.item, zones: {}, total: 0, by: {}, updatedAt: "" };
+      list.push(byKey[k]);
+    }
+    var e = byKey[k];
+    e.zones[r.zone] = r.onhand;
+    e.by[r.zone] = r.by;
+    if (r.updatedAt > e.updatedAt) e.updatedAt = r.updatedAt;
+  });
+  list.forEach(function(e) {
+    var s = 0;
+    Object.keys(e.zones).forEach(function(z) { s += (e.zones[z] || 0); });
+    e.total = Math.round(s * 100) / 100;
+  });
+  var ordered = {};
+  readOrders_(500).forEach(function(o) {
+    if (String(o.store) !== String(store)) return;
+    if (String(o.submittedAt).slice(0, 10) !== String(date)) return;
+    if (!ordered[o.vendor]) {
+      ordered[o.vendor] = { submittedAt: o.submittedAt, orderedBy: o.orderedBy, ref: orderRefOf_(o) };
+    }
+  });
+  return { store: store, date: date, counts: list, ordered: ordered };
+}
+
+/* 點貨存檔：驗 pin（個人 PIN 身分店別須符；共用密碼用前端 by）、逐列驗證後一次寫入（覆寫或新增） */
+function handleCountSave_(rec) {
+  var idn = verifyPin_(rec.pin);
+  if (!idn) return { ok: false, error: "auth" };
+  var store = String(rec.store || "");
+  var date = String(rec.date || "");
+  var zone = String(rec.zone || "");
+  if (!store || !date || !zone || !rec.rows || !rec.rows.length) {
+    return { ok: false, error: "missing_fields" };
+  }
+  if (idn.role === "manager" && idn.store !== store) return { ok: false, error: "wrong_store" };
+  var by = (idn.role === "manager") ? String(idn.name || "").trim() : String(rec.by || "").trim();
+  if (!by) return { ok: false, error: "missing_fields" };
+  for (var i = 0; i < rec.rows.length; i++) {
+    var r = rec.rows[i];
+    var q = whNum_(r.onhand);
+    if (!String(r.vendor || "") || !String(r.item || "") || q === null || q < 0) {
+      return { ok: false, error: "bad_row", item: r.item };
+    }
+  }
+  var sh = getSheet_(COUNT_SHEET, COUNT_HEADERS);
+  var last = sh.getLastRow();
+  var index = {};
+  if (last > 1) {
+    var keys = sh.getRange(2, 1, last - 1, 5).getValues();
+    var tz0 = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+    for (var j = 0; j < keys.length; j++) {
+      var d = (keys[j][1] instanceof Date) ? Utilities.formatDate(keys[j][1], tz0, "yyyy-MM-dd") : String(keys[j][1]);
+      index[String(keys[j][0]) + "|" + d + "|" + String(keys[j][2]) + "|" + String(keys[j][3]) + "|" + String(keys[j][4])] = j + 2;
+    }
+  }
+  var now = whNow_();
+  rec.rows.forEach(function(r) {
+    var key = store + "|" + date + "|" + zone + "|" + String(r.vendor) + "|" + String(r.item);
+    var row = [store, date, zone, String(r.vendor), String(r.item), whNum_(r.onhand), by, now];
+    if (index[key]) writeRow_(sh, index[key], row, COUNT_TEXT_COLS);
+    else { last = last + 1; writeRow_(sh, last, row, COUNT_TEXT_COLS); index[key] = last; }
+  });
+  return { ok: true, written: rec.rows.length, by: by };
+}
+
+/**
+ * 點貨模組自測（在 Apps Script 編輯器手動執行）：用 ORDER_PIN 以 store="SELFTEST" 跑
+ * 存檔 5 → 覆寫 8 → 彙總合計 → 一般叫貨後已叫貨標記 → viaSummary 用共用密碼應被拒，
+ * 最後清除 SELFTEST 的點貨與叫貨列。結果看 Logs：全過印 COUNT SELFTEST PASS。
+ */
+function countSelfTest() {
+  var pin = PropertiesService.getScriptProperties().getProperty("ORDER_PIN");
+  if (!pin) throw new Error("ORDER_PIN 未設定");
+  function post(obj) {
+    var out = doPost({ postData: { contents: JSON.stringify(obj) } });
+    return JSON.parse(out.getContent());
+  }
+  var tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  var today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+  var ok = true;
+  function check(label, cond) { if (!cond) ok = false; Logger.log(label + ": " + (cond ? "OK" : "FAIL")); }
+  var base = { type: "count_save", pin: pin, store: "SELFTEST", date: today, zone: "後場", by: "SELFTEST",
+               rows: [{ vendor: "PM", item: "SELFTEST品項", onhand: 5 }] };
+  Logger.log("count_save 5: " + JSON.stringify(post(base)));
+  var s1 = buildCountSummary_("SELFTEST", today);
+  check("summary total=5", s1.counts.length === 1 && s1.counts[0].total === 5);
+  base.rows = [{ vendor: "PM", item: "SELFTEST品項", onhand: 8 }];
+  Logger.log("count_save 8 (overwrite): " + JSON.stringify(post(base)));
+  var s2 = buildCountSummary_("SELFTEST", today);
+  check("overwrite total=8 single row", s2.counts.length === 1 && s2.counts[0].total === 8 && s2.counts[0].zones["後場"] === 8);
+  Logger.log("order: " + JSON.stringify(post({ type: "order", store: "SELFTEST", vendor: "PM", vendorName: "邦記",
+    orderedBy: "SELFTEST", items: [{ item: "SELFTEST品項", unit: "", qty: 1, price: null }], estTotal: 0 })));
+  var s3 = buildCountSummary_("SELFTEST", today);
+  check("ordered flag PM", !!(s3.ordered && s3.ordered.PM));
+  var rej = post({ type: "order", viaSummary: true, pin: pin, store: "SELFTEST", vendor: "PM", vendorName: "邦記",
+    orderedBy: "SELFTEST", items: [{ item: "SELFTEST品項", unit: "", qty: 1, price: null }], estTotal: 0 });
+  check("viaSummary with shared pin rejected", rej.ok === false && rej.error === "manager_only");
+  var rej2 = post({ type: "count_save", pin: "000000", store: "SELFTEST", date: today, zone: "後場", by: "X",
+    rows: [{ vendor: "PM", item: "SELFTEST品項", onhand: 1 }] });
+  check("count_save wrong pin rejected", rej2.ok === false);
+  /* 清除 SELFTEST 列（點貨紀錄與叫貨紀錄，由下往上刪） */
+  [[COUNT_SHEET, COUNT_HEADERS, 0], [ORDER_SHEET, ORDER_HEADERS, 1]].forEach(function(cfg) {
+    var sh = getSheet_(cfg[0], cfg[1]);
+    var last = sh.getLastRow();
+    if (last > 1) {
+      var col = sh.getRange(2, cfg[2] + 1, last - 1, 1).getValues();
+      for (var r = col.length - 1; r >= 0; r--) {
+        if (String(col[r][0]) === "SELFTEST") sh.deleteRow(r + 2);
+      }
+    }
+  });
+  var s4 = buildCountSummary_("SELFTEST", today);
+  check("cleanup empty", s4.counts.length === 0);
+  Logger.log(ok ? "COUNT SELFTEST PASS" : "COUNT SELFTEST FAIL");
+}
+
+/* ================= 總公司倉庫模組 ================= */
+
+function whNum_(v) {
+  if (v === "" || v === null || v === undefined) return null;
+  var n = Number(v);
+  return isNaN(n) ? null : n;
+}
+
+/**
+ * 純函式：由品項主檔列與異動列（皆為不含表頭的 2D 陣列，時間欄須為 "yyyy-MM-dd HH:mm:ss" 字串）
+ * 計算每項帳面庫存。此函式不碰 SpreadsheetApp，可在本機以 Node 單獨測試。
+ * 規則：沿列序處理；遇到「期初／點貨校準」→ base=qty、net 歸零、記 lastCountDate；
+ *       「入庫」net+=qty；「出貨」net-=qty。book = base==null ? null : base+net。
+ */
+function computeWhStateFrom_(itemRows, moveRows, todayStr) {
+  function num(v) {
+    if (v === "" || v === null || v === undefined) return null;
+    var n = Number(v);
+    return isNaN(n) ? null : n;
+  }
+  function parseDay(s) {
+    var m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return null;
+    return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  }
+  function fmtDay(ms) {
+    var d = new Date(ms);
+    function p(x) { return String(x).padStart(2, "0"); }
+    return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate());
+  }
+  var todayMs = parseDay(todayStr);
+  var state = {};
+  var order = [];
+  (itemRows || []).forEach(function(r) {
+    var name = String(r[0] || "");
+    if (!name) return;
+    var useTotal = (num(r[6]) || 0) + (num(r[7]) || 0) + (num(r[8]) || 0);
+    state[name] = {
+      item: name, short: String(r[1] || ""), unit: String(r[2] || ""), zone: String(r[3] || ""),
+      safety: num(r[9]), useTotal: Math.round(useTotal * 100) / 100,
+      base: null, net: 0, lastCountDate: ""
+    };
+    order.push(name);
+  });
+  (moveRows || []).forEach(function(r) {
+    var st = state[String(r[2] || "")];
+    if (!st) return;
+    var type = String(r[1] || "");
+    var qty = num(r[3]);
+    var date = String(r[0] || "").slice(0, 10);
+    if (type === "期初" || type === "點貨校準") {
+      if (qty !== null) { st.base = qty; st.net = 0; st.lastCountDate = date; }
+    } else if (type === "入庫") {
+      if (qty !== null) st.net += qty;
+    } else if (type === "出貨") {
+      if (qty !== null) st.net -= qty;
+    }
+  });
+  return order.map(function(name) {
+    var st = state[name];
+    var book = (st.base === null) ? null : Math.round((st.base + st.net) * 100) / 100;
+    var daysSince = null;
+    if (st.lastCountDate && todayMs !== null) {
+      var cms = parseDay(st.lastCountDate);
+      if (cms !== null) daysSince = Math.round((todayMs - cms) / 86400000);
+    }
+    var estDaysLeft = null, runOutDate = null;
+    if (book !== null && st.useTotal > 0) {
+      estDaysLeft = Math.round(book / st.useTotal * 30.4375);
+      if (todayMs !== null) runOutDate = fmtDay(todayMs + estDaysLeft * 86400000);
+    }
+    return {
+      item: st.item, short: st.short, unit: st.unit, zone: st.zone,
+      book: book, lastCountDate: st.lastCountDate || null, daysSinceCount: daysSince,
+      useTotal: st.useTotal, safety: st.safety,
+      low: (book !== null && st.safety !== null && book < st.safety),
+      estDaysLeft: estDaysLeft, runOutDate: runOutDate
+    };
+  });
+}
+
+/* 讀表 → 正規化（Date 欄位轉字串）→ 計算帳面狀態 */
+function readWhState_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var tz = ss.getSpreadsheetTimeZone();
+  function norm(rows, dateCols) {
+    return rows.map(function(r) {
+      return r.map(function(v, i) {
+        if (v instanceof Date) return Utilities.formatDate(v, tz, "yyyy-MM-dd HH:mm:ss");
+        return v;
+      });
+    });
+  }
+  var ish = getSheet_(WH_ITEM_SHEET, WH_ITEM_HEADERS);
+  var msh = getSheet_(WH_MOVE_SHEET, WH_MOVE_HEADERS);
+  var items = ish.getLastRow() > 1 ? ish.getRange(2, 1, ish.getLastRow() - 1, WH_ITEM_HEADERS.length).getValues() : [];
+  var moves = msh.getLastRow() > 1 ? msh.getRange(2, 1, msh.getLastRow() - 1, WH_MOVE_HEADERS.length).getValues() : [];
+  var todayStr = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+  return computeWhStateFrom_(norm(items, [5]), norm(moves, [0]), todayStr);
+}
+
+function whItemNames_() {
+  var sh = getSheet_(WH_ITEM_SHEET, WH_ITEM_HEADERS);
+  var set = {};
+  if (sh.getLastRow() > 1) {
+    sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().forEach(function(r) { set[String(r[0])] = true; });
+  }
+  return set;
+}
+
+function orderRefOf_(o) {
+  return String(o.submittedAt) + "|" + String(o.store) + "|" + String(o.orderedBy || "");
+}
+
+/* 待出貨：叫貨紀錄中 vendor=HQ 且尚無對應 orderRef 出貨異動的訂單（最新在前） */
+function pendingWhOrders_(limit) {
+  var orders = readOrders_(limit || 300);
+  var done = {};
+  var msh = getSheet_(WH_MOVE_SHEET, WH_MOVE_HEADERS);
+  if (msh.getLastRow() > 1) {
+    var mv = msh.getRange(2, 1, msh.getLastRow() - 1, WH_MOVE_HEADERS.length).getValues();
+    mv.forEach(function(r) {
+      if (String(r[1]) !== "出貨") return;
+      var note = String(r[6] || "");
+      if (note.indexOf("orderRef:") === 0) {
+        var ref = note.slice("orderRef:".length).split("；")[0];
+        done[ref] = true;
+      }
+    });
+  }
+  return orders.filter(function(o) { return String(o.vendor) === HQ_VENDOR; })
+    .map(function(o) {
+      return { ref: orderRefOf_(o), submittedAt: o.submittedAt, store: o.store,
+               orderedBy: o.orderedBy, items: o.items || [], itemCount: o.itemCount };
+    })
+    .filter(function(o) { return !done[o.ref]; });
+}
+
+function appendWhMoves_(rows) {
+  var sh = getSheet_(WH_MOVE_SHEET, WH_MOVE_HEADERS);
+  var start = sh.getLastRow() + 1;
+  sh.getRange(start, 1, rows.length, 1).setNumberFormat("@");
+  sh.getRange(start, 1, rows.length, WH_MOVE_HEADERS.length).setValues(rows);
+  return rows.length;
+}
+
+function whNow_() {
+  var tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  return Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
+}
+
+/* 倉庫寫入（wh_count / wh_in / wh_out 共用）：驗 pin、驗操作者、驗品項，回傳 {ok} 或錯誤物件 */
+function handleWhPost_(rec) {
+  var idn = verifyPin_(rec.pin);
+  if (!idn) return { ok: false, error: "auth" };
+  var by = String(rec.by || "").trim();
+  if (!by) return { ok: false, error: "missing_fields" };
+  var names = whItemNames_();
+  var now = whNow_();
+  var rows = [];
+  if (rec.type === "wh_count") {
+    if (!rec.rows || !rec.rows.length) return { ok: false, error: "missing_fields" };
+    for (var i = 0; i < rec.rows.length; i++) {
+      var r = rec.rows[i];
+      var q = whNum_(r.qty);
+      if (!names[String(r.item)] || q === null || q < 0) return { ok: false, error: "bad_row", item: r.item };
+      rows.push([now, "點貨校準", String(r.item), q, "", by, String(rec.note || "")]);
+    }
+  } else if (rec.type === "wh_in") {
+    /* 單筆 {item, qty} 或整批 {rows:[{item, qty}, ...]}（共用 note）；
+       任一列不合格 → 整批拒絕（在 appendWhMoves_ 之前 return，不會部分寫入） */
+    var inList = (rec.rows && rec.rows.length) ? rec.rows : [{ item: rec.item, qty: rec.qty }];
+    for (var k = 0; k < inList.length; k++) {
+      var qk = whNum_(inList[k].qty);
+      if (!names[String(inList[k].item)] || qk === null || qk <= 0) return { ok: false, error: "bad_row", item: inList[k].item };
+      rows.push([now, "入庫", String(inList[k].item), qk, "", by, String(rec.note || "")]);
+    }
+  } else if (rec.type === "wh_out") {
+    if (!rec.store || !rec.orderRef || !rec.items || !rec.items.length) return { ok: false, error: "missing_fields" };
+    var note = "orderRef:" + String(rec.orderRef) + (rec.note ? "；" + String(rec.note) : "");
+    for (var j = 0; j < rec.items.length; j++) {
+      var it = rec.items[j];
+      var qo = whNum_(it.qty);
+      if (!names[String(it.item)] || qo === null || qo <= 0) return { ok: false, error: "bad_row", item: it.item };
+      rows.push([now, "出貨", String(it.item), qo, String(rec.store), by, note]);
+    }
+  } else {
+    return { ok: false, error: "unknown_type" };
+  }
+  appendWhMoves_(rows);
+  return { ok: true, written: rows.length };
+}
+
+/**
+ * 倉庫模組自測（在 Apps Script 編輯器手動執行）：用第一個有帳面量的品項跑
+ * 入庫 +3 → 整批入庫 +2 → 出貨 -1 → 點貨校準回原始帳面量，逐步核對帳面值，最後刪除 by="SELFTEST" 的異動列並還原。
+ * 結果看「執行紀錄／Logs」：全部通過會印 WH SELFTEST PASS。
+ */
+function whSelfTest() {
+  var pin = PropertiesService.getScriptProperties().getProperty("ORDER_PIN");
+  if (!pin) throw new Error("ORDER_PIN 未設定");
+  function post(obj) {
+    obj.pin = pin;
+    var out = doPost({ postData: { contents: JSON.stringify(obj) } });
+    return JSON.parse(out.getContent());
+  }
+  function bookOf(name) {
+    var st = readWhState_();
+    for (var i = 0; i < st.length; i++) if (st[i].item === name) return st[i].book;
+    return undefined;
+  }
+  var st0 = readWhState_();
+  var target = null;
+  for (var i = 0; i < st0.length; i++) if (st0[i].book !== null) { target = st0[i]; break; }
+  if (!target) throw new Error("沒有可測試的品項（帳面量皆為空）");
+  var name = target.item, before = target.book, ok = true;
+  function check(label, expect) {
+    var got = bookOf(name);
+    var pass = (got === expect);
+    if (!pass) ok = false;
+    Logger.log(label + ": expect=" + expect + " got=" + got + " " + (pass ? "OK" : "FAIL"));
+  }
+  Logger.log("WH SELFTEST item=" + name + " before=" + before);
+  Logger.log("wh_in: " + JSON.stringify(post({ type: "wh_in", by: "SELFTEST", item: name, qty: 3, note: "selftest" })));
+  check("after wh_in +3", Math.round((before + 3) * 100) / 100);
+  Logger.log("wh_in batch: " + JSON.stringify(post({ type: "wh_in", by: "SELFTEST", rows: [{ item: name, qty: 2 }], note: "selftest batch" })));
+  check("after wh_in batch +2", Math.round((before + 5) * 100) / 100);
+  Logger.log("wh_out: " + JSON.stringify(post({ type: "wh_out", by: "SELFTEST", store: "一店", orderRef: "SELFTEST", items: [{ item: name, qty: 1 }] })));
+  check("after wh_out -1", Math.round((before + 4) * 100) / 100);
+  Logger.log("wh_count: " + JSON.stringify(post({ type: "wh_count", by: "SELFTEST", rows: [{ item: name, qty: before }] })));
+  check("after wh_count calibrate", before);
+  /* 清除測試異動列（by = SELFTEST），由下往上刪 */
+  var msh = getSheet_(WH_MOVE_SHEET, WH_MOVE_HEADERS);
+  var last = msh.getLastRow();
+  if (last > 1) {
+    var byCol = msh.getRange(2, 6, last - 1, 1).getValues();
+    for (var r = byCol.length - 1; r >= 0; r--) {
+      if (String(byCol[r][0]) === "SELFTEST") msh.deleteRow(r + 2);
+    }
+  }
+  check("after cleanup", before);
+  Logger.log(ok ? "WH SELFTEST PASS" : "WH SELFTEST FAIL");
+}
+
+/* ================= 共用輸出與進入點 ================= */
 
 function jsonOut_(obj, e) {
   var json = JSON.stringify(obj);
@@ -141,18 +596,55 @@ function doGet(e) {
   if (p.type === "par") {
     return jsonOut_({ ok: true, par: readPar_(p.store || "") }, e);
   }
-  var expected = PropertiesService.getScriptProperties().getProperty("ORDER_PIN");
-  var authed = !!expected && p.pin === expected;
-  var payload = { ok: true, auth: authed };
-  if (authed) payload.orders = readOrders_(200);
-  return jsonOut_(payload, e);
+  var idn = verifyPin_(p.pin);
+  /* 店長只能解鎖自己店的頁面：有帶 store 且與帳號店別不符 → 不授權 */
+  if (idn && idn.role === "manager" && p.store && idn.store !== p.store) idn = null;
+  var authed = !!idn;
+  if (p.type === "count_summary") {
+    if (!authed) return jsonOut_({ ok: false, auth: false, error: "auth" }, e);
+    var csStore = p.store || (idn.role === "manager" ? idn.store : "");
+    if (!csStore) return jsonOut_({ ok: false, error: "missing_fields" }, e);
+    var csTz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+    var csDate = p.date || Utilities.formatDate(new Date(), csTz, "yyyy-MM-dd");
+    var sum = buildCountSummary_(csStore, csDate);
+    sum.ok = true; sum.auth = true; sum.who = idn;
+    return jsonOut_(sum, e);
+  }
+  if (p.type === "wh_state") {
+    var payload = { ok: true, auth: authed, items: readWhState_() };
+    if (authed) { payload.pendingOrders = pendingWhOrders_(300); payload.who = idn; }
+    return jsonOut_(payload, e);
+  }
+  var payload2 = { ok: true, auth: authed };
+  if (authed) {
+    var orders = readOrders_(200);
+    if (idn.role === "manager") orders = orders.filter(function(o) { return String(o.store) === idn.store; });
+    payload2.orders = orders;
+    payload2.who = idn;
+  }
+  return jsonOut_(payload2, e);
 }
 
 function doPost(e) {
   var rec = JSON.parse(e.postData.contents);
   if (rec.type === "order") {
-    /* 員工叫貨免 pin（比照結帳工具開店點算）；店長功能才驗 pin */
-    if (!rec.store || !rec.vendor || !rec.orderedBy || !rec.items || !rec.items.length) {
+    /* 員工叫貨免 pin（比照結帳工具開店點算）；店長功能才驗 pin。
+       viaSummary（店長彙總送單）例外：限店長個人 PIN、拒絕共用密碼，orderedBy 強制為帳號姓名 */
+    var summaryBy = null;
+    if (rec.viaSummary) {
+      var idnS = verifyPin_(rec.pin);
+      if (!idnS || idnS.role !== "manager") {
+        return jsonOut_({ ok: false, error: "manager_only" }, e);
+      }
+      if (idnS.store !== String(rec.store)) {
+        return jsonOut_({ ok: false, error: "wrong_store" }, e);
+      }
+      summaryBy = idnS.name;
+    }
+    var hasContent = (rec.items || []).some(function(it){
+      return (Number(it.qty) || 0) > 0 || (it.onhand !== null && it.onhand !== undefined && it.onhand !== "");
+    });
+    if (!rec.store || !rec.vendor || !rec.items || !rec.items.length || !hasContent) {
       return jsonOut_({ ok: false, error: "missing_fields" }, e);
     }
     var sh = getSheet_(ORDER_SHEET, ORDER_HEADERS);
@@ -165,15 +657,19 @@ function doPost(e) {
       }, 0);
       est = Math.round(est * 100) / 100;
     }
-    var row = [now, rec.store, rec.vendor, rec.vendorName || "", rec.orderedBy,
+    /* onhand 直接存在 itemsJSON 每個 item 物件裡，不新增欄位；estTotal 只計 qty×price（上方計算不變） */
+    var row = [now, rec.store, rec.vendor, rec.vendorName || "", (summaryBy || rec.orderedBy),
                JSON.stringify(rec.items), rec.items.length, est];
     writeRow_(sh, sh.getLastRow() + 1, row, ORDER_TEXT_COLS);
     return jsonOut_({ ok: true }, e);
   }
   if (rec.type === "par") {
-    var expected = PropertiesService.getScriptProperties().getProperty("ORDER_PIN");
-    if (!expected || rec.pin !== expected) {
+    var idn2 = verifyPin_(rec.pin);
+    if (!idn2) {
       return jsonOut_({ ok: false, error: "auth" }, e);
+    }
+    if (idn2.role === "manager" && idn2.store !== String(rec.store)) {
+      return jsonOut_({ ok: false, error: "wrong_store" }, e);
     }
     if (!rec.store || !rec.rows || !rec.rows.length) {
       return jsonOut_({ ok: false, error: "missing_fields" }, e);
@@ -184,6 +680,12 @@ function doPost(e) {
     });
     upsertPar_(psh, rows);
     return jsonOut_({ ok: true, updated: rows.length }, e);
+  }
+  if (rec.type === "wh_count" || rec.type === "wh_in" || rec.type === "wh_out") {
+    return jsonOut_(handleWhPost_(rec), e);
+  }
+  if (rec.type === "count_save") {
+    return jsonOut_(handleCountSave_(rec), e);
   }
   return jsonOut_({ ok: false, error: "unknown_type" }, e);
 }
