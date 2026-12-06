@@ -114,6 +114,23 @@
   .hqrow .nm small{display:block; color:var(--muted); font-weight:500; font-size:12px;}
   .hqrow input{padding:9px 4px; font-size:16px;}
   body.count-mode #hqCard{display:none;}
+
+  .vhead{margin:14px 0 2px; font-weight:800; color:var(--accent-dark); font-size:15.5px;}
+  .vhead small{color:var(--muted); font-weight:500;}
+  .vhead .badge{margin-left:6px;}
+  .cntrow{grid-template-columns:minmax(0,1fr) 64px 84px;}
+  .srow{display:grid; grid-template-columns:minmax(0,1fr) 86px 84px; gap:8px; align-items:center; padding:8px 0; border-bottom:1px dashed var(--line);}
+  .srow .nm{font-size:15px; font-weight:600; min-width:0;}
+  .srow .nm small{display:block; color:var(--muted); font-weight:500; font-size:12px;}
+  .srow .hd{font-size:12.5px; color:var(--muted); text-align:center; line-height:1.45;}
+  .srow input{padding:9px 4px; font-size:16px;}
+  .badge{display:inline-block; background:var(--ok); color:#fff; font-size:11.5px; padding:1px 8px; border-radius:999px; font-weight:700;}
+  .badge.tbd{background:var(--warn); font-size:11px;}
+  .enough{grid-column:3; color:var(--ok); font-size:12px; font-weight:700; text-align:center; margin-top:-4px;}
+  .sumvend{border-top:1px solid var(--line); padding-top:4px; margin-top:8px;}
+  .sumvend.isord{opacity:.75;}
+  input[type="date"]{width:100%; padding:11px 12px; border:1.5px solid var(--line); border-radius:10px; font-size:16.5px; background:#fff; color:var(--ink); outline:none; -webkit-appearance:none; appearance:none; min-width:0; min-height:50px;}
+
 </style>
 </head>
 <body>
@@ -122,42 +139,31 @@
     <button class="langbtn" id="langBtn">EN</button>
     <div class="logo-badge"><img class="logo" src="logo.png" alt="HOJA"></div>
     <h1><span data-i18n="pageName">Hoja FMP叫貨系統</span></h1>
-    <div class="sub"><span id="todayLine"></span> · <span data-i18n="subtitle">填現有量，自動算叫量</span></div>
+    <div class="sub"><span id="todayLine"></span> · <span data-i18n="subtitle">各崗位先點貨，店長彙總叫貨</span></div>
   </header>
 
   <div class="seg" role="tablist">
-    <button id="modeOrderBtn" class="on" data-i18n="modeOrder">🛒 叫貨</button>
-    <button id="modeCountBtn" data-i18n="modeCount">📋 只點貨・修正庫存</button>
+    <button id="tabCount" class="on" data-i18n="tabCount">📋 點貨</button>
     <button id="tabMgr" data-i18n="tabMgrFull">🔐 店長專區</button>
   </div>
 
-  <div class="view on" id="viewOrder">
+  <div class="view on" id="viewCount">
     <div class="card">
-      <h2 data-i18n="who">叫貨人</h2>
-      <input type="text" id="orderedBy" data-i18n-ph="whoPh" placeholder="請輸入姓名（必填）" autocomplete="off">
+      <h2 data-i18n="whoCount">點貨人</h2>
+      <input type="text" id="countBy" data-i18n-ph="whoPh" placeholder="請輸入姓名（必填）" autocomplete="off">
+      <label class="lbl" data-i18n="pinL">密碼（店長個人密碼或管理密碼）</label>
+      <div class="pinwrap" style="margin:0;"><input type="password" id="countPin" inputmode="numeric" data-i18n-ph="pinPh" placeholder="密碼"></div>
       <div class="flag" id="whoFlag"></div>
     </div>
 
     <div class="card">
-      <h2 data-i18n="pickVendor">選擇廠商</h2>
-      <p class="hint" data-i18n="pickVendorHint">有「今日」標記者是今天的叫貨日。</p>
-      <div class="chips" id="chips"></div>
-      <div id="itemList"></div>
-      <button class="btn ghost" id="addExtraBtn" data-i18n="addExtra">＋ 臨時品項</button>
-      <div id="extraArea" style="display:none; margin-top:12px;">
-        <label class="lbl" data-i18n="searchCat">從完整目錄搜尋</label>
-        <input type="text" id="catSearch" data-i18n-ph="searchCatPh" placeholder="輸入品項名稱搜尋…" autocomplete="off">
-        <div id="catResults"></div>
-        <label class="lbl" data-i18n="freeText">或自由輸入</label>
-        <div style="display:grid; grid-template-columns:minmax(0,1fr) 84px 84px; gap:8px;">
-          <input type="text" id="freeName" data-i18n-ph="freeNamePh" placeholder="品項名稱">
-          <input type="number" id="freeQty" data-i18n-ph="qtyPh" placeholder="數量" min="0" step="any" inputmode="decimal">
-          <input type="text" id="freeUnit" data-i18n-ph="unitPh" placeholder="單位">
-        </div>
-        <button class="btn ghost" id="freeAddBtn" data-i18n="addBtn">加入</button>
-      </div>
-      <div id="extraList"></div>
+      <h2 data-i18n="pickZone">選擇崗位</h2>
+      <p class="hint" data-i18n="pickZoneHint">只填你負責崗位的現有量，按「儲存點貨」存檔；店長會彙總各崗位數量後統一叫貨。</p>
+      <div class="chips" id="zoneChips"></div>
+      <div id="countList"></div>
+      <div class="flag" id="saveFlag"></div>
     </div>
+
     <div class="card" id="hqCard">
       <h2>🏢 <span data-i18n="hqTitle">總公司倉庫</span></h2>
       <p class="hint" data-i18n="hqHint">向總公司叫貨：填數量後按送出，單子會直接進總公司倉庫的待出貨清單。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。</p>
@@ -165,7 +171,6 @@
       <button class="btn" id="hqSubmit" data-i18n="hqSubmit">送出總公司叫貨單</button>
       <div class="flag" id="hqFlag"></div>
     </div>
-    <div class="flag" id="sendFlag"></div>
   </div>
 
   <div class="view" id="viewMgr">
@@ -177,6 +182,15 @@
       <div class="flag" id="pinFlag"></div>
     </div>
     <div id="mgrArea" style="display:none;">
+      <div class="card">
+        <h2 data-i18n="sumTitle">🧮 彙總叫貨</h2>
+        <p class="hint" data-i18n="sumHint">彙總各崗位今日點貨量，確認叫量後逐廠商送出（一家廠商一張單）。</p>
+        <label class="lbl" data-i18n="dateL">日期</label>
+        <input type="date" id="sumDate">
+        <button class="btn ghost" id="sumLoadBtn" data-i18n="reload">重新整理</button>
+        <div id="sumList" style="margin-top:10px;"></div>
+        <div class="flag" id="sumFlag"></div>
+      </div>
       <div class="card">
         <h2 data-i18n="recentOrders">最近叫貨紀錄（本店）</h2>
         <div id="ordersList"><p class="muted" data-i18n="loading">載入中…</p></div>
@@ -197,10 +211,10 @@
 <div class="sumbar" id="sumbar">
   <div class="inner">
     <div class="nums">
-      <div class="a"><span id="sumVendor">—</span> · <span id="sumLines">0</span> <span data-i18n="lines">項</span></div>
-      <div class="b amtline">$<span id="sumAmt">0.00</span> <span style="font-size:12px; color:var(--muted);" data-i18n="est">預估</span></div>
+      <div class="a"><span id="sumZone">—</span></div>
+      <div class="b"><span id="sumFilled">0</span> <span style="font-size:12px; color:var(--muted);" data-i18n="filledL">項已填</span></div>
     </div>
-    <button class="btn" id="submitBtn" data-i18n="submit">產生訂單</button>
+    <button class="btn" id="saveCountBtn" data-i18n="saveCount">儲存點貨</button>
   </div>
 </div>
 
@@ -220,9 +234,8 @@
 var EXEC_URL = "https://script.google.com/macros/s/AKfycbxCz9IhN7iF26NuFToZo6-8r2AI0IwHrUeXxadAuL3yYZBDB8pT7oUgRZZCZH5uKCah/exec";
 var STORE = "一店";            /* 一店 / 二店 / 三店 */
 var STORE_KEY = "fmp";    /* fmp / timessquare / downtown */
-var STORE_DATA = {"vendors":[{"code":"PM","name":"邦記","freq":"Daily","items":[{"item":"油菜苗","unit":"LB","par":10.0,"price":2.99,"orders":45,"medianQty":10.0,"priceSource":"叫貨單","cat":"蔬菜"},{"item":"九層塔","unit":"LB","par":1.0,"price":11.5,"orders":38,"medianQty":1.0,"priceSource":"叫貨單(近似)","cat":"蔬菜"},{"item":"白蘿蔔","unit":"LB","par":6.0,"price":1.19,"orders":33,"medianQty":6.0,"priceSource":"叫貨單(近似)","cat":"蔬菜"},{"item":"黃蘿蔔 1KG","unit":"PK","par":2.0,"price":7.0,"orders":31,"medianQty":2.0,"priceSource":"發票價 2026-11-27","cat":"蔬菜"},{"item":"蔥","unit":"BD","par":10.0,"price":0.95,"orders":11,"medianQty":10.0,"priceSource":"發票價 2026-11-27","cat":"蔬菜"},{"item":"芫茜","unit":"LB","par":3.0,"price":4.59,"orders":11,"medianQty":3.0,"priceSource":"發票價 2026-11-28","cat":"蔬菜"},{"item":"白蘿蔔（箱）","unit":"CS","par":1.0,"price":30.0,"orders":7,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"蔬菜"},{"item":"大薑","unit":"LB","par":2.5,"price":1.99,"orders":6,"medianQty":2.05,"priceSource":"發票價 2026-11-28","cat":"蔬菜"},{"item":"洋蔥","unit":"LB","par":1.5,"price":0.95,"orders":4,"medianQty":1.3,"priceSource":"叫貨單","cat":"蔬菜"},{"item":"有機薑","unit":"LB","par":2.0,"price":2.99,"orders":4,"medianQty":2.0,"priceSource":"發票價 2026-11-26","cat":"蔬菜"},{"item":"蒜子肉","unit":"LB","par":3.0,"price":3.0,"orders":23,"medianQty":3.0,"priceSource":"發票價 2026-11-28","cat":"肉類"},{"item":"豬骨（切）","unit":"LB","par":15.0,"price":1.79,"orders":6,"medianQty":15.0,"priceSource":"發票價 2026-11-26","cat":"肉類"},{"item":"蝦片（彩色）","unit":"PK","par":5.0,"price":2.19,"orders":7,"medianQty":5.0,"priceSource":"發票價 2026-11-26","cat":"海鮮"},{"item":"番薯粉 454g","unit":"PK","par":5.0,"price":2.5,"orders":5,"medianQty":5.0,"priceSource":"發票價 2026-11-27","cat":"乾貨主食"},{"item":"鹽 5lb","unit":"BG","par":1.5,"price":2.5,"orders":4,"medianQty":1.5,"priceSource":"發票價 2026-11-26","cat":"乾貨主食"},{"item":"花椒油","unit":"BT","par":1.0,"price":7.99,"orders":3,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"醬料調味"},{"item":"無糖豆漿","unit":"BT","par":6.0,"price":3.25,"orders":41,"medianQty":6.0,"priceSource":"發票價 2026-11-28","cat":"飲品罐頭"},{"item":"蜂蜜柚子茶 1000G","unit":"CN","par":1.0,"price":10.5,"orders":7,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"飲品罐頭"},{"item":"藍蓋豆腐 12x300g","unit":"CS","par":1.0,"price":18.95,"orders":14,"medianQty":1.0,"priceSource":"發票價 2026-11-26","cat":"其他"},{"item":"傳統鮮板豆腐皇 12x700g","unit":"CS","par":1.0,"price":29.95,"orders":30,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"其他"}]},{"code":"CL","name":"佳利","freq":"每周二,五","items":[{"item":"黃金薯條 3kg","unit":"包","par":2.0,"price":3.8,"orders":13,"medianQty":2.0,"priceSource":"叫貨單","cat":"蔬菜"},{"item":"肉羹 5Lb","unit":"包","par":7.0,"price":42.0,"orders":14,"medianQty":7.0,"priceSource":"發票價 2026-11-27","cat":"肉類"},{"item":"大骨粉 1kg","unit":"包","par":1.0,"price":15.0,"orders":4,"medianQty":1.0,"priceSource":"叫貨單(近似)","cat":"肉類"},{"item":"鱈魚甜不辣 3kg","unit":"包","par":2.0,"price":45.0,"orders":12,"medianQty":2.0,"priceSource":"發票價 2026-11-27","cat":"海鮮"},{"item":"冷凍芋圓 600g","unit":"包","par":8.0,"price":6.5,"orders":7,"medianQty":8.0,"priceSource":"發票價 2026-11-24","cat":"乾貨主食"},{"item":"冷凍地瓜圓 600g","unit":"包","par":8.0,"price":6.5,"orders":7,"medianQty":8.0,"priceSource":"發票價 2026-11-24","cat":"乾貨主食"},{"item":"珍珠粉圓 3kg","unit":"包","par":1.0,"price":13.0,"orders":13,"medianQty":1.0,"priceSource":"發票價 2026-11-27","cat":"乾貨主食"},{"item":"胡椒鹽","unit":"盒","par":1.0,"price":48.0,"orders":7,"medianQty":1.0,"priceSource":"發票價 2026-11-27","cat":"乾貨主食"},{"item":"梅子粉","unit":"","par":1.0,"price":8.0,"orders":6,"medianQty":1.0,"priceSource":"發票價 2026-11-27","cat":"乾貨主食"},{"item":"蒟蒻果凍粉","unit":"包","par":1.0,"price":20.0,"orders":3,"medianQty":1.0,"priceSource":"發票價 2026-11-18","cat":"乾貨主食"},{"item":"大麥紅茶 60g*10","unit":"包","par":1.0,"price":12.0,"orders":13,"medianQty":1.0,"priceSource":"發票價 2026-11-27","cat":"飲品罐頭"},{"item":"紅茶 3kg","unit":"包","par":1.0,"price":60.0,"orders":5,"medianQty":1.0,"priceSource":"發票價 2026-11-27","cat":"飲品罐頭"},{"item":"花枝丸 300g","unit":"包","par":35.0,"price":330.0,"orders":15,"medianQty":35.0,"priceSource":"叫貨單(近似)","cat":"其他"},{"item":"台灣香腸(切) 20LB","unit":"包","par":2.0,"price":150.0,"orders":14,"medianQty":2.0,"priceSource":"發票價 2026-11-27","cat":"其他"},{"item":"奶精","unit":"箱","par":1.0,"price":80.0,"orders":4,"medianQty":1.0,"priceSource":"發票價 2026-11-27","cat":"其他"}]},{"code":"SX","name":"松盛","freq":"","items":[{"item":"紙湯碗蓋 150mm","unit":"CS","par":1.0,"price":null,"orders":14,"medianQty":1.0,"cat":"包材雜貨"},{"item":"白餐巾 2ply","unit":"CS","par":1.0,"price":41.0,"orders":11,"medianQty":1.0,"priceSource":"發票價 2026-11-26","cat":"包材雜貨"},{"item":"紙湯碗 750ml","unit":"CS","par":1.0,"price":null,"orders":10,"medianQty":1.0,"cat":"包材雜貨"},{"item":"Hoja 紙盒 #1","unit":"CS","par":1.0,"price":null,"orders":7,"medianQty":1.0,"cat":"包材雜貨"},{"item":"冰杯 16oz","unit":"CS","par":1.0,"price":75.0,"orders":6,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"包材雜貨"},{"item":"平蓋 98mm","unit":"CS","par":1.0,"price":32.0,"orders":6,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"包材雜貨"},{"item":"背心袋 S1","unit":"CS","par":1.0,"price":40.0,"orders":6,"medianQty":1.0,"priceSource":"發票價 2026-11-25","cat":"包材雜貨"},{"item":"紙湯碗 500ml","unit":"CS","par":1.0,"price":null,"orders":6,"medianQty":1.0,"cat":"包材雜貨"},{"item":"黑色丁腈手套 S","unit":"BOX","par":2.0,"price":7.5,"orders":4,"medianQty":2.0,"priceSource":"發票價 2026-11-23","cat":"包材雜貨"},{"item":"垃圾袋 30x38","unit":"CS","par":1.0,"price":23.0,"orders":3,"medianQty":1.0,"priceSource":"發票價 2026-11-26","cat":"包材雜貨"},{"item":"中式匙","unit":"CS","par":1.0,"price":19.0,"orders":8,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"包材雜貨"},{"item":"Jumbo 廁紙","unit":"CS","par":1.0,"price":18.0,"orders":6,"medianQty":1.0,"priceSource":"發票價 2026-11-27","cat":"包材雜貨"},{"item":"扁竹簽 7吋","unit":"BAG","par":10.0,"price":2.5,"orders":3,"medianQty":10.0,"priceSource":"發票價 2026-11-27","cat":"包材雜貨"},{"item":"黑色髮網","unit":"BAG","par":1.0,"price":13.0,"orders":3,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"包材雜貨"}]},{"code":"HX","name":"華夏","freq":"","items":[{"item":"半殼青口 800g","unit":"包","par":3.0,"price":11.0,"orders":22,"medianQty":3.0,"priceSource":"發票價 2026-11-28","cat":"海鮮"},{"item":"蟹柳片 2lb","unit":"包","par":1.0,"price":6.3,"orders":21,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"海鮮"},{"item":"基圍蝦 21-25","unit":"盒","par":6.0,"price":7.0,"orders":18,"medianQty":6.0,"priceSource":"發票價 2026-11-28","cat":"海鮮"},{"item":"裙邊帶子 800g","unit":"包","par":1.0,"price":18.0,"orders":13,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"海鮮"},{"item":"熟基圍蝦整箱 16-20","unit":"箱","par":1.0,"price":73.0,"orders":7,"medianQty":0.6,"priceSource":"發票價 2026-11-12","cat":"海鮮"},{"item":"日升板豆腐 黃色包裝","unit":"包","par":12.0,"price":2.8,"orders":7,"medianQty":12.0,"priceSource":"發票價 2026-11-25","cat":"其他"}]},{"code":"FU","name":"FoodsUp","freq":"","items":[{"item":"Calrose壽司米 40LB","unit":"箱","par":1.0,"price":36.49,"orders":51,"medianQty":1.0,"priceSource":"發票價 2026-11-27","cat":"乾貨主食"},{"item":"雞蛋 特大號 180CT","unit":"箱","par":1.0,"price":54.99,"orders":44,"medianQty":1.0,"priceSource":"發票價 2026-11-27","cat":"其他"},{"item":"芥花油 16L","unit":"箱","par":1.0,"price":43.99,"orders":48,"medianQty":1.0,"priceSource":"發票價 2026-11-27","cat":"其他"}]},{"code":"BK","name":"曼谷","freq":"","items":[{"item":"曼谷豬肉丸","unit":"CS","par":1.0,"price":300.0,"orders":6,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"肉類"}]},{"code":"BM","name":"榮進","freq":"周一到周六","items":[{"item":"雞脾肉粒","unit":"KG","par":25.0,"price":11.5,"orders":52,"medianQty":25.0,"priceSource":"發票價 2026-11-28","cat":"肉類"}]},{"code":"HT","name":"華泰","freq":"每天","items":[{"item":"雞丁","unit":"LBS","par":50.0,"price":4.5,"orders":8,"medianQty":50.0,"priceSource":"叫貨單","cat":"肉類"}]},{"code":"VL","name":"威力","freq":"","items":[{"item":"一號洗碗水","unit":"箱","par":1.0,"price":60.0,"orders":4,"medianQty":1.0,"priceSource":"發票價 2026-11-26","cat":"包材雜貨"}]}]};
+var STORE_DATA = {"vendors":[{"code":"PM","name":"邦記","freq":"Daily","items":[{"item":"油菜苗","unit":"包","par":1.0,"zone":"後場","note":"點貨表長備庫存：1包(5磅）","price":2.99,"priceSource":"叫貨單","cat":"蔬菜","orders":45,"medianQty":10.0},{"item":"蔥","unit":"把","par":4.0,"zone":"後場","note":"點貨表長備庫存：4把","price":0.95,"priceSource":"發票價 2026-11-27","cat":"蔬菜","orders":11,"medianQty":10.0},{"item":"香菜","unit":"把","par":5.0,"zone":"後場","note":"點貨表長備庫存：5把","price":4.59,"priceSource":"發票價 2026-11-28","cat":"蔬菜","orders":11,"medianQty":3.0},{"item":"九層塔","unit":"袋","par":2.0,"zone":"後場","note":"點貨表長備庫存：2袋","price":11.5,"priceSource":"叫貨單(近似)","cat":"蔬菜","orders":38,"medianQty":1.0},{"item":"白蘿蔔","unit":"條","par":6.0,"zone":"後場","note":"點貨表長備庫存：6條","price":1.19,"priceSource":"叫貨單(近似)","cat":"蔬菜","orders":33,"medianQty":6.0},{"item":"洋蔥","unit":"顆","par":0.1,"zone":"後場","note":"點貨表長備庫存：0.1顆","price":0.95,"priceSource":"叫貨單","cat":"蔬菜","orders":4,"medianQty":1.3},{"item":"黃蘿蔔 1KG","unit":"PK","par":2.0,"price":7.0,"orders":31,"medianQty":2.0,"priceSource":"發票價 2026-11-27","cat":"蔬菜","zone":"後場","note":"點貨表無此項，保留"},{"item":"白蘿蔔（箱）","unit":"CS","par":1.0,"price":30.0,"orders":7,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"蔬菜","zone":"後場","note":"點貨表無此項，保留"},{"item":"大薑","unit":"LB","par":2.5,"price":1.99,"orders":6,"medianQty":2.05,"priceSource":"發票價 2026-11-28","cat":"蔬菜","zone":"後場","note":"點貨表無此項，保留"},{"item":"蒜子肉","unit":"LB","par":3.0,"price":3.0,"orders":23,"medianQty":3.0,"priceSource":"發票價 2026-11-28","cat":"肉類","zone":"後場","note":"點貨表無此項，保留"},{"item":"豬骨（切）","unit":"LB","par":15.0,"price":1.79,"orders":6,"medianQty":15.0,"priceSource":"發票價 2026-11-26","cat":"肉類","zone":"後場","note":"點貨表無此項，保留"},{"item":"蝦片","unit":"盒","par":2.0,"zone":"後場","note":"點貨表長備庫存：2盒","price":2.19,"priceSource":"發票價 2026-11-26","cat":"海鮮","orders":7,"medianQty":5.0},{"item":"鹽","unit":"盒","par":0.5,"zone":"後場","note":"點貨表長備庫存：0.5盒","price":2.5,"priceSource":"發票價 2026-11-26","cat":"乾貨主食","orders":4,"medianQty":1.5},{"item":"味精","unit":"袋","par":0.2,"zone":"後場","note":"點貨表長備庫存：0.2袋","price":null,"cat":"乾貨主食"},{"item":"柴魚片","unit":"袋","par":0.1,"zone":"後場","note":"點貨表長備庫存：0.1袋","price":null,"cat":"乾貨主食"},{"item":"番薯粉 454g","unit":"PK","par":5.0,"price":2.5,"orders":5,"medianQty":5.0,"priceSource":"發票價 2026-11-27","cat":"乾貨主食","zone":"後場","note":"點貨表無此項，保留"},{"item":"翠宏香辣蘸料","unit":"袋","par":0.2,"zone":"後場","note":"點貨表長備庫存：0.2袋","price":null,"cat":"醬料調味"},{"item":"老抽","unit":"罐","par":0.1,"zone":"後場","note":"點貨表長備庫存：0.1罐","price":null,"cat":"醬料調味"},{"item":"花椒油 350ml","unit":"罐","par":0.1,"zone":"後場","note":"點貨表長備庫存：0.1罐","price":7.99,"priceSource":"發票價 2026-11-28","cat":"醬料調味","orders":3,"medianQty":1.0},{"item":"日本角屋芝麻油","unit":"罐","par":0.1,"zone":"後場","note":"點貨表長備庫存：0.1罐","price":null,"cat":"醬料調味"},{"item":"無糖濃豆漿","unit":"瓶","par":9.0,"zone":"後場","note":"點貨表長備庫存：9瓶","price":3.25,"priceSource":"發票價 2026-11-28","cat":"飲品罐頭","orders":41,"medianQty":6.0},{"item":"保鮮膜(大)17''","unit":"","par":0.2,"zone":"後場","note":"點貨表長備庫存：0.2","price":null,"cat":"包材雜貨"},{"item":"藍蓋豆腐 12x300g","unit":"CS","par":1.0,"price":18.95,"orders":14,"medianQty":1.0,"priceSource":"發票價 2026-11-26","cat":"其他","zone":"後場","note":"點貨表無此項，保留"},{"item":"傳統鮮板豆腐皇 12x700g","unit":"CS","par":1.0,"price":29.95,"orders":30,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"其他","zone":"後場","note":"點貨表無此項，保留"},{"item":"有機薑","unit":"kg","par":1.0,"zone":"中場","note":"點貨表長備庫存：1kg","price":2.99,"priceSource":"發票價 2026-11-26","cat":"蔬菜","orders":4,"medianQty":2.0},{"item":"蜂蜜柚子茶 1000G","unit":"CN","par":1.0,"price":10.5,"orders":7,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"飲品罐頭","zone":"中場","note":"點貨表無此項，保留"}]},{"code":"CL","name":"佳利","freq":"每周二,五","items":[{"item":"黃金薯條 3kg","unit":"包","par":2.0,"price":3.8,"orders":13,"medianQty":2.0,"priceSource":"叫貨單","cat":"蔬菜","zone":"後場","note":"點貨表無此項，保留"},{"item":"肉羹 5磅/袋","unit":"袋","par":14.0,"zone":"後場","note":"點貨表長備庫存：14袋","price":42.0,"priceSource":"發票價 2026-11-27","cat":"肉類","orders":14,"medianQty":7.0},{"item":"大骨粉 1kg","unit":"罐","par":0.2,"zone":"後場","note":"點貨表長備庫存：0.2罐","price":15.0,"priceSource":"叫貨單(近似)","cat":"肉類","orders":4,"medianQty":1.0},{"item":"鱈魚甜不辣 3kg","unit":"袋","par":4.0,"zone":"後場","note":"點貨表長備庫存：4袋","price":45.0,"priceSource":"發票價 2026-11-27","cat":"海鮮","orders":12,"medianQty":2.0},{"item":"第一家胡椒鹽","unit":"盒","par":0.5,"zone":"後場","note":"點貨表長備庫存：0.5盒","price":48.0,"priceSource":"發票價 2026-11-27","cat":"乾貨主食","orders":7,"medianQty":1.0},{"item":"梅子粉","unit":"包","par":0.8,"zone":"後場","note":"點貨表長備庫存：0.8包","price":8.0,"priceSource":"發票價 2026-11-27","cat":"乾貨主食","orders":6,"medianQty":1.0},{"item":"五香粉","unit":"包","par":0.5,"zone":"後場","note":"點貨表長備庫存：0.5包","price":null,"cat":"醬料調味"},{"item":"香腸 20磅 80/箱","unit":"箱","par":4.0,"zone":"後場","note":"點貨表長備庫存：4箱","price":150.0,"priceSource":"發票價 2026-11-27","cat":"其他","orders":14,"medianQty":2.0},{"item":"花枝丸(小包)","unit":"包","par":40.0,"zone":"後場","note":"點貨表長備庫存：40包","price":330.0,"priceSource":"叫貨單(近似)","cat":"其他","orders":15,"medianQty":35.0},{"item":"珍珠3kg","unit":"袋","par":2.0,"zone":"中場","note":"點貨表長備庫存：2袋","price":13.0,"priceSource":"發票價 2026-11-27","cat":"乾貨主食","orders":13,"medianQty":1.0},{"item":"蒟蒻粉1000g","unit":"袋","par":0.5,"zone":"中場","note":"點貨表長備庫存：0.5袋","price":20.0,"priceSource":"發票價 2026-11-18","cat":"乾貨主食","orders":3,"medianQty":1.0},{"item":"芋圓","unit":"包","par":10.0,"zone":"中場","note":"點貨表長備庫存：10包","price":6.5,"priceSource":"發票價 2026-11-24","cat":"乾貨主食","orders":7,"medianQty":8.0},{"item":"蕃薯圓","unit":"包","par":10.0,"zone":"中場","note":"點貨表長備庫存：10包","price":6.5,"priceSource":"發票價 2026-11-24","cat":"乾貨主食","orders":7,"medianQty":8.0},{"item":"C2紅茶","unit":"袋","par":0.3,"zone":"中場","note":"點貨表長備庫存：0.3袋","price":60.0,"priceSource":"發票價 2026-11-27","cat":"飲品罐頭","orders":5,"medianQty":1.0},{"item":"大麥紅茶","unit":"包","par":4.0,"zone":"中場","note":"點貨表長備庫存：4包","price":12.0,"priceSource":"發票價 2026-11-27","cat":"飲品罐頭","orders":13,"medianQty":1.0},{"item":"奶精粉","unit":"包","par":20.0,"zone":"中場","note":"點貨表長備庫存：20包","price":80.0,"priceSource":"發票價 2026-11-27","cat":"其他","orders":4,"medianQty":1.0}]},{"code":"SX","name":"松盛","freq":"","items":[{"item":"保鮮膜(小)11\"","unit":"盒","par":0.1,"zone":"後場","note":"點貨表長備庫存：0.1盒","price":null,"cat":"包材雜貨"},{"item":"扁竹簽 7吋","unit":"BAG","par":10.0,"price":2.5,"orders":3,"medianQty":10.0,"priceSource":"發票價 2026-11-27","cat":"包材雜貨","zone":"後場","note":"點貨表無此項，保留"},{"item":"冰杯 16oz","unit":"CS","par":1.0,"price":75.0,"orders":6,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"包材雜貨","zone":"中場","note":"點貨表無此項，保留"},{"item":"平蓋 98mm","unit":"CS","par":1.0,"price":32.0,"orders":6,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"包材雜貨","zone":"中場","note":"點貨表無此項，保留"},{"item":"外賣紙碗750ml/6條","unit":"條","par":8.0,"zone":"前場","note":"點貨表長備庫存：8條","price":null,"cat":"包材雜貨","orders":10,"medianQty":1.0},{"item":"外賣紙碗500ml/6條","unit":"條","par":6.0,"zone":"前場","note":"點貨表長備庫存：6條","price":null,"cat":"包材雜貨","orders":6,"medianQty":1.0},{"item":"一次性黑手套(S)/10盒","unit":"盒","par":2.0,"zone":"前場","note":"點貨表長備庫存：2盒","price":null,"cat":"包材雜貨"},{"item":"黑垃圾袋(大)30\"*38\"","unit":"箱","par":0.5,"zone":"前場","note":"點貨表長備庫存：0.5箱","price":23.0,"priceSource":"發票價 2026-11-26","cat":"包材雜貨","orders":3,"medianQty":1.0},{"item":"黑垃圾袋(小)26“*36”","unit":"箱","par":0.3,"zone":"前場","note":"點貨表長備庫存：0.3箱","price":null,"cat":"包材雜貨"},{"item":"口罩","unit":"盒","par":1.0,"zone":"前場","note":"點貨表長備庫存：1盒","price":null,"cat":"包材雜貨"},{"item":"筷子30包/箱","unit":"包","par":5.0,"zone":"前場","note":"點貨表長備庫存：5包","price":null,"cat":"包材雜貨"},{"item":"中式勺子","unit":"箱","par":0.2,"zone":"前場","note":"點貨表長備庫存：0.2箱","price":19.0,"priceSource":"發票價 2026-11-28","cat":"包材雜貨","orders":8,"medianQty":1.0},{"item":"擦手紙600k/6捲","unit":"捲","par":2.0,"zone":"前場","note":"點貨表長備庫存：2捲","price":null,"cat":"包材雜貨"},{"item":"髮網","unit":"包","par":0.3,"zone":"前場","note":"點貨表長備庫存：0.3包","price":13.0,"priceSource":"發票價 2026-11-28","cat":"包材雜貨","orders":3,"medianQty":1.0},{"item":"外賣辣椒盒0.75oz","unit":"條","par":2.0,"zone":"前場","note":"點貨表長備庫存：2條","price":null,"cat":"包材雜貨"},{"item":"外賣辣椒盒蓋子0.75oz","unit":"條","par":2.0,"zone":"前場","note":"點貨表長備庫存：2條","price":null,"cat":"包材雜貨"},{"item":"紙湯碗蓋 150mm","unit":"CS","par":1.0,"price":null,"orders":14,"medianQty":1.0,"cat":"包材雜貨","zone":"前場","note":"點貨表無此項，保留"},{"item":"白餐巾 2ply","unit":"CS","par":1.0,"price":41.0,"orders":11,"medianQty":1.0,"priceSource":"發票價 2026-11-26","cat":"包材雜貨","zone":"前場","note":"點貨表無此項，保留"},{"item":"Hoja 紙盒 #1","unit":"CS","par":1.0,"price":null,"orders":7,"medianQty":1.0,"cat":"包材雜貨","zone":"前場","note":"點貨表無此項，保留"},{"item":"背心袋 S1","unit":"CS","par":1.0,"price":40.0,"orders":6,"medianQty":1.0,"priceSource":"發票價 2026-11-25","cat":"包材雜貨","zone":"前場","note":"點貨表無此項，保留"},{"item":"黑色丁腈手套 S","unit":"BOX","par":2.0,"price":7.5,"orders":4,"medianQty":2.0,"priceSource":"發票價 2026-11-23","cat":"包材雜貨","zone":"前場","note":"點貨表無此項，保留"},{"item":"Jumbo 廁紙","unit":"CS","par":1.0,"price":18.0,"orders":6,"medianQty":1.0,"priceSource":"發票價 2026-11-27","cat":"包材雜貨","zone":"前場","note":"點貨表無此項，保留"}]},{"code":"HX","name":"華夏","freq":"","items":[{"item":"扇貝60顆/包/15份","unit":"包","par":0.5,"zone":"後場","note":"點貨表長備庫存：0.5包","price":18.0,"priceSource":"發票價 2026-11-28","cat":"海鮮","orders":13,"medianQty":1.0},{"item":"青口40顆/盒/10份","unit":"盒","par":3.0,"zone":"後場","note":"點貨表長備庫存：3盒","price":11.0,"priceSource":"發票價 2026-11-28","cat":"海鮮","orders":22,"medianQty":3.0},{"item":"蟹柳條 袋/18份","unit":"袋","par":2.0,"zone":"後場","note":"點貨表長備庫存：2袋","price":6.3,"priceSource":"發票價 2026-11-28","cat":"海鮮","orders":21,"medianQty":1.0},{"item":"基圍蝦 21-25","unit":"盒","par":6.0,"price":7.0,"orders":18,"medianQty":6.0,"priceSource":"發票價 2026-11-28","cat":"海鮮","zone":"後場","note":"點貨表無此項，保留"},{"item":"熟基圍蝦整箱 16-20","unit":"箱","par":1.0,"price":73.0,"orders":7,"medianQty":0.6,"priceSource":"發票價 2026-11-12","cat":"海鮮","zone":"後場","note":"點貨表無此項，保留"},{"item":"馬玉山蕃薯粉20包(綠)","unit":"箱","par":1.0,"zone":"後場","note":"點貨表長備庫存：1箱","price":null,"cat":"乾貨主食"},{"item":"日升板豆腐 黃色包裝","unit":"包","par":12.0,"price":2.8,"orders":7,"medianQty":12.0,"priceSource":"發票價 2026-11-25","cat":"其他","zone":"後場","note":"點貨表無此項，保留"}]},{"code":"FU","name":"FoodsUp","freq":"","items":[{"item":"米 40磅/袋","unit":"桶","par":0.6,"zone":"後場","note":"點貨表長備庫存：0.6桶","price":36.49,"priceSource":"發票價 2026-11-27","cat":"乾貨主食","orders":51,"medianQty":1.0},{"item":"Allen's白醋","unit":"罐","par":1.0,"zone":"後場","note":"點貨表長備庫存：1罐","price":null,"cat":"醬料調味"},{"item":"炸油","unit":"桶","par":1.5,"zone":"後場","note":"點貨表長備庫存：1.5桶","price":43.99,"priceSource":"發票價 2026-11-27","cat":"其他","orders":48,"medianQty":1.0},{"item":"雞蛋6排/箱","unit":"箱","par":1.0,"zone":"後場","note":"點貨表長備庫存：1箱","price":54.99,"priceSource":"發票價 2026-11-27","cat":"其他","orders":44,"medianQty":1.0},{"item":"波波球/寒天","unit":"袋","par":3.0,"zone":"中場","note":"點貨表長備庫存：3袋","price":null,"cat":"乾貨主食"},{"item":"白糖","unit":"桶","par":0.3,"zone":"中場","note":"點貨表長備庫存：0.3桶","price":null,"cat":"乾貨主食"},{"item":"一次性黑手套(L)/10盒","unit":"盒","par":3.0,"zone":"前場","note":"點貨表長備庫存：3盒","price":null,"cat":"包材雜貨"},{"item":"一次性黑手套(M)/10盒","unit":"盒","par":3.0,"zone":"前場","note":"點貨表長備庫存：3盒","price":null,"cat":"包材雜貨"},{"item":"洗碗精","unit":"桶","par":0.5,"zone":"前場","note":"點貨表長備庫存：0.5桶","price":null,"cat":"包材雜貨"}]},{"code":"BK","name":"曼谷","freq":"","items":[{"item":"曼谷豬肉丸","unit":"CS","par":1.0,"price":300.0,"orders":6,"medianQty":1.0,"priceSource":"發票價 2026-11-28","cat":"肉類","zone":"後場","note":"點貨表無此項，保留"}]},{"code":"BM","name":"榮進","freq":"周一到周六","items":[{"item":"雞脾肉粒","unit":"KG","par":25.0,"price":11.5,"orders":52,"medianQty":25.0,"priceSource":"發票價 2026-11-28","cat":"肉類","zone":"後場","note":"點貨表無此項，保留"}]},{"code":"HT","name":"華泰","freq":"每天","items":[{"item":"雞丁","unit":"LBS","par":50.0,"price":4.5,"orders":8,"medianQty":50.0,"priceSource":"叫貨單","cat":"肉類","zone":"後場","note":"點貨表無此項，保留"}]},{"code":"VL","name":"威力","freq":"","items":[{"item":"洗碗藥水1號10L(白)","unit":"桶","par":1.0,"zone":"前場","note":"點貨表長備庫存：1桶","price":60.0,"priceSource":"發票價 2026-11-26","cat":"包材雜貨","orders":4,"medianQty":1.0},{"item":"洗碗藥水2號10L(黃)","unit":"桶","par":1.0,"zone":"前場","note":"點貨表長備庫存：1桶","price":null,"cat":"包材雜貨"},{"item":"洗碗藥水5號10L(藍)","unit":"桶","par":1.0,"zone":"前場","note":"點貨表長備庫存：1桶","price":null,"cat":"包材雜貨"}]},{"code":"S2","name":"二店","freq":"","items":[{"item":"台式泡菜60份","unit":"圓鐵盆","par":2.0,"zone":"後場","note":"點貨表長備庫存：2圓鐵盆","price":null,"cat":"蔬菜"},{"item":"酸菜6kg/盆/400份","unit":"盆","par":1.0,"zone":"後場","note":"點貨表長備庫存：1盆","price":null,"cat":"蔬菜"},{"item":"滷肉 50份/盆","unit":"盆","par":7.0,"zone":"後場","note":"點貨表長備庫存：7盆","price":null,"cat":"肉類"},{"item":"大腸25份/包1.5kg","unit":"包","par":6.0,"zone":"後場","note":"點貨表長備庫存：6包","price":null,"cat":"肉類"},{"item":"豬腳15份/盆","unit":"盆","par":2.0,"zone":"後場","note":"點貨表長備庫存：2盆","price":null,"cat":"肉類"},{"item":"七辣醬","unit":"盆","par":0.3,"zone":"後場","note":"點貨表長備庫存：0.3盆","price":null,"cat":"醬料調味"},{"item":"金蘭醬油4罐/箱","unit":"罐","par":1.0,"zone":"後場","note":"點貨表長備庫存：1罐","price":null,"cat":"醬料調味"},{"item":"金蘭醬油膏4罐/箱","unit":"罐","par":1.0,"zone":"後場","note":"點貨表長備庫存：1罐","price":null,"cat":"醬料調味"},{"item":"皮蛋 24盒/箱","unit":"盒","par":12.0,"zone":"後場","note":"點貨表長備庫存：12盒","price":null,"cat":"其他"},{"item":"紅豆罐頭","unit":"罐","par":4.0,"zone":"中場","note":"點貨表長備庫存：4罐","price":null,"cat":"飲品罐頭"},{"item":"芋頭罐頭","unit":"罐","par":5.0,"zone":"中場","note":"點貨表長備庫存：5罐","price":null,"cat":"飲品罐頭"},{"item":"薏仁罐頭","unit":"罐","par":4.0,"zone":"中場","note":"點貨表長備庫存：4罐","price":null,"cat":"飲品罐頭"},{"item":"綠豆罐頭","unit":"罐","par":2.0,"zone":"中場","note":"點貨表長備庫存：2罐","price":null,"cat":"飲品罐頭"},{"item":"紅花豆罐頭","unit":"罐","par":2.0,"zone":"中場","note":"點貨表長備庫存：2罐","price":null,"cat":"飲品罐頭"},{"item":"花生罐頭","unit":"罐","par":4.0,"zone":"中場","note":"點貨表長備庫存：4罐","price":null,"cat":"飲品罐頭"},{"item":"可樂果脆脆","unit":"包","par":6.0,"zone":"前場","note":"點貨表長備庫存：6包","price":null,"cat":"其他"}]},{"code":"Freshway","name":"Freshway","freq":"","items":[{"item":"蚵仔42顆/包/6份","unit":"包","par":5.0,"zone":"後場","note":"點貨表長備庫存：5包","price":null,"cat":"海鮮"},{"item":"日昇板豆腐12盒","unit":"盒","par":19.0,"zone":"後場","note":"點貨表長備庫存：19盒","price":null,"cat":"其他"}]},{"code":"Eastfair","name":"Eastfair","freq":"","items":[{"item":"白抹布12''*12\"","unit":"條","par":3.0,"zone":"前場","note":"點貨表長備庫存：3條","price":null,"cat":"包材雜貨"},{"item":"藍色塑膠刷布","unit":"條","par":3.0,"zone":"前場","note":"點貨表長備庫存：3條","price":null,"cat":"包材雜貨"}]},{"code":"TBD","name":"待確認","freq":"","items":[{"item":"蒜頭","unit":"袋","par":1.5,"zone":"後場","note":"點貨表長備庫存：1.5袋","price":null,"cat":"蔬菜"},{"item":"生薑","unit":"大根","par":2.0,"zone":"後場","note":"點貨表長備庫存：2大根","price":null,"cat":"蔬菜"},{"item":"地瓜條 3kg","unit":"袋","par":6.0,"zone":"後場","note":"點貨表長備庫存：6袋","price":null,"cat":"蔬菜"},{"item":"柚香蘿蔔40份","unit":"綠蓋盒","par":2.0,"zone":"後場","note":"點貨表長備庫存：2綠蓋盒","price":null,"cat":"蔬菜"},{"item":"貢丸 7份/包","unit":"包","par":5.0,"zone":"後場","note":"點貨表長備庫存：5包","price":null,"cat":"肉類"},{"item":"豬頸骨1包/磅","unit":"袋","par":4.0,"zone":"後場","note":"點貨表長備庫存：4袋","price":null,"cat":"肉類"},{"item":"鹽酥雞25磅/盆","unit":"磅","par":50.0,"zone":"後場","note":"點貨表長備庫存：50磅","price":null,"cat":"肉類"},{"item":"蝦子14隻/盒/2.5份","unit":"盒","par":9.0,"zone":"後場","note":"點貨表長備庫存：9盒","price":null,"cat":"海鮮"},{"item":"洋蔥粉","unit":"罐","par":1.0,"zone":"後場","note":"點貨表長備庫存：1罐","price":null,"cat":"乾貨主食"},{"item":"蒜粉","unit":"罐","par":1.0,"zone":"後場","note":"點貨表長備庫存：1罐","price":null,"cat":"乾貨主食"},{"item":"細蕃薯粉 4包/盒","unit":"盒","par":0.5,"zone":"後場","note":"點貨表長備庫存：0.5盒","price":null,"cat":"乾貨主食"},{"item":"油蔥酥","unit":"包","par":4.0,"zone":"後場","note":"點貨表長備庫存：4包","price":null,"cat":"乾貨主食"},{"item":"柴魚粉","unit":"袋","par":1.0,"zone":"後場","note":"點貨表長備庫存：1袋","price":null,"cat":"乾貨主食"},{"item":"紅麵線6包/箱","unit":"包","par":18.0,"zone":"後場","note":"點貨表長備庫存：18包","price":null,"cat":"乾貨主食"},{"item":"勾兌粉4包/箱","unit":"包","par":4.0,"zone":"後場","note":"點貨表長備庫存：4包","price":null,"cat":"乾貨主食"},{"item":"鐵人牌蕃薯粉20包","unit":"箱","par":1.0,"zone":"後場","note":"點貨表長備庫存：1箱","price":null,"cat":"乾貨主食"},{"item":"調和白胡椒粉","unit":"袋","par":0.5,"zone":"後場","note":"點貨表長備庫存：0.5袋","price":null,"cat":"醬料調味"},{"item":"烤白胡椒粉","unit":"罐","par":0.6,"zone":"後場","note":"點貨表長備庫存：0.6罐","price":null,"cat":"醬料調味"},{"item":"蕃茄醬","unit":"罐","par":0.5,"zone":"後場","note":"點貨表長備庫存：0.5罐","price":null,"cat":"醬料調味"},{"item":"柚子醬1kg","unit":"瓶","par":2.0,"zone":"後場","note":"點貨表長備庫存：2瓶","price":null,"cat":"醬料調味"},{"item":"工研烏醋 5L  4罐/箱","unit":"罐","par":0.8,"zone":"後場","note":"點貨表長備庫存：0.8罐","price":null,"cat":"醬料調味"},{"item":"台灣米酒4罐/箱","unit":"罐","par":1.0,"zone":"後場","note":"點貨表長備庫存：1罐","price":null,"cat":"醬料調味"},{"item":"透明捲袋12\"*20\"","unit":"包","par":0.1,"zone":"後場","note":"點貨表長備庫存：0.1包","price":null,"cat":"包材雜貨"},{"item":"外賣油紙袋","unit":"箱","par":0.3,"zone":"後場","note":"點貨表長備庫存：0.3箱","price":null,"cat":"包材雜貨"},{"item":"竹籤6\" 15cm","unit":"袋","par":4.0,"zone":"後場","note":"點貨表長備庫存：4袋","price":null,"cat":"包材雜貨"},{"item":"綠油紙","unit":"盒","par":0.2,"zone":"後場","note":"點貨表長備庫存：0.2盒","price":null,"cat":"包材雜貨"},{"item":"日昇藍盒豆腐12盒","unit":"盒","par":9.0,"zone":"後場","note":"點貨表長備庫存：9盒","price":null,"cat":"其他"},{"item":"醃黃蘿蔔","unit":"袋","par":2.0,"zone":"後場","note":"點貨表長備庫存：2袋","price":null,"cat":"其他"},{"item":"滷豆腐20顆/盆","unit":"顆","par":20.0,"zone":"後場","note":"點貨表長備庫存：20顆","price":null,"cat":"其他"},{"item":"滷蛋50顆/盆","unit":"顆","par":150.0,"zone":"後場","note":"點貨表長備庫存：150顆","price":null,"cat":"其他"},{"item":"日正黑糖","unit":"包","par":3.0,"zone":"中場","note":"點貨表長備庫存：3包","price":null,"cat":"乾貨主食"},{"item":"豆花粉150包/箱","unit":"包","par":40.0,"zone":"中場","note":"點貨表長備庫存：40包","price":null,"cat":"乾貨主食"},{"item":"蔗糖6.8kg","unit":"桶","par":0.2,"zone":"中場","note":"點貨表長備庫存：0.2桶","price":null,"cat":"乾貨主食"},{"item":"茉莉綠茶","unit":"袋","par":0.1,"zone":"中場","note":"點貨表長備庫存：0.1袋","price":null,"cat":"飲品罐頭"},{"item":"冬瓜磚 1箱20塊","unit":"塊","par":28.0,"zone":"中場","note":"點貨表長備庫存：28塊","price":null,"cat":"飲品罐頭"},{"item":"黑松沙士","unit":"罐","par":12.0,"zone":"中場","note":"點貨表長備庫存：12罐","price":null,"cat":"飲品罐頭"},{"item":"蘋果西打","unit":"罐","par":18.0,"zone":"中場","note":"點貨表長備庫存：18罐","price":null,"cat":"飲品罐頭"},{"item":"熱飲杯16oz","unit":"條","par":1.0,"zone":"中場","note":"點貨表長備庫存：1條","price":null,"cat":"包材雜貨"},{"item":"熱飲杯蓋16oz","unit":"條","par":1.0,"zone":"中場","note":"點貨表長備庫存：1條","price":null,"cat":"包材雜貨"},{"item":"PET 杯子500ml","unit":"條","par":20.0,"zone":"中場","note":"點貨表長備庫存：20條","price":null,"cat":"包材雜貨"},{"item":"PET杯蓋500ml","unit":"條","par":20.0,"zone":"中場","note":"點貨表長備庫存：20條","price":null,"cat":"包材雜貨"},{"item":"牙籤","unit":"排","par":1.0,"zone":"中場","note":"點貨表長備庫存：1排","price":null,"cat":"包材雜貨"},{"item":"外賣紙碗蓋12條","unit":"條","par":12.0,"zone":"前場","note":"點貨表長備庫存：12條","price":null,"cat":"包材雜貨"},{"item":"外賣紙方盒#1","unit":"條","par":4.0,"zone":"前場","note":"點貨表長備庫存：4條","price":null,"cat":"包材雜貨"},{"item":"外賣小菜盒8oz 1000ct 20*50","unit":"條","par":10.0,"zone":"前場","note":"點貨表長備庫存：10條","price":null,"cat":"包材雜貨"},{"item":"外賣小菜蓋子8oz","unit":"條","par":10.0,"zone":"前場","note":"點貨表長備庫存：10條","price":null,"cat":"包材雜貨"},{"item":"白色塑料袋(大)S4 strong","unit":"箱","par":0.3,"zone":"前場","note":"點貨表長備庫存：0.3箱","price":null,"cat":"包材雜貨"},{"item":"白色塑料袋(小)S1 strong","unit":"箱","par":0.8,"zone":"前場","note":"點貨表長備庫存：0.8箱","price":null,"cat":"包材雜貨"},{"item":"廁所紙12捲","unit":"捲","par":2.0,"zone":"前場","note":"點貨表長備庫存：2捲","price":null,"cat":"包材雜貨"},{"item":"長餐巾紙","unit":"包","par":8.0,"zone":"前場","note":"點貨表長備庫存：8包","price":null,"cat":"包材雜貨"},{"item":"杯托 tray  3排/300個","unit":"排","par":0.5,"zone":"前場","note":"點貨表長備庫存：0.5排","price":null,"cat":"包材雜貨"},{"item":"大吸管(粗)","unit":"箱","par":1.0,"zone":"前場","note":"點貨表長備庫存：1箱","price":null,"cat":"包材雜貨"},{"item":"小吸管(細)","unit":"箱","par":1.0,"zone":"前場","note":"點貨表長備庫存：1箱","price":null,"cat":"包材雜貨"},{"item":"辣椒玻璃罐30個/箱","unit":"箱","par":0.5,"zone":"前場","note":"點貨表長備庫存：0.5箱","price":null,"cat":"包材雜貨"},{"item":"七辣醬紙袋","unit":"箱","par":0.5,"zone":"前場","note":"點貨表長備庫存：0.5箱","price":null,"cat":"包材雜貨"},{"item":"Hoja貼紙","unit":"捲","par":1.0,"zone":"前場","note":"點貨表長備庫存：1捲","price":null,"cat":"包材雜貨"},{"item":"廚房綠手套S7","unit":"雙","par":1.0,"zone":"前場","note":"點貨表長備庫存：1雙","price":null,"cat":"包材雜貨"},{"item":"廚房綠手套M9","unit":"雙","par":1.0,"zone":"前場","note":"點貨表長備庫存：1雙","price":null,"cat":"包材雜貨"},{"item":"廚房綠手套L10","unit":"雙","par":1.0,"zone":"前場","note":"點貨表長備庫存：1雙","price":null,"cat":"包材雜貨"},{"item":"紅白抹布12''*12\"","unit":"條","par":3.0,"zone":"前場","note":"點貨表長備庫存：3條","price":null,"cat":"包材雜貨"},{"item":"黃綠菜瓜布","unit":"條","par":3.0,"zone":"前場","note":"點貨表長備庫存：3條","price":null,"cat":"包材雜貨"},{"item":"Heavy duty 4L","unit":"桶","par":0.5,"zone":"前場","note":"點貨表長備庫存：0.5桶","price":null,"cat":"包材雜貨"},{"item":"漂白水","unit":"桶","par":0.5,"zone":"前場","note":"點貨表長備庫存：0.5桶","price":null,"cat":"包材雜貨"},{"item":"外場噴噴水all-purpose","unit":"桶","par":0.2,"zone":"前場","note":"點貨表長備庫存：0.2桶","price":null,"cat":"包材雜貨"},{"item":"酒精70%(除黑筆跡用)4L","unit":"大桶","par":0.1,"zone":"前場","note":"點貨表長備庫存：0.1大桶","price":null,"cat":"包材雜貨"},{"item":"洗手乳(紫)","unit":"瓶","par":0.5,"zone":"前場","note":"點貨表長備庫存：0.5瓶","price":null,"cat":"包材雜貨"},{"item":"玻璃水windex（補充）","unit":"罐","par":0.2,"zone":"前場","note":"點貨表長備庫存：0.2罐","price":null,"cat":"包材雜貨"},{"item":"廁所芳香噴劑(電動)","unit":"罐","par":1.0,"zone":"前場","note":"點貨表長備庫存：1罐","price":null,"cat":"包材雜貨"},{"item":"廁所芳香噴劑(手壓)","unit":"罐","par":1.0,"zone":"前場","note":"點貨表長備庫存：1罐","price":null,"cat":"包材雜貨"},{"item":"脆脆透明夾鏈袋4.8\"*3''","unit":"袋","par":2.0,"zone":"前場","note":"點貨表長備庫存：2袋","price":null,"cat":"包材雜貨"},{"item":"小捲紙 50捲/箱","unit":"捲","par":15.0,"zone":"前場","note":"點貨表長備庫存：15捲","price":null,"cat":"包材雜貨"},{"item":"大捲紙 50捲/箱","unit":"捲","par":10.0,"zone":"前場","note":"點貨表長備庫存：10捲","price":null,"cat":"包材雜貨"},{"item":"牛奶糖","unit":"箱","par":0.3,"zone":"前場","note":"點貨表長備庫存：0.3箱","price":null,"cat":"其他"}]}]};
 var CATALOG = [{"vendor": "BM", "vendorName": "榮進", "item": "有皮雞腿肉(無骨) 1.5\"*1.5\"", "unit": "lb", "price": 4.48, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "去皮雞腿肉(無骨) 1.5\"*1.5\"", "unit": "lb", "price": 4.23, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "去皮雞腿肉(無骨) 0.75\"*0.75\"", "unit": "lb", "price": 4.46, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "有皮雞腿肉(無骨)", "unit": "lb", "price": null, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "雞皮", "unit": "lb", "price": 0.7, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "大雞腿(有背) - 切1.75\"*1.75\"", "unit": "lb", "price": 2.36, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "雞骨", "unit": "cs", "price": null, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "豬頸骨", "unit": "cs", "price": null, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "豬硐骨", "unit": "cs", "price": 49.91, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "去皮豬暔", "unit": "lb", "price": 4.35, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "去皮豬暔 - (#3 肉絲) (客家小炒)", "unit": "lb", "price": 4.35, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "大腸", "unit": "lb", "price": 3.75, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "豬皮油(滷肉)", "unit": "lb", "price": 1.4, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "牛頸肉 - (#4 肉片)", "unit": "lb", "price": 9.75, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "有皮草羊(2\"*2\")", "unit": "lb", "price": 6.5, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "無皮草羊(2\"*2\")", "unit": "lb", "price": 5.5, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "羊肉捲(羊肩)", "unit": "lb", "price": null, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "鴨頭", "unit": "lb", "price": 2.1, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "鴨脖子", "unit": "lb", "price": 3.65, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "BM", "vendorName": "榮進", "item": "冰鴨", "unit": "lb", "price": null, "category": "", "group": "榮進", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "五花小炒肉", "unit": "lb", "price": 5.0, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "大腸", "unit": "", "price": 3.5, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "雞皮", "unit": "lb", "price": 1.0, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "豬肉絲", "unit": "lb", "price": 5.1, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "牛腱", "unit": "lb", "price": 8.5, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "中孔豬肉碎", "unit": "lb", "price": 3.4, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "羊肩肉", "unit": "lb", "price": 8.9, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "有皮羊", "unit": "lb", "price": 6.1, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "無皮羊", "unit": "lb", "price": 6.5, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "三杯雞", "unit": "lb", "price": 3.2, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "有皮雞丁", "unit": "lb", "price": 4.5, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "雞丁", "unit": "lb", "price": 4.5, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "大雞排", "unit": "lb", "price": 3.9091, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "去皮豬喃", "unit": "lb", "price": 4.8, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "厚切羊肩肉", "unit": "lb", "price": 9.5, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "大腸", "unit": "lb", "price": 3.5, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "梅頭肉片", "unit": "lb", "price": 3.6, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "小圓蹄", "unit": "lb", "price": 2.85, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "HT", "vendorName": "華泰", "item": "小圓蹄(對半)", "unit": "lb", "price": 2.85, "category": "", "group": "華泰", "freq": "每天", "source": "Order_Sheet.xlsx"}, {"vendor": "", "vendorName": "洪記", "item": "大腸", "unit": "lb", "price": 2.18, "category": "", "group": "洪記", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "", "vendorName": "洪記", "item": "牛腱", "unit": "lb", "price": 7.67, "category": "", "group": "洪記", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "", "vendorName": "洪記", "item": "有皮羊", "unit": "lb", "price": 4.5, "category": "", "group": "洪記", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "", "vendorName": "洪記", "item": "三杯雞", "unit": "lb", "price": 2.8, "category": "", "group": "洪記", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "", "vendorName": "洪記", "item": "卡拉雞", "unit": "lb", "price": 4.72, "category": "", "group": "洪記", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "", "vendorName": "洪記", "item": "大雞排", "unit": "lb", "price": 4.0, "category": "", "group": "洪記", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "", "vendorName": "洪記", "item": "冰鴨", "unit": "lb", "price": 3.58, "category": "", "group": "洪記", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "", "vendorName": "洪記", "item": "鴨頭", "unit": "lb", "price": 1.7, "category": "", "group": "洪記", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "", "vendorName": "洪記", "item": "鴨脖子", "unit": "lb", "price": 3.63, "category": "", "group": "洪記", "freq": "周一到周六", "source": "Order_Sheet.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "九層塔 Basil", "unit": "lb", "price": 11.5, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "青蔥 Green Onion", "unit": "cs", "price": 38.0, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "蒜肉 Garlic", "unit": "lb", "price": 2.5, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "大薑 Ginger", "unit": "lb", "price": 1.99, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "香菜 Cilantro", "unit": "lb", "price": 3.95, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "白蘿蔔 Daikon", "unit": "lb", "price": 1.19, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "紅蘿蔔 Carrot", "unit": "lb", "price": 0.95, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "青椒", "unit": "lb", "price": 2.29, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "紅椒", "unit": "lb", "price": 2.59, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "黃椒", "unit": "lb", "price": 2.79, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "高麗菜", "unit": "pc", "price": 1.19, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "紹菜", "unit": "lb", "price": null, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "A菜", "unit": "lb", "price": 1.69, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "油菜苗", "unit": "lb", "price": 2.99, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "空心菜", "unit": "lb", "price": 2.49, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "唐蒜", "unit": "", "price": null, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "西蘭花", "unit": "lb", "price": 2.49, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "椰菜花", "unit": "pc", "price": 3.99, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "洋蔥", "unit": "lb", "price": 0.95, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "紅蔥頭(去衣)", "unit": "lb", "price": 4.95, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "金針菇", "unit": "cs", "price": 1.18, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "長青瓜", "unit": "lb", "price": 1.79, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "蠔菇", "unit": "lb", "price": 8.0, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "杏包菇", "unit": "lb", "price": 2.8753, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "西芹", "unit": "bd", "price": 1.99, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "唐芹", "unit": "lb", "price": 2.59, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "指天椒(紅)", "unit": "lb", "price": 10.5, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "指天椒(綠)", "unit": "lb", "price": 3.99, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "美人椒", "unit": "lb", "price": 9.5, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "豆腐(HOUSE-綠)", "unit": "box", "price": 29.5, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "日昇滷水豆腐", "unit": "cs", "price": 39.5, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "四季豆", "unit": "lb", "price": 3.79, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "義大利瓜", "unit": "lb", "price": 1.79, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "黃檸檬", "unit": "ea", "price": 0.69, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "茄子", "unit": "lb", "price": 2.49, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "馬蹄", "unit": "can", "price": 7.5, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "勝瓜", "unit": "lb", "price": null, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "墨西哥辣椒", "unit": "lb", "price": 2.99, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "鴻運薄雲吞皮", "unit": "bg", "price": 2.99, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "雞蛋 Egg(EL)", "unit": "cs", "price": 58.5, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "鵪鶉蛋", "unit": "cn", "price": null, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "讚岐 Sanuki Udon", "unit": "cs", "price": 42.0, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "帶莢毛豆", "unit": "bg", "price": 2.25, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "牛油", "unit": "pieces", "price": 7.99, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "Capri Canola Oil", "unit": "pc", "price": 37.95, "category": "VEGETABLE", "group": "邦記欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "八角", "unit": "lb", "price": 12.95, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "荳蔻", "unit": "lb", "price": 19.95, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "草果", "unit": "lb", "price": 11.5, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "甘草", "unit": "lb", "price": 8.95, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "小茴香", "unit": "pk", "price": 5.95, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "羅漢果", "unit": "bx", "price": 16.5, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "熟地", "unit": "lb", "price": 12.99, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "玉桂粉", "unit": "lb", "price": 7.99, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "當歸", "unit": "pk", "price": 40.0, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "當蔘", "unit": "lb", "price": 36.5, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "陳皮", "unit": "lb", "price": 5.5, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "桂皮", "unit": "lb", "price": 8.95, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "香葉", "unit": "lb", "price": 9.5, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "乾辣椒", "unit": "lb", "price": 5.99, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "川芎", "unit": "", "price": 12.99, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "花椒", "unit": "lb", "price": 16.5, "category": "中藥材", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "蒜粉", "unit": "lb", "price": 4.5, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "洋蔥粉", "unit": "lb", "price": 7.5, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "味精(50lb)", "unit": "bg", "price": 114.0, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "鹽巴(20kg)", "unit": "bg", "price": 12.0, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "白糖(20kg)", "unit": "bg", "price": 34.95, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "冰糖", "unit": "pk", "price": 1.99, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "麵粉(20kg)", "unit": "bg", "price": 24.5, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "風車生粉(50LB)", "unit": "bg", "price": 74.5, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "黑胡椒碎", "unit": "lb", "price": 8.95, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "黑胡椒粒", "unit": "lb", "price": 9.95, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "白胡椒粉", "unit": "lb", "price": 9.95, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "五香粉", "unit": "lb", "price": 7.95, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "甘草粉", "unit": "lb", "price": 6.99, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "脆炸粉(20KG)", "unit": "bg", "price": 45.0, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "吉士粉(8LB)", "unit": "can", "price": 52.5, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "酒釀", "unit": "can", "price": 5.5, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "韓國辣椒碎", "unit": "bg", "price": 21.95, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "紅心辣椒粉", "unit": "bg", "price": null, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "八角白芝麻", "unit": "bg", "price": 13.5, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "綠豆", "unit": "bg", "price": 2.59, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "辣椒碎", "unit": "bg", "price": null, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "小雞酸菜 cs-*36", "unit": "pk", "price": 61.0, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "雲耳(絲)", "unit": "bg", "price": null, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "蒜酥", "unit": "bottle", "price": 5.99, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "油蔥酥", "unit": "bg", "price": 7.99, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "冬菇", "unit": "bg", "price": null, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "去衣花生", "unit": "lb", "price": 2.45, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "玉米罐頭", "unit": "can", "price": null, "category": "乾貨", "group": "邦記欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "筍絲", "unit": "cn", "price": 7.5, "category": "", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "大罐波蘿片", "unit": "can", "price": 11.5, "category": "", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "壽星公煉奶", "unit": "cn", "price": 4.99, "category": "", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "米(橞)", "unit": "bg", "price": 38.0, "category": "", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "海天辣黃豆瓣", "unit": "cn", "price": 6.5, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "紅酒糟", "unit": "can", "price": 4.4, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "八角麻油", "unit": "can", "price": 24.95, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "雄雞牌泰式甜雞醬", "unit": "bot", "price": 22.6667, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "雄雞牌蒜蓉豆瓣醬", "unit": "pc", "price": 26.65, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "功夫醬油", "unit": "bottle", "price": 5.5, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "煉奶", "unit": "can", "price": null, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "牛頭牌沙茶醬", "unit": "can", "price": 7.99, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "花生醬2kg", "unit": "bottlee", "price": 13.5, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "Miracle美乃滋", "unit": "bottle", "price": 30.99, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "番茄醬", "unit": "cs", "price": 12.95, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "白醋", "unit": "cs", "price": 4.1, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "味霖", "unit": "cs", "price": 68.5, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "色拉差", "unit": "bottle", "price": 6.95, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "山西老陳醋", "unit": "bottle", "price": 3.25, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "老抽", "unit": "PL", "price": 27.0, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "Mini spring Roll", "unit": "", "price": 45.0, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "花雕酒", "unit": "cs", "price": 7.375, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "白糯米", "unit": "bg", "price": 11.5, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "PM", "vendorName": "邦記", "item": "麥芽糖", "unit": "bt", "price": 3.0, "category": "醬料", "group": "邦記欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "九層塔 Basil", "unit": "lb", "price": 10.5, "category": "VEGETABLE", "group": "合一欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "青蔥 Green Onion", "unit": "cs", "price": 53.0, "category": "VEGETABLE", "group": "合一欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "蒜肉 Garlic", "unit": "lb", "price": 1.5, "category": "VEGETABLE", "group": "合一欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "高麗菜40lb", "unit": "lb", "price": 1.55, "category": "VEGETABLE", "group": "合一欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "金針菇", "unit": "cs", "price": 1.24, "category": "VEGETABLE", "group": "合一欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "蠔菇", "unit": "lb", "price": 5.8, "category": "VEGETABLE", "group": "合一欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "杏包菇", "unit": "lb", "price": 3.9347, "category": "VEGETABLE", "group": "合一欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "指天椒(紅)", "unit": "lb", "price": 11.0, "category": "VEGETABLE", "group": "合一欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "四季豆", "unit": "lb", "price": 3.04, "category": "VEGETABLE", "group": "合一欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "讚岐 Sanuki Udon", "unit": "cs", "price": 36.0, "category": "VEGETABLE", "group": "合一欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "Capri Canola Oil", "unit": "pc", "price": 35.0, "category": "VEGETABLE", "group": "合一欄1", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "八角", "unit": "lb", "price": 13.0, "category": "中藥材", "group": "合一欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "當蔘", "unit": "lb", "price": 19.6, "category": "中藥材", "group": "合一欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "枸木己", "unit": "lb", "price": 6.8182, "category": "中藥材", "group": "合一欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "白糖(20kg)", "unit": "pk", "price": 29.0, "category": "乾貨", "group": "合一欄2", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "白醋", "unit": "cs", "price": 20.0, "category": "醬料", "group": "合一欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "酸菜", "unit": "cs", "price": 45.0, "category": "醬料", "group": "合一欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "大腸", "unit": "lb", "price": 3.1818, "category": "肉食", "group": "合一欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "丫頭", "unit": "lb", "price": 2.7273, "category": "肉食", "group": "合一欄3", "freq": "Daily", "source": "Order_Sheet-9df6dfb0.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "萬家香-香菇素蠔油(小)", "unit": "cs", "price": 7.5, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "豆捲 3kg*6(嫩豆包 腐皮捲)", "unit": "cs", "price": 156.0, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "火鍋腐皮豆圈", "unit": "bag", "price": 9.6, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "米血糕 /6包", "unit": "cs", "price": 150.0, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "甜不辣(圓)", "unit": "bg", "price": 5.8, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "花枝丸 300g*60", "unit": "cs", "price": 330.0, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "新竹貢丸", "unit": "lb", "price": 9.0, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "綠豆粉絲", "unit": "", "price": 28.0, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "黃金薯條 3kg", "unit": "bag", "price": 3.8, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "梅粉", "unit": "", "price": 8.0, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "大骨粉", "unit": "", "price": 15.0, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "冬瓜茶磚", "unit": "", "price": null, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "小磨紡白胡椒", "unit": "", "price": 38.0, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "小磨紡五香粉", "unit": "", "price": 38.0, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "香腸", "unit": "lb", "price": 7.5, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CL", "vendorName": "佳利", "item": "百頁豆腐", "unit": "lb", "price": 4.2424, "category": "", "group": "加利", "freq": "每周二,五", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "生蠔肉", "unit": "pk", "price": 29.8, "category": "", "group": "東海(每天)", "freq": "每天", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "北極甜蝦", "unit": "cs", "price": 60.0, "category": "", "group": "東海(每天)", "freq": "每天", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "U10 魷魚筒", "unit": "cs", "price": null, "category": "", "group": "東海(每天)", "freq": "每天", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "魷魚鬚 100-120", "unit": "cs", "price": null, "category": "", "group": "東海(每天)", "freq": "每天", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "鳳尾蝦 21-25", "unit": "", "price": 50.0, "category": "", "group": "東海(每天)", "freq": "每天", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "冷凍花甲", "unit": "cs", "price": 65.0, "category": "", "group": "東海(每天)", "freq": "每天", "source": "upload-b3c2cc48.xlsx"}, {"vendor": "UO", "vendorName": "合一", "item": "万里香优质花雕厨用酒7 50ML", "unit": "cs", "price": 24.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "WLX PREMIUM COOKI NG WINE 750ml*12"}, {"vendor": "UO", "vendorName": "合一", "item": "大红袍花椒 5lb*6", "unit": "cs", "price": 240.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "DAHONGPAO SICHUA N PEPPER 5lb*6"}, {"vendor": "UO", "vendorName": "合一", "item": "MAOLI-八角 5lb", "unit": "cs", "price": 64.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "MAOLI-STAR ANISEED"}, {"vendor": "UO", "vendorName": "合一", "item": "牛头沙茶酱 3kg*6", "unit": "cs", "price": 210.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "NY SHACHA SAUCE"}, {"vendor": "UO", "vendorName": "合一", "item": "去衣花生5lb", "unit": "cs", "price": 95.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "BLANCHED PEANUTS 5lb*10"}, {"vendor": "UO", "vendorName": "合一", "item": "红衣花生-10*5lb", "unit": "cs", "price": 105.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "RED-SKIN PEANUT KE RNELS 50/60 5lb*10"}, {"vendor": "UO", "vendorName": "合一", "item": "寿星公炼奶", "unit": "cs", "price": 95.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "SWEETENED CONDEN SED MILK *WLY 300ml*24"}, {"vendor": "UO", "vendorName": "合一", "item": "Hunt's-番茄酱", "unit": "cs", "price": 75.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "HUNT'S-KETCHUP 2.84L*6"}, {"vendor": "UO", "vendorName": "合一", "item": "三樱椒辣椒干 5lb*6", "unit": "cs", "price": 100.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "DRIED CHILLI"}, {"vendor": "UO", "vendorName": "合一", "item": "当归（恒星）2lb", "unit": "cs", "price": 40.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": ""}, {"vendor": "UO", "vendorName": "合一", "item": "枸杞 2lb", "unit": "", "price": 11.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "NINGXIA WOLFBERRY"}, {"vendor": "UO", "vendorName": "合一", "item": "恒星-香叶 2lb", "unit": "bg", "price": 17.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "HENGXING-BAY LEAF"}, {"vendor": "UO", "vendorName": "合一", "item": "桂皮（恒星） 2lb", "unit": "", "price": 9.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": ""}, {"vendor": "UO", "vendorName": "合一", "item": "恒星-草果", "unit": "", "price": 22.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "HENGXING-LANXANGI A TSAOKO 2lb"}, {"vendor": "UO", "vendorName": "合一", "item": "党参段（恒星）", "unit": "", "price": 98.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "DANGSHENDUAN 5lb"}, {"vendor": "UO", "vendorName": "合一", "item": "八角 2lb", "unit": "", "price": 15.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "ANISE STAR 2LB"}, {"vendor": "UO", "vendorName": "合一", "item": "贯拢-辣椒碎", "unit": "cs", "price": 110.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "GUAN LONG-CHILLI FL AKES 5lb*6"}, {"vendor": "UO", "vendorName": "合一", "item": "白胡椒粉", "unit": "bg", "price": 10.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "WHITE PEPPER GROU ND1 2lb"}, {"vendor": "UO", "vendorName": "合一", "item": "指天椒", "unit": "", "price": null, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": ""}, {"vendor": "UO", "vendorName": "合一", "item": "青指天椒", "unit": "", "price": null, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": ""}, {"vendor": "UO", "vendorName": "合一", "item": "酸菜", "unit": "", "price": null, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": ""}, {"vendor": "UO", "vendorName": "合一", "item": "Capri-芥花籽油", "unit": "jr", "price": 35.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "CAPRI-CANOLA OIL"}, {"vendor": "UO", "vendorName": "合一", "item": "Sekka-雪花圆米", "unit": "bag", "price": null, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "SEKKA-MEDIUM GRAI N RIC"}, {"vendor": "UO", "vendorName": "合一", "item": "Maoli-马蹄片", "unit": "can", "price": 7.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "MAOLI-WATER CHEST (100oz*6) NUT SLICE"}, {"vendor": "UO", "vendorName": "合一", "item": "Redpath-白砂糖", "unit": "", "price": 34.5, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "REDPATH-FINE SUGA R *WLY 20kg"}, {"vendor": "UO", "vendorName": "合一", "item": "福洋-400/600火箭鱿鱼 22lb", "unit": "", "price": 105.0, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "FY-400/600 WHOLE RO UND SQUID"}, {"vendor": "UO", "vendorName": "合一", "item": "保鲜膜 11“x2500‘", "unit": "roll", "price": 20.34, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "11“X2500‘ FILM WRAP WITH CUTTER BOX *W LY"}, {"vendor": "UO", "vendorName": "合一", "item": "保鲜膜 18''*2000'", "unit": "roll", "price": 27.12, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "18''*2000' FILM WRAP WITH CUTTER BOX *W LY"}, {"vendor": "UO", "vendorName": "合一", "item": "30*38 黑色垃圾袋-厚", "unit": "cs", "price": 22.6, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "30*38 BLACK GARBAG E BAG STRONG *WLY"}, {"vendor": "UO", "vendorName": "合一", "item": "35*47 黑色垃圾袋-加厚", "unit": "cs", "price": null, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "35*47 BLACK GARBAG E BAG EXTRA-STRON G *WLY"}, {"vendor": "UO", "vendorName": "合一", "item": "Chartland-RR90 热敏纸 3-1/8\"*180'", "unit": "cs", "price": 50.85, "category": "乾貨", "group": "合一乾貨", "freq": "", "source": "upload-b8d798b7.xlsx", "spec": "CHARTLAND-RR90 TH ERMAL PRINTER ROLL 3-1/8\"*180' *WLY"}, {"vendor": "KH", "vendorName": "國華", "item": "乖乖 香濃巧克力", "unit": "cs", "price": 18.0, "category": "", "group": "國華", "freq": "", "source": "upload-97d8cc80.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "乖乖 五香口味", "unit": "cs", "price": 18.0, "category": "", "group": "國華", "freq": "", "source": "upload-97d8cc80.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "乖乖 奶油椰子", "unit": "cs", "price": 18.0, "category": "", "group": "國華", "freq": "", "source": "upload-97d8cc80.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "全九榮 台灣米酒(750ml*12)", "unit": "cs", "price": 50.0, "category": "", "group": "國華", "freq": "", "source": "upload-97d8cc80.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "十全辣豆瓣(大)", "unit": "cs", "price": 80.0, "category": "", "group": "國華", "freq": "", "source": "upload-97d8cc80.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "可樂果 ( 小)", "unit": "cs", "price": 15.0, "category": "", "group": "國華", "freq": "", "source": "upload-97d8cc80.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "工研烏醋 5L*4", "unit": "cs", "price": 80.0, "category": "", "group": "國華", "freq": "", "source": "upload-97d8cc80.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "松花皮蛋328g*24", "unit": "cs", "price": 108.0, "category": "", "group": "國華", "freq": "", "source": "upload-97d8cc80.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "黑松沙士(330ml*24)", "unit": "cs", "price": 29.38, "category": "", "group": "國華", "freq": "", "source": "upload-97d8cc80.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "蘋果西打(330ml*24)", "unit": "cs", "price": 29.38, "category": "", "group": "國華", "freq": "", "source": "upload-97d8cc80.xlsx"}, {"vendor": "WH", "vendorName": "文豪", "item": "金蘭醬油", "unit": "cs", "price": 60.0, "category": "", "group": "文豪", "freq": "", "source": "upload-5207d421.xlsx"}, {"vendor": "WH", "vendorName": "文豪", "item": "金蘭醬油膏", "unit": "cs", "price": 56.0, "category": "", "group": "文豪", "freq": "", "source": "upload-5207d421.xlsx"}, {"vendor": "WH", "vendorName": "文豪", "item": "萬家香香菇素蠔油", "unit": "cs", "price": null, "category": "", "group": "文豪", "freq": "", "source": "upload-5207d421.xlsx"}, {"vendor": "WH", "vendorName": "文豪", "item": "馬玉山番薯粉(綠(1000g*12)", "unit": "cs", "price": 52.0, "category": "", "group": "文豪", "freq": "", "source": "upload-5207d421.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "乖乖 香濃巧克力", "unit": "cs", "price": 18.0, "category": "", "group": "國華", "freq": "", "source": "upload-5207d421.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "乖乖 五香口味", "unit": "cs", "price": 18.0, "category": "", "group": "國華", "freq": "", "source": "upload-5207d421.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "乖乖 奶油椰子", "unit": "cs", "price": 18.0, "category": "", "group": "國華", "freq": "", "source": "upload-5207d421.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "全九榮 台灣米酒(750ml*12)", "unit": "cs", "price": 48.0, "category": "", "group": "國華", "freq": "", "source": "upload-5207d421.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "十全辣豆瓣(大)", "unit": "cs", "price": 80.0, "category": "", "group": "國華", "freq": "", "source": "upload-5207d421.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "黑松沙士(330ml*24)", "unit": "cs", "price": 22.0, "category": "", "group": "國華", "freq": "", "source": "upload-5207d421.xlsx"}, {"vendor": "KH", "vendorName": "國華", "item": "蘋果西打(330ml*24)", "unit": "cs", "price": 24.0, "category": "", "group": "國華", "freq": "", "source": "upload-5207d421.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "Basa - Fresh Fillet (2*4kg)", "unit": "lb", "price": 2.6, "category": "", "group": "CFG", "freq": "", "source": "Ocean_Miracle.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "Clams - B.C. Manila", "unit": "lb", "price": 7.5, "category": "", "group": "CFG", "freq": "", "source": "Ocean_Miracle.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "Shrimp - White PDTO 21/25", "unit": "lb", "price": 8.6, "category": "", "group": "CFG", "freq": "", "source": "Ocean_Miracle.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "SOUTH SHRIMP 40/50 100%", "unit": "lb", "price": null, "category": "", "group": "CFG", "freq": "", "source": "Ocean_Miracle.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "Squid Thailand Tentacles140", "unit": "lb", "price": 10.9091, "category": "", "group": "CFG", "freq": "", "source": "Ocean_Miracle.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "Squid Thailand Tube U-10", "unit": "lb", "price": 6.6883, "category": "", "group": "CFG", "freq": "", "source": "Ocean_Miracle.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "Oyster Meat Funny Bay", "unit": "can", "price": 27.95, "category": "", "group": "CFG", "freq": "", "source": "Ocean_Miracle.xlsx"}, {"vendor": "CFG", "vendorName": "東海", "item": "FZ shrimp coldwater shell On 90-120", "unit": "lb", "price": 5.0, "category": "", "group": "CFG", "freq": "", "source": "Ocean_Miracle.xlsx"}, {"vendor": "HS", "vendorName": "海星", "item": "花甲 (20*400g)", "unit": "lb", "price": 2.5, "category": "", "group": "Haising Seafood Inc", "freq": "", "source": "Ocean_Miracle.xlsx"}, {"vendor": "HS", "vendorName": "海星", "item": "21-25 鳳尾蝦 (5*2 LB)", "unit": "lb", "price": 6.5, "category": "", "group": "Haising Seafood Inc", "freq": "", "source": "Ocean_Miracle.xlsx"}, {"vendor": "", "vendorName": "四海", "item": "花甲", "unit": "lb", "price": 3.5, "category": "", "group": "四海", "freq": "", "source": "Ocean_Miracle.xlsx"}, {"vendor": "", "vendorName": "四海", "item": "Shrimp - White PDTO 21/25", "unit": "lb", "price": 8.0, "category": "", "group": "四海", "freq": "", "source": "Ocean_Miracle.xlsx"}, {"vendor": "", "vendorName": "四海", "item": "Squid Thailand Tentacles120", "unit": "lb", "price": 5.0, "category": "", "group": "四海", "freq": "", "source": "Ocean_Miracle.xlsx"}, {"vendor": "", "vendorName": "四海", "item": "Squid Thailand Tube U-5", "unit": "lb", "price": 3.5455, "category": "", "group": "四海", "freq": "", "source": "Ocean_Miracle.xlsx"}];
-
 /* ---------- 安全儲存（比照結帳工具） ---------- */
 var _storageOK = null;
 function storageOK(){
@@ -238,38 +251,46 @@ function lsDel(k){ if (storageOK()){ try{ localStorage.removeItem(k); }catch(e){
 
 /* ---------- i18n ---------- */
 var I18N = {
-  zh: { pageName:"Hoja FMP叫貨系統", title:"叫貨", subtitle:"填現有量，自動算叫量", tabOrder:"叫貨", tabMgr:"店長專區", tabMgrFull:"🔐 店長專區",
-    who:"叫貨人", whoPh:"請輸入姓名（必填）", pickVendor:"選擇廠商", pickVendorHint:"有「今日」標記者是今天的叫貨日。",
-    addExtra:"＋ 臨時品項", searchCat:"從完整目錄搜尋", searchCatPh:"輸入品項名稱搜尋…", freeText:"或自由輸入",
-    freeNamePh:"品項名稱", qtyPh:"數量", unitPh:"單位", addBtn:"加入", mgrLogin:"店長登入",
-    mgrLoginHint:"輸入個人密碼（與店長後台相同）查看叫貨紀錄與調整 par。", pinPh:"個人密碼", unlock:"解鎖",
+  zh: { pageName:"Hoja FMP叫貨系統", title:"點貨", subtitle:"各崗位先點貨，店長彙總叫貨", tabCount:"📋 點貨", tabMgrFull:"🔐 店長專區",
+    whoCount:"點貨人", whoPh:"請輸入姓名（必填）", pinL:"密碼（店長個人密碼或管理密碼）", pinPh:"密碼",
+    pickZone:"選擇崗位", pickZoneHint:"只填你負責崗位的現有量，按「儲存點貨」存檔；店長會彙總各崗位數量後統一叫貨。",
+    saveCount:"儲存點貨", filledL:"項已填", savedCount:"點貨已儲存 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量",
+    needWho:"請先填寫點貨人姓名", needPin:"請輸入密碼", pinBad:"密碼錯誤", saving:"儲存中…",
+    sendFail:"送出失敗，請檢查網路後再試一次（草稿已保留）",
+    mgrLogin:"店長登入", mgrLoginHint:"輸入個人密碼（與店長後台相同）查看叫貨紀錄與調整 par。", unlock:"解鎖",
     recentOrders:"最近叫貨紀錄（本店）", loading:"載入中…", parEdit:"par 設定（本店）",
-    parEditHint:"修改後按儲存，之後叫貨會用新 par。", savePar:"儲存 par", footer:"叫貨系統",
+    parEditHint:"修改後按儲存，之後叫貨會用新 par。", savePar:"儲存 par",
     orderDone:"訂單已送出", orderDoneHint:"複製下面文字，貼給廠商即可。", copy:"複製訂單文字", close:"關閉",
-    lines:"項", est:"預估", submit:"產生訂單", submitCount:"更新庫存", modeOrder:"🛒 叫貨", modeCount:"📋 只點貨・修正庫存",
-    countDone:"庫存已更新 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量", today:"今日", onhand:"現有", par:"par", qty:"叫量",
-    needWho:"請先填寫叫貨人姓名", needLines:"還沒有要叫的品項：先填現有量或加臨時品項",
-    sending:"送出中…", sendFail:"送出失敗，請檢查網路後再試一次（草稿已保留）",
-    copied:"已複製", copyFail:"複製失敗，請長按文字手動複製", pinBad:"密碼錯誤", noOrders:"尚無叫貨紀錄",
-    parSaved:"par 已儲存", parSaveFail:"par 儲存失敗，請重試", unit:"單位", priceNA:"無牌價",
-    draftRestored:"已恢復上次未送出的草稿", tapQty:"點叫量可手動改", ordersUnit:"項",
-    orderTitle:"叫貨單", vendorL:"廠商", dateL:"日期", whoL:"叫貨人", estL:"預估金額", hqTitle:"總公司倉庫", hqHint:"向總公司叫貨：填數量後按送出，單子會直接進總公司倉庫的待出貨清單。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。", hqSubmit:"送出總公司叫貨單", hqStock:"倉庫帳面", hqSent:"已送出，總公司會備貨 ✓", hqNeed:"還沒有填數量：先在總公司倉庫區填要叫的數量", hqSending:"送出中…" },
-  en: { pageName:"Hoja FMP Ordering System", title:"Ordering", subtitle:"Enter on-hand qty — order qty is automatic", tabOrder:"Order", tabMgr:"Manager", tabMgrFull:"🔐 Manager",
-    who:"Ordered by", whoPh:"Your name (required)", pickVendor:"Choose vendor", pickVendorHint:"Vendors marked “Today” take orders today.",
-    addExtra:"＋ Ad-hoc item", searchCat:"Search the full catalog", searchCatPh:"Type an item name…", freeText:"Or enter free text",
-    freeNamePh:"Item name", qtyPh:"Qty", unitPh:"Unit", addBtn:"Add", mgrLogin:"Manager login",
-    mgrLoginHint:"Enter your personal PIN (same as the manager backend) to see orders and edit par levels.", pinPh:"Personal PIN", unlock:"Unlock",
+    lines:"項", onhand:"現有", par:"par", qty:"叫量", totalL:"合計", dateL:"日期", whoL:"叫貨人",
+    copied:"已複製", copyFail:"複製失敗，請長按文字手動複製", noOrders:"尚無叫貨紀錄",
+    parSaved:"par 已儲存", parSaveFail:"par 儲存失敗，請重試", priceNA:"無牌價",
+    draftRestored:"已恢復上次未送出的草稿", ordersUnit:"項",
+    orderTitle:"叫貨單", vendorL:"廠商", estL:"預估金額",
+    sumTitle:"🧮 彙總叫貨", sumHint:"彙總各崗位今日點貨量，確認叫量後逐廠商送出（一家廠商一張單）。",
+    reload:"重新整理", orderedBadge:"已叫貨", enough:"已足量", tbdNote:"廠商待確認（待 Erica／Bill 確認），可看點貨量、不可送單",
+    sendOrder:"送出訂單", noCounts:"這天還沒有任何點貨紀錄", sumFail:"彙總載入失敗，請重試", adminViewOnly:"管理密碼僅供檢視；彙總送單請用店長個人密碼登入",
+    sending:"送出中…", needLines:"沒有叫量大於 0 的品項",
+    hqTitle:"總公司倉庫", hqHint:"向總公司叫貨：填數量後按送出，單子會直接進總公司倉庫的待出貨清單。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。", hqSubmit:"送出總公司叫貨單", hqStock:"倉庫帳面", hqSent:"已送出，總公司會備貨 ✓", hqNeed:"還沒有填數量：先在總公司倉庫區填要叫的數量", hqSending:"送出中…" },
+  en: { pageName:"Hoja FMP Ordering System", title:"Stock Count", subtitle:"Each station counts first — the manager places one combined order", tabCount:"📋 Count", tabMgrFull:"🔐 Manager",
+    whoCount:"Counted by", whoPh:"Your name (required)", pinL:"PIN (manager personal PIN or shared password)", pinPh:"PIN",
+    pickZone:"Choose your station", pickZoneHint:"Enter on-hand qty for your station only and tap Save Count — the manager combines all stations into one order per vendor.",
+    saveCount:"Save count", filledL:"items entered", savedCount:"Count saved ✓", needCount:"No on-hand qty entered yet — enter at least one item first",
+    needWho:"Please enter your name first", needPin:"Please enter the PIN", pinBad:"Wrong PIN", saving:"Saving…",
+    sendFail:"Send failed — check the connection and retry (draft kept)",
+    mgrLogin:"Manager login", mgrLoginHint:"Enter your personal PIN (same as the manager backend) to see orders and edit par levels.", unlock:"Unlock",
     recentOrders:"Recent orders (this store)", loading:"Loading…", parEdit:"Par settings (this store)",
-    parEditHint:"Tap Save after editing — new pars apply to future orders.", savePar:"Save par", footer:"Ordering system",
+    parEditHint:"Tap Save after editing — new pars apply to future orders.", savePar:"Save par",
     orderDone:"Order submitted", orderDoneHint:"Copy the text below and paste it to the supplier.", copy:"Copy order text", close:"Close",
-    lines:"lines", est:"est.", submit:"Place order", submitCount:"Update stock", modeOrder:"🛒 Order", modeCount:"📋 Count only / Fix stock",
-    countDone:"Stock updated ✓", needCount:"No on-hand qty entered yet — enter at least one item first", today:"Today", onhand:"On hand", par:"Par", qty:"Order",
-    needWho:"Please enter your name first", needLines:"Nothing to order yet — enter on-hand qty or add an ad-hoc item",
-    sending:"Sending…", sendFail:"Send failed — check the connection and retry (draft kept)",
-    copied:"Copied", copyFail:"Copy failed — long-press the text to copy manually", pinBad:"Wrong PIN", noOrders:"No orders yet",
-    parSaved:"Par saved", parSaveFail:"Par save failed — please retry", unit:"Unit", priceNA:"no list price",
-    draftRestored:"Restored your unsent draft", tapQty:"Tap order qty to override", ordersUnit:"items",
-    orderTitle:"Order", vendorL:"Vendor", dateL:"Date", whoL:"Ordered by", estL:"Estimated total", hqTitle:"HQ Warehouse", hqHint:"Order from the head-office warehouse: enter quantities and submit — the order goes straight to the warehouse pick list. The warehouse book stock is shown under each item when available.", hqSubmit:"Submit HQ warehouse order", hqStock:"Warehouse stock", hqSent:"Submitted — HQ will prepare the goods ✓", hqNeed:"No quantities yet — enter quantities in the HQ Warehouse section first", hqSending:"Sending…" }
+    lines:"lines", onhand:"On hand", par:"Par", qty:"Order", totalL:"Total", dateL:"Date", whoL:"Ordered by",
+    copied:"Copied", copyFail:"Copy failed — long-press the text to copy manually", noOrders:"No orders yet",
+    parSaved:"Par saved", parSaveFail:"Par save failed — please retry", priceNA:"no list price",
+    draftRestored:"Restored your unsent draft", ordersUnit:"items",
+    orderTitle:"Order", vendorL:"Vendor", estL:"Estimated total",
+    sumTitle:"🧮 Combined ordering", sumHint:"Combines today's counts from all stations — confirm quantities and submit one order per vendor.",
+    reload:"Reload", orderedBadge:"Ordered", enough:"Enough in stock", tbdNote:"Vendor to be confirmed (pending Erica / Bill) — counts visible, ordering disabled",
+    sendOrder:"Submit order", noCounts:"No counts recorded for this date yet", sumFail:"Failed to load the summary — please retry", adminViewOnly:"The shared password is view-only here — sign in with a manager personal PIN to submit combined orders",
+    sending:"Sending…", needLines:"No items with order qty above 0",
+    hqTitle:"HQ Warehouse", hqHint:"Order from the head-office warehouse: enter quantities and submit — the order goes straight to the warehouse pick list. The warehouse book stock is shown under each item when available.", hqSubmit:"Submit HQ warehouse order", hqStock:"Warehouse stock", hqSent:"Submitted — HQ will prepare the goods ✓", hqNeed:"No quantities yet — enter quantities in the HQ Warehouse section first", hqSending:"Sending…" }
 };
 var lang = lsGet("hoja-order-lang") || "zh";
 function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.zh[k] || k; }
@@ -278,9 +299,9 @@ function applyLang(){
   document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.getAttribute("data-i18n")); });
   document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
   document.getElementById("langBtn").textContent = (lang === "zh") ? "EN" : "中文";
-  renderAll();
+  renderCount();
   if (typeof renderHQ === "function") renderHQ();
-  if (typeof applyMode === "function") applyMode();
+  if (lastSummary) renderSummary(lastSummary);
 }
 document.getElementById("langBtn").addEventListener("click", function(){
   lang = (lang === "zh") ? "en" : "zh"; lsSet("hoja-order-lang", lang); applyLang();
@@ -295,239 +316,152 @@ function toast(msg){ var el = $("toast"); el.textContent = msg; el.classList.add
   setTimeout(function(){ el.classList.remove("show"); }, 2600); }
 function flag(id, msg, kind){ var el = $(id); if (!msg){ el.className = "flag"; el.textContent = ""; return; }
   el.className = "flag " + kind; el.textContent = msg; }
-
-/* 叫貨日解析：freq → 星期陣列（0=日..6=六）；null = 未知 */
-function orderDays(freq){
-  if (!freq) return null;
-  var f = String(freq);
-  if (/daily/i.test(f) || f.indexOf("每天") >= 0 || f.indexOf("每日") >= 0) return [0,1,2,3,4,5,6];
-  var D = {"日":0,"天":0,"一":1,"二":2,"三":3,"四":4,"五":5,"六":6};
-  var m = f.match(/周([一二三四五六日天])到周([一二三四五六日天])/);
-  if (m){ var out = []; for (var d = D[m[1]]; d <= D[m[2]]; d++) out.push(d); return out; }
-  var idx = f.indexOf("每周");
-  var days = [];
-  if (idx >= 0){
-    f.slice(idx + 2).split(/[^一二三四五六日天]+/).forEach(function(tok){
-      if (tok && D[tok.charAt(tok.length - 1)] !== undefined && tok.length <= 2) days.push(D[tok.charAt(tok.length - 1)]);
-    });
+function torontoToday(){
+  try{
+    var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+    var p = {}; parts.forEach(function(x){ p[x.type] = x.value; });
+    return p.year + "-" + p.month + "-" + p.day;
+  }catch(e){
+    var n = new Date();
+    return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
   }
-  if (!days.length){
-    var re = /周([一二三四五六日天])/g, mm;
-    while ((mm = re.exec(f)) !== null) days.push(D[mm[1]]);
-  }
-  return days.length ? days : null;
 }
-var todayDow = new Date().getDay();
-function isToday(freq){ var d = orderDays(freq); return d ? d.indexOf(todayDow) >= 0 : false; }
+function postJSON(obj){
+  return fetch(EXEC_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(obj) }).then(function(r){ return r.json(); });
+}
+function jsonp(url){
+  return new Promise(function(resolve, reject){
+    var cb = "hojaCb" + Math.random().toString(36).slice(2);
+    var s = document.createElement("script");
+    window[cb] = function(j){ cleanup(); resolve(j); };
+    function cleanup(){ delete window[cb]; if (s.parentNode) s.parentNode.removeChild(s); }
+    s.onerror = function(){ cleanup(); reject(new Error("net")); };
+    s.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + cb;
+    document.body.appendChild(s);
+  });
+}
+function getJSON(url){
+  return fetch(url).then(function(r){ return r.json(); }).catch(function(){ return jsonp(url); });
+}
 
 /* ---------- 狀態 ---------- */
+var ZONES = ["後場", "中場", "前場"];
+var ZONE_EN = {"後場": "Back", "中場": "Middle", "前場": "Front"};
 var DRAFT_KEY = "hoja-order-draft-" + STORE_KEY;
-var state = { vendor: null, onhand: {}, ovr: {}, extras: {}, orderedBy: "", mode: "order" };
-(STORE_DATA.vendors || []).forEach(function(v){ state.extras[v.code || v.name] = []; });
-if (STORE_DATA.vendors && STORE_DATA.vendors.length) state.vendor = STORE_DATA.vendors[0].code || STORE_DATA.vendors[0].name;
-
+var state = { zone: "後場", onhand: {}, countBy: "" };
+function vkey(v){ return v.code || v.name; }
+function key(vendorKey, item){ return vendorKey + "|" + item; }
 function saveDraft(){
-  lsSet(DRAFT_KEY, JSON.stringify({ vendor: state.vendor, onhand: state.onhand, ovr: state.ovr,
-    extras: state.extras, orderedBy: state.orderedBy, mode: state.mode, savedAt: new Date().toISOString() }));
+  lsSet(DRAFT_KEY, JSON.stringify({ zone: state.zone, onhand: state.onhand, countBy: state.countBy, savedAt: new Date().toISOString() }));
 }
 function loadDraft(){
   try{
     var d = JSON.parse(lsGet(DRAFT_KEY) || "null");
     if (!d) return false;
-    state.vendor = d.vendor || state.vendor;
-    state.onhand = d.onhand || {}; state.ovr = d.ovr || {};
-    state.extras = d.extras || state.extras; state.orderedBy = d.orderedBy || "";
-    if (d.mode === "count" || d.mode === "order") state.mode = d.mode;
+    if (ZONES.indexOf(d.zone) >= 0) state.zone = d.zone;
+    state.onhand = d.onhand || {}; state.countBy = d.countBy || "";
     return true;
   }catch(e){ return false; }
 }
-function vkey(v){ return v.code || v.name; }
-function curVendor(){
-  var vs = STORE_DATA.vendors || [];
-  for (var i = 0; i < vs.length; i++) if (vkey(vs[i]) === state.vendor) return vs[i];
-  return vs[0] || null;
+function zoneItems(v, zone){
+  return v.items.filter(function(it){ return (it.zone || "後場") === zone; });
 }
-function key(vendorKey, item){ return vendorKey + "|" + item; }
-function autoQty(it){
-  var oh = state.onhand[key(state.vendor, it.item)];
-  if (oh === undefined || oh === "" || oh === null) return null; /* 未填 → 不叫 */
-  var n = parseFloat(oh); if (isNaN(n)) return null;
-  return Math.max((parseFloat(it.par) || 0) - n, 0);
-}
-function effQty(it){
-  var k = key(state.vendor, it.item);
-  if (state.ovr[k] !== undefined && state.ovr[k] !== null && state.ovr[k] !== "") {
-    var o = parseFloat(state.ovr[k]); return isNaN(o) ? null : o;
-  }
-  return autoQty(it);
-}
-/* 目前廠商的訂單行（叫量 > 0）＋點貨行（有填現有量 onhand 的 par 品項，含叫量 0） */
-function orderLines(){
-  var v = curVendor(); if (!v) return { vendor: null, lines: [], counted: [], total: 0 };
-  var lines = [], counted = [], total = 0;
-  v.items.forEach(function(it){
-    var ohRaw = state.onhand[key(vkey(v), it.item)];
-    var oh = (ohRaw === undefined || ohRaw === "" || ohRaw === null) ? null : parseFloat(ohRaw);
-    if (oh !== null && isNaN(oh)) oh = null;
-    var q = effQty(it);
-    if (oh !== null){
-      counted.push({ item: it.item, unit: it.unit, qty: (q === null ? 0 : q), price: (it.price == null ? null : it.price), onhand: oh });
-    }
-    if (q !== null && q > 0){
-      var line = { item: it.item, unit: it.unit, qty: q, price: (it.price == null ? null : it.price) };
-      if (oh !== null) line.onhand = oh;
-      lines.push(line);
-      if (it.price != null) total += it.price * q;
-    }
+function itemOf(vendorCode, itemName){
+  var found = null;
+  (STORE_DATA.vendors || []).forEach(function(v){
+    if (vkey(v) !== vendorCode) return;
+    v.items.forEach(function(it){ if (it.item === itemName) found = it; });
   });
-  (state.extras[vkey(v)] || []).forEach(function(x){
-    var q = parseFloat(x.qty);
-    if (!isNaN(q) && q > 0){
-      lines.push({ item: x.item, unit: x.unit || "", qty: q, price: (x.price == null ? null : x.price) });
-      if (x.price != null) total += x.price * q;
-    }
-  });
-  return { vendor: v, lines: lines, counted: counted, total: total };
-}
-/* 送出用 items：叫量 > 0 的訂單行，再補上只有點貨（叫量 0）的品項留紀錄；extras 不帶 onhand。
-   給廠商的訂單文字只用 lines（qty > 0），不含 onhand。 */
-function payloadItems(r){
-  var items = r.lines.slice();
-  var seen = {};
-  items.forEach(function(l){ seen[l.item] = 1; });
-  (r.counted || []).forEach(function(c){ if (!seen[c.item]) items.push(c); });
-  return items;
+  return found;
 }
 
-/* ---------- 渲染 ---------- */
-function renderChips(){
+/* ---------- 點貨畫面 ---------- */
+var CATEN = {"蔬菜":"Vegetables","肉類":"Meat","海鮮":"Seafood","中藥材":"Chinese Herbs","乾貨主食":"Dry Goods & Staples","醬料調味":"Sauces & Seasoning","飲品罐頭":"Drinks & Canned","包材雜貨":"Packaging & Supplies","其他":"Other"};
+function renderCount(){
+  var zc = "";
+  ZONES.forEach(function(z){
+    var n = 0;
+    (STORE_DATA.vendors || []).forEach(function(v){ n += zoneItems(v, z).length; });
+    zc += '<button class="chip' + (z === state.zone ? " on" : "") + '" data-zone="' + esc(z) + '">'
+      + esc(lang === "en" ? (ZONE_EN[z] + " (" + z + ")") : z) + " · " + n + "</button>";
+  });
+  $("zoneChips").innerHTML = zc;
+  document.querySelectorAll("#zoneChips .chip").forEach(function(c){
+    c.addEventListener("click", function(){ state.zone = c.getAttribute("data-zone"); saveDraft(); renderCount(); });
+  });
   var html = "";
   (STORE_DATA.vendors || []).forEach(function(v){
-    var k = vkey(v);
-    html += '<button class="chip' + (k === state.vendor ? " on" : "") + '" data-v="' + esc(k) + '">'
-      + esc(v.name) + (v.code ? ' <small style="color:var(--muted)">' + esc(v.code) + "</small>" : "")
-      + (isToday(v.freq) ? '<span class="today">' + t("today") + "</span>" : "") + "</button>";
+    var its = zoneItems(v, state.zone);
+    if (!its.length) return;
+    html += '<div class="vhead">' + esc(v.name) + (v.code ? ' <small>' + esc(v.code) + "</small>" : "") + "</div>";
+    html += '<div class="irow cntrow" style="border-bottom:1.5px solid var(--line); padding-bottom:4px;">'
+      + '<div class="nm" style="font-size:13px; color:var(--muted);"></div>'
+      + '<div class="hd">' + t("par") + '</div><div class="hd">' + t("onhand") + "</div></div>";
+    var _lastCat = null;
+    its.forEach(function(it){
+      if (it.cat && it.cat !== _lastCat){ _lastCat = it.cat;
+        html += '<div class="catrow">' + esc(lang === "en" && CATEN[it.cat] ? CATEN[it.cat] : it.cat) + "</div>"; }
+      var k = key(vkey(v), it.item);
+      html += '<div class="irow cntrow"><div class="nm">' + esc(it.item) + "<small>" + esc(it.unit || "")
+        + (it.note ? " · " + esc(it.note) : "") + "</small></div>"
+        + '<div class="hd" style="font-size:15px; color:var(--ink); font-weight:700;">' + esc(it.par) + "</div>"
+        + '<input type="number" min="0" step="any" inputmode="decimal" data-oh="' + esc(k) + '" value="'
+        + esc(state.onhand[k] === undefined ? "" : state.onhand[k]) + '" placeholder="—"></div>';
+    });
   });
-  $("chips").innerHTML = html;
-  document.querySelectorAll("#chips .chip").forEach(function(c){
-    c.addEventListener("click", function(){ state.vendor = c.getAttribute("data-v"); saveDraft(); renderAll(); });
-  });
-}
-var CATEN = {"蔬菜":"Vegetables","肉類":"Meat","海鮮":"Seafood","中藥材":"Chinese Herbs","乾貨主食":"Dry Goods & Staples","醬料調味":"Sauces & Seasoning","飲品罐頭":"Drinks & Canned","包材雜貨":"Packaging & Supplies","其他":"Other"};
-function renderItems(){
-  var v = curVendor(); if (!v){ $("itemList").innerHTML = ""; return; }
-  var html = '<div class="irow" style="border-bottom:1.5px solid var(--line); padding-bottom:4px;">'
-    + '<div class="nm" style="font-size:13px; color:var(--muted);">' + esc(v.name)
-    + (v.freq ? ' · ' + esc(v.freq) : "") + '</div>'
-    + '<div class="hd">' + t("par") + '</div><div class="hd">' + t("onhand") + '</div><div class="hd qtycol">' + t("qty") + "</div></div>";
-  var _cats = {}; v.items.forEach(function(x){ if (x.cat) _cats[x.cat] = 1; });
-  var _showCat = v.items.length >= 8 && Object.keys(_cats).length > 1;
-  var _lastCat = null;
-  v.items.forEach(function(it, i){
-    if (_showCat && it.cat && it.cat !== _lastCat){ _lastCat = it.cat;
-      html += '<div class="catrow">' + esc(lang === "en" && CATEN[it.cat] ? CATEN[it.cat] : it.cat) + "</div>"; }
-    var k = key(vkey(v), it.item);
-    var q = effQty(it);
-    var ovr = state.ovr[k] !== undefined && state.ovr[k] !== null && state.ovr[k] !== "";
-    var inc = q !== null && q > 0;
-    html += '<div class="irow' + (inc ? " included" : "") + '">'
-      + '<div class="nm">' + esc(it.item) + "<small>" + esc(it.unit || "")
-      + (it.price != null ? " · $" + fmt(it.price) : " · " + t("priceNA")) + "</small></div>"
-      + '<div class="hd" style="font-size:15px; color:var(--ink); font-weight:700;">' + esc(it.par) + "</div>"
-      + '<input type="number" min="0" step="any" inputmode="decimal" data-oh="' + i + '" value="'
-      + esc(state.onhand[k] === undefined ? "" : state.onhand[k]) + '" placeholder="—">'
-      + '<div class="qty qtycol' + (ovr ? " ovr" : "") + '" data-qty="' + i + '" title="' + t("tapQty") + '">'
-      + (q === null ? "—" : q) + "</div></div>";
-  });
-  $("itemList").innerHTML = html;
+  $("countList").innerHTML = html;
   document.querySelectorAll("[data-oh]").forEach(function(inp){
     inp.addEventListener("input", function(){
-      var it = v.items[parseInt(inp.getAttribute("data-oh"), 10)];
-      var k = key(vkey(v), it.item);
+      var k = inp.getAttribute("data-oh");
       if (inp.value === "") delete state.onhand[k]; else state.onhand[k] = inp.value;
-      saveDraft(); renderItems(); renderExtras(); updateSummary();
+      saveDraft(); updateCountBar();
     });
   });
-  document.querySelectorAll("[data-qty]").forEach(function(cell){
-    cell.addEventListener("click", function(){
-      var it = v.items[parseInt(cell.getAttribute("data-qty"), 10)];
-      var k = key(vkey(v), it.item);
-      var cur = effQty(it);
-      var ans = window.prompt(t("qty") + " — " + it.item, cur === null ? "" : cur);
-      if (ans === null) return;
-      if (ans === "") delete state.ovr[k]; else state.ovr[k] = ans;
-      saveDraft(); renderItems(); updateSummary();
-    });
-  });
+  updateCountBar();
 }
-function renderExtras(){
-  var v = curVendor(); if (!v){ $("extraList").innerHTML = ""; return; }
-  var list = state.extras[vkey(v)] || [];
-  var html = "";
-  list.forEach(function(x, i){
-    html += '<div class="xrow"><div class="nm">' + esc(x.item) + "<small>" + esc(x.unit || "")
-      + (x.price != null ? " · $" + fmt(x.price) : "") + '</small></div>'
-      + '<input type="number" min="0" step="any" inputmode="decimal" data-xq="' + i + '" value="' + esc(x.qty) + '">'
-      + '<div class="hd">' + t("qty") + '</div>'
-      + '<button class="del" data-xd="' + i + '">✕</button></div>';
-  });
-  $("extraList").innerHTML = html;
-  document.querySelectorAll("[data-xq]").forEach(function(inp){
-    inp.addEventListener("input", function(){
-      list[parseInt(inp.getAttribute("data-xq"), 10)].qty = inp.value; saveDraft(); updateSummary();
+function filledRows(){
+  var rows = [];
+  (STORE_DATA.vendors || []).forEach(function(v){
+    zoneItems(v, state.zone).forEach(function(it){
+      var raw = state.onhand[key(vkey(v), it.item)];
+      if (raw === undefined || raw === "" || raw === null) return;
+      var n = parseFloat(raw); if (isNaN(n) || n < 0) return;
+      rows.push({ vendor: vkey(v), item: it.item, onhand: n, _v: v, _it: it });
     });
   });
-  document.querySelectorAll("[data-xd]").forEach(function(b){
-    b.addEventListener("click", function(){
-      list.splice(parseInt(b.getAttribute("data-xd"), 10), 1); saveDraft(); renderExtras(); updateSummary();
-    });
-  });
+  return rows;
 }
-function updateSummary(){
-  var r = orderLines();
-  $("sumVendor").textContent = r.vendor ? r.vendor.name : "—";
-  $("sumLines").textContent = (state.mode === "count") ? r.counted.length : r.lines.length;
-  $("sumAmt").textContent = fmt(r.total);
+function updateCountBar(){
+  $("sumZone").textContent = state.zone;
+  $("sumFilled").textContent = filledRows().length;
 }
-function renderAll(){ renderChips(); renderItems(); renderExtras(); updateSummary(); }
-
-/* ---------- 臨時品項 ---------- */
-$("addExtraBtn").addEventListener("click", function(){
-  var a = $("extraArea"); a.style.display = (a.style.display === "none") ? "block" : "none";
-});
-$("catSearch").addEventListener("input", function(){
-  var q = this.value.trim().toLowerCase(); var box = $("catResults");
-  if (!q){ box.innerHTML = ""; return; }
-  var v = curVendor();
-  var hits = CATALOG.filter(function(r){
-    return r.item.toLowerCase().indexOf(q) >= 0;
-  }).slice(0, 30);
-  box.innerHTML = hits.map(function(r, i){
-    return '<div class="ord" style="margin-top:8px;"><div class="h"><span>' + esc(r.item) + "</span>"
-      + '<button class="btn small" data-add="' + i + '">' + t("addBtn") + "</button></div>"
-      + '<div class="m">' + esc(r.vendorName || r.vendor) + " · " + esc(r.unit || "")
-      + (r.price != null ? " · $" + fmt(r.price) : "") + "</div></div>";
-  }).join("");
-  box.querySelectorAll("[data-add]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var r = hits[parseInt(b.getAttribute("data-add"), 10)];
-      state.extras[vkey(v)].push({ item: r.item, unit: r.unit || "", price: (r.price == null ? null : r.price), qty: "" });
-      saveDraft(); renderExtras(); updateSummary(); toast(t("addBtn") + " ✓");
-    });
+$("countBy").addEventListener("input", function(){ state.countBy = this.value; saveDraft(); });
+$("saveCountBtn").addEventListener("click", function(){
+  var by = state.countBy.trim();
+  if (!by){ flag("whoFlag", t("needWho"), "bad"); $("countBy").focus(); window.scrollTo(0, 0); return; }
+  var pin = $("countPin").value.trim();
+  if (!pin){ flag("whoFlag", t("needPin"), "bad"); $("countPin").focus(); window.scrollTo(0, 0); return; }
+  flag("whoFlag", "");
+  var rows = filledRows();
+  if (!rows.length){ flag("saveFlag", t("needCount"), "warn"); return; }
+  flag("saveFlag", t("saving"), "warn");
+  postJSON({ type: "count_save", pin: pin, store: STORE, date: torontoToday(), zone: state.zone, by: by,
+    rows: rows.map(function(r){ return { vendor: r.vendor, item: r.item, onhand: r.onhand }; }) }).then(function(j){
+    if (!j || !j.ok) throw new Error((j && j.error) || "bad");
+    flag("saveFlag", t("savedCount") + "（" + rows.length + "）", "ok");
+    toast(t("savedCount"));
+    rows.forEach(function(r){ delete state.onhand[key(r.vendor, r.item)]; });
+    saveDraft(); renderCount();
+  }).catch(function(e){
+    flag("saveFlag", (e && e.message === "auth") ? t("pinBad") : t("sendFail"), "bad");
   });
-});
-$("freeAddBtn").addEventListener("click", function(){
-  var name = $("freeName").value.trim(); if (!name) return;
-  var v = curVendor();
-  state.extras[vkey(v)].push({ item: name, unit: $("freeUnit").value.trim(), price: null, qty: $("freeQty").value });
-  $("freeName").value = ""; $("freeQty").value = ""; $("freeUnit").value = "";
-  saveDraft(); renderExtras(); updateSummary();
 });
 
 /* ---------- 總公司倉庫叫貨（vendor=HQ；單子進 Larry 待出貨清單） ---------- */
 var HQ_ITEMS = [{"item": "手工紅麵線 – Handmade Red Noodles 一箱 (6包 每包3kg)", "short": "紅麵線", "unit": "箱"}, {"item": "Niyou Bonlto Powder 柴魚粉 一箱 1800g", "short": "柴魚粉", "unit": "箱"}, {"item": "麵線勾兌調理粉一箱4包", "short": "勾兌粉", "unit": "箱"}, {"item": "Tofu pudding powder 一心豆花粉 80g/150包", "short": "豆花粉", "unit": "箱"}, {"item": "Canned red beans. 6cans/box", "short": "紅豆罐頭", "unit": "箱"}, {"item": "Canned mung beans 6cans/box", "short": "綠豆罐頭", "unit": "箱"}, {"item": "Canned Taro 6cans/box", "short": "芋頭罐頭", "unit": "箱"}, {"item": "Canned Peanuts 6cans/box", "short": "花生罐頭", "unit": "箱"}, {"item": "Canned Job's Tears 6cans/box", "short": "薏仁罐頭", "unit": "箱"}, {"item": "Canned Kidney Beans 6cans/box", "short": "紅花豆罐頭", "unit": "箱"}, {"item": "5800牡丹大碗公 (5800 Peony Bowl)50個", "short": "大碗公", "unit": "箱"}, {"item": "5310牡丹小碗公 (5310 Peony Bowl)60個", "short": "小碗公", "unit": "箱"}, {"item": "430中台匙 (430 Chinese Spoon)/120支", "short": "鐵湯匙", "unit": "支"}, {"item": "Winter melon sugar 冬瓜磚 一箱20塊", "short": "冬瓜磚", "unit": "箱"}, {"item": "Fried Shallot Crisps 油蔥酥 一箱 16包", "short": "油蔥酥", "unit": "箱"}, {"item": "Chopstick 吉祥筷100包", "short": "吉祥筷", "unit": "箱"}];
 var HQ_DRAFT_KEY = "hoja-order-hq-" + STORE_KEY;
-var hqBook = {};   /* item -> 倉庫帳面量；wh_state 讀不到就維持空，頁面不顯示數字、不擋叫貨 */
+var hqBook = {};
 var hqQty = {};
 try{ hqQty = JSON.parse(lsGet(HQ_DRAFT_KEY) || "{}") || {}; }catch(e){ hqQty = {}; }
 function hqFmt(n){ return String(Math.round(Number(n) * 100) / 100); }
@@ -558,7 +492,7 @@ function loadHQStock(){
   }).catch(function(){});
 }
 $("hqSubmit").addEventListener("click", function(){
-  if (!state.orderedBy.trim()){ flag("whoFlag", t("needWho"), "bad"); $("orderedBy").focus(); window.scrollTo(0, 0); return; }
+  if (!state.countBy.trim()){ flag("whoFlag", t("needWho"), "bad"); $("countBy").focus(); window.scrollTo(0, 0); return; }
   var lines = [];
   HQ_ITEMS.forEach(function(it, i){
     var q = parseFloat(hqQty[i]);
@@ -567,7 +501,7 @@ $("hqSubmit").addEventListener("click", function(){
   if (!lines.length){ flag("hqFlag", t("hqNeed"), "warn"); return; }
   flag("hqFlag", t("hqSending"), "warn");
   postJSON({ type: "order", store: STORE, vendor: "HQ", vendorName: "總公司倉庫",
-    orderedBy: state.orderedBy.trim(), items: lines, estTotal: 0 }).then(function(j){
+    orderedBy: state.countBy.trim(), items: lines, estTotal: 0 }).then(function(j){
     if (!j || !j.ok) throw new Error("bad");
     flag("hqFlag", t("hqSent"), "ok");
     toast(t("hqSent"));
@@ -576,122 +510,33 @@ $("hqSubmit").addEventListener("click", function(){
 });
 loadHQStock();
 
-/* ---------- 模式切換：叫貨 / 只點貨・修正庫存 ---------- */
-var inMgr = false; /* 店長專區只是畫面切換，不存進草稿；重開頁面一律回到叫貨/點貨模式 */
-function applyMode(){
-  var count = state.mode === "count";
-  document.body.classList.toggle("count-mode", count);
-  $("modeOrderBtn").classList.toggle("on", !inMgr && !count);
-  $("modeCountBtn").classList.toggle("on", !inMgr && count);
-  $("tabMgr").classList.toggle("on", inMgr);
-  $("submitBtn").textContent = t(count ? "submitCount" : "submit");
-  updateSummary();
-}
-function setMode(m){
-  if (inMgr) showView(false);
-  if (state.mode !== m){ state.mode = m; saveDraft(); } /* onhand 草稿兩模式共用，不清除 */
-  applyMode();
-}
-$("modeOrderBtn").addEventListener("click", function(){ setMode("order"); });
-$("modeCountBtn").addEventListener("click", function(){ setMode("count"); });
-
-/* ---------- 送出 ---------- */
-$("orderedBy").addEventListener("input", function(){ state.orderedBy = this.value; saveDraft(); });
-function postJSON(obj){
-  return fetch(EXEC_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(obj) }).then(function(r){ return r.json(); });
-}
-$("submitBtn").addEventListener("click", function(){
-  var r = orderLines();
-  if (!state.orderedBy.trim()){ flag("whoFlag", t("needWho"), "bad"); $("orderedBy").focus(); return; }
-  flag("whoFlag", "");
-  var countMode = state.mode === "count";
-  var sendItems, sendTotal;
-  if (countMode){
-    /* 只點貨：有填現有量的品項 qty=0 帶 onhand，未填的不帶；不含臨時品項 */
-    sendItems = (r.counted || []).map(function(c){
-      return { item: c.item, unit: c.unit, qty: 0, price: c.price, onhand: c.onhand };
-    });
-    sendTotal = 0;
-    if (!sendItems.length){ flag("sendFlag", t("needCount"), "warn"); return; }
-  } else {
-    sendItems = payloadItems(r);
-    sendTotal = r.total;
-    if (!sendItems.length){ flag("sendFlag", t("needLines"), "warn"); return; }
-  }
-  flag("sendFlag", t("sending"), "warn");
-  var rec = { type: "order", store: STORE, vendor: r.vendor.code || "", vendorName: r.vendor.name,
-    orderedBy: state.orderedBy.trim(), items: sendItems, estTotal: Math.round(sendTotal * 100) / 100 };
-  postJSON(rec).then(function(j){
-    if (!j || !j.ok) throw new Error("bad");
-    if (countMode){
-      flag("sendFlag", t("countDone"), "ok");
-      toast(t("countDone"));
-      var cvk = vkey(r.vendor);
-      r.vendor.items.forEach(function(it){ delete state.onhand[key(cvk, it.item)]; delete state.ovr[key(cvk, it.item)]; });
-      saveDraft(); renderAll();
-      return;
-    }
-    flag("sendFlag", "");
-    var now = new Date();
-    var dateStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
-    var txt = "HOJA " + STORE + " " + t("orderTitle") + "\n"
-      + t("vendorL") + "：" + r.vendor.name + (r.vendor.code ? " (" + r.vendor.code + ")" : "") + "\n"
-      + t("dateL") + "：" + dateStr + "\n" + t("whoL") + "：" + rec.orderedBy + "\n———\n"
-      + r.lines.map(function(l){ return l.item + " × " + l.qty + (l.unit ? " " + l.unit : ""); }).join("\n")
-      + "\n———\n" + t("estL") + "：$" + fmt(r.total);
-    $("summaryText").value = txt;
-    $("summaryModal").classList.add("on");
-    /* 清掉本廠商已送出的輸入，保留叫貨人 */
-    var vk = vkey(r.vendor);
-    r.vendor.items.forEach(function(it){ delete state.onhand[key(vk, it.item)]; delete state.ovr[key(vk, it.item)]; });
-    state.extras[vk] = [];
-    saveDraft(); renderAll();
-  }).catch(function(){ flag("sendFlag", t("sendFail"), "bad"); });
-});
-$("copyBtn").addEventListener("click", function(){
-  var ta = $("summaryText"); ta.select();
-  function done(){ toast(t("copied")); }
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(ta.value).then(done, function(){ if (document.execCommand("copy")) done(); else toast(t("copyFail")); });
-  } else if (document.execCommand("copy")) done(); else toast(t("copyFail"));
-});
-$("closeModalBtn").addEventListener("click", function(){ $("summaryModal").classList.remove("on"); });
-
 /* ---------- 分頁 ---------- */
+var inMgr = false;
 function showView(mgr){
   inMgr = mgr;
-  $("viewOrder").classList.toggle("on", !mgr);
+  $("viewCount").classList.toggle("on", !mgr);
   $("viewMgr").classList.toggle("on", mgr);
   $("sumbar").style.display = mgr ? "none" : "block";
-  applyMode();
+  $("tabCount").classList.toggle("on", !mgr);
+  $("tabMgr").classList.toggle("on", mgr);
 }
+$("tabCount").addEventListener("click", function(){ showView(false); });
 $("tabMgr").addEventListener("click", function(){ showView(true); });
 
 /* ---------- 店長專區 ---------- */
 var mgrPin = "";
-function jsonp(url){
-  return new Promise(function(resolve, reject){
-    var cb = "hojaCb" + Math.random().toString(36).slice(2);
-    var s = document.createElement("script");
-    window[cb] = function(j){ cleanup(); resolve(j); };
-    function cleanup(){ delete window[cb]; if (s.parentNode) s.parentNode.removeChild(s); }
-    s.onerror = function(){ cleanup(); reject(new Error("net")); };
-    s.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + cb;
-    document.body.appendChild(s);
-  });
-}
-function getJSON(url){
-  return fetch(url).then(function(r){ return r.json(); }).catch(function(){ return jsonp(url); });
-}
+var mgrRole = "";
+var lastSummary = null;
 $("pinBtn").addEventListener("click", function(){
   var pin = $("pinInput").value.trim(); if (!pin) return;
   flag("pinFlag", t("loading"), "warn");
   getJSON(EXEC_URL + "?pin=" + encodeURIComponent(pin) + "&store=" + encodeURIComponent(STORE)).then(function(j){
     if (!j || !j.auth){ flag("pinFlag", t("pinBad"), "bad"); return; }
     flag("pinFlag", ""); mgrPin = pin;
+    mgrRole = (j.who && j.who.role) || "";
     $("pinCard").style.display = "none"; $("mgrArea").style.display = "block";
-    renderOrders(j.orders || []); renderParEdit();
+    $("sumDate").value = torontoToday();
+    renderOrders(j.orders || []); renderParEdit(); loadSummary();
   }).catch(function(){ flag("pinFlag", t("pinBad"), "bad"); });
 });
 function renderOrders(orders){
@@ -706,6 +551,116 @@ function renderOrders(orders){
       + "</div></div>";
   }).join("");
 }
+
+/* ---------- 彙總叫貨 ---------- */
+function loadSummary(){
+  if (!mgrPin) return;
+  var date = $("sumDate").value || torontoToday();
+  flag("sumFlag", t("loading"), "warn");
+  getJSON(EXEC_URL + "?type=count_summary&pin=" + encodeURIComponent(mgrPin)
+    + "&store=" + encodeURIComponent(STORE) + "&date=" + encodeURIComponent(date)).then(function(j){
+    if (!j || !j.ok){ flag("sumFlag", t("sumFail"), "bad"); return; }
+    flag("sumFlag", "");
+    lastSummary = j;
+    renderSummary(j);
+  }).catch(function(){ flag("sumFlag", t("sumFail"), "bad"); });
+}
+$("sumLoadBtn").addEventListener("click", loadSummary);
+$("sumDate").addEventListener("change", loadSummary);
+function renderSummary(j){
+  var box = $("sumList"); if (!box) return;
+  var counts = j.counts || [], ordered = j.ordered || {};
+  if (!counts.length){ box.innerHTML = '<p class="muted">' + t("noCounts") + "</p>"; return; }
+  var byVendor = {};
+  counts.forEach(function(c){ (byVendor[c.vendor] = byVendor[c.vendor] || []).push(c); });
+  var html = "";
+  (STORE_DATA.vendors || []).forEach(function(v){
+    var vc = vkey(v);
+    var list = byVendor[vc]; if (!list || !list.length) return;
+    var ord = ordered[vc];
+    var isTbd = (vc === "TBD");
+    html += '<div class="sumvend' + (ord ? " isord" : "") + '"><div class="vhead">' + esc(v.name)
+      + (ord ? ' <span class="badge">' + t("orderedBadge") + "</span>" : "")
+      + (isTbd ? ' <span class="badge tbd">' + t("tbdNote") + "</span>" : "") + "</div>";
+    if (ord) html += '<div class="muted">' + esc(ord.submittedAt) + " · " + esc(ord.orderedBy) + "</div>";
+    list.forEach(function(c){
+      var it = itemOf(vc, c.item);
+      var par = it ? (parseFloat(it.par) || 0) : 0;
+      var sug = Math.max(par - (parseFloat(c.total) || 0), 0);
+      var ztxt = Object.keys(c.zones || {}).map(function(z){ return z + " " + c.zones[z]; }).join(" · ");
+      html += '<div class="srow"><div class="nm">' + esc(c.item) + "<small>" + esc(ztxt)
+        + (it && it.unit ? " · " + esc(it.unit) : "") + "</small></div>"
+        + '<div class="hd">' + t("totalL") + " " + esc(c.total) + "<br>" + t("par") + " " + esc(par) + "</div>";
+      if (isTbd){
+        html += '<div class="hd">—</div>';
+      } else {
+        html += '<input type="number" min="0" step="any" inputmode="decimal" data-sq="' + esc(vc + "|" + c.item)
+          + '" value="' + (ord ? "" : sug) + '"' + ((ord || mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
+          + (sug === 0 && !ord ? '<div class="enough">' + t("enough") + "</div>" : "");
+      }
+      html += "</div>";
+    });
+    if (!isTbd && !ord && mgrRole !== "admin"){
+      html += '<button class="btn" data-send="' + esc(vc) + '">' + t("sendOrder") + "：" + esc(v.name) + "</button>";
+    }
+    if (!isTbd && !ord && mgrRole === "admin"){
+      html += '<p class="hint">' + t("adminViewOnly") + "</p>";
+    }
+    html += "</div>";
+  });
+  box.innerHTML = html;
+  box.querySelectorAll("[data-send]").forEach(function(b){
+    b.addEventListener("click", function(){ sendSummaryOrder(b.getAttribute("data-send"), j); });
+  });
+}
+function sendSummaryOrder(vc, j){
+  var v = null;
+  (STORE_DATA.vendors || []).forEach(function(x){ if (vkey(x) === vc) v = x; });
+  if (!v) return;
+  var items = [], total = 0;
+  document.querySelectorAll('[data-sq^="' + vc + '|"]').forEach(function(inp){
+    var itemName = inp.getAttribute("data-sq").slice(vc.length + 1);
+    var q = parseFloat(inp.value);
+    if (isNaN(q) || q <= 0) return;
+    var it = itemOf(vc, itemName);
+    var c = null;
+    (j.counts || []).forEach(function(x){ if (x.vendor === vc && x.item === itemName) c = x; });
+    var line = { item: itemName, unit: it ? (it.unit || "") : "", qty: q, price: it ? it.price : null };
+    if (c) line.onhand = c.total;
+    items.push(line);
+    if (it && it.price != null) total += it.price * q;
+  });
+  if (!items.length){ flag("sumFlag", t("needLines"), "warn"); return; }
+  flag("sumFlag", t("sending"), "warn");
+  postJSON({ type: "order", viaSummary: true, pin: mgrPin, store: STORE, vendor: vc, vendorName: v.name,
+    orderedBy: "", items: items, estTotal: Math.round(total * 100) / 100 }).then(function(res){
+    if (!res || !res.ok) throw new Error((res && res.error) || "bad");
+    flag("sumFlag", "");
+    var txt = "HOJA " + STORE + " " + t("orderTitle") + "\n"
+      + t("vendorL") + "：" + v.name + (v.code ? " (" + v.code + ")" : "") + "\n"
+      + t("dateL") + "：" + ($("sumDate").value || torontoToday()) + "\n———\n"
+      + items.map(function(l){ return l.item + " × " + l.qty + (l.unit ? " " + l.unit : ""); }).join("\n")
+      + "\n———\n" + t("estL") + "：$" + fmt(total);
+    $("summaryText").value = txt;
+    $("summaryModal").classList.add("on");
+    loadSummary();
+    getJSON(EXEC_URL + "?pin=" + encodeURIComponent(mgrPin) + "&store=" + encodeURIComponent(STORE)).then(function(j2){
+      if (j2 && j2.orders) renderOrders(j2.orders);
+    }).catch(function(){});
+  }).catch(function(e){
+    flag("sumFlag", (e && e.message === "manager_only") ? t("pinBad") : t("sendFail"), "bad");
+  });
+}
+$("copyBtn").addEventListener("click", function(){
+  var ta = $("summaryText"); ta.select();
+  function done(){ toast(t("copied")); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(done, function(){ if (document.execCommand("copy")) done(); else toast(t("copyFail")); });
+  } else if (document.execCommand("copy")) done(); else toast(t("copyFail"));
+});
+$("closeModalBtn").addEventListener("click", function(){ $("summaryModal").classList.remove("on"); });
+
+/* ---------- par 編輯 ---------- */
 var parEdits = {};
 function renderParEdit(){
   parEdits = {};
@@ -742,7 +697,7 @@ $("parSaveBtn").addEventListener("click", function(){
         v.items.forEach(function(it){ if (it.item === r.item && (v.code || "") === r.vendor) it.par = r.par; });
       });
     });
-    parEdits = {}; renderItems(); updateSummary();
+    parEdits = {}; renderCount();
   }).catch(function(){ flag("parFlag", t("parSaveFail"), "bad"); });
 });
 
@@ -760,19 +715,18 @@ function syncPar(){
         if (map[k] !== undefined && !isNaN(map[k]) && map[k] !== it.par){ it.par = map[k]; changed = true; }
       });
     });
-    if (changed){ renderItems(); updateSummary(); }
+    if (changed) renderCount();
   }).catch(function(){});
 }
 (function init(){
   var had = loadDraft();
-  if (state.orderedBy) $("orderedBy").value = state.orderedBy;
+  if (state.countBy) $("countBy").value = state.countBy;
   var now = new Date();
   var wk = ["日","一","二","三","四","五","六"][now.getDay()];
   $("todayLine").textContent = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0")
     + "-" + String(now.getDate()).padStart(2, "0") + "（" + wk + "）";
   applyLang();
-  if (had && (Object.keys(state.onhand).length || Object.keys(state.extras).some(function(k){ return (state.extras[k] || []).length; })))
-    toast(t("draftRestored"));
+  if (had && Object.keys(state.onhand).length) toast(t("draftRestored"));
   syncPar();
 })();
 </script>
