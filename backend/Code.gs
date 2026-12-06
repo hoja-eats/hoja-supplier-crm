@@ -1,5 +1,5 @@
 /**
- * HOJA 叫貨系統 — Google Apps Script 後台（v2.3，含總公司倉庫模組；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
+ * HOJA 叫貨系統 — Google Apps Script 後台（v2.4，含總公司倉庫模組；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
  * 搭配試算表「HOJA 叫貨資料庫」，工作表：
  *   「叫貨紀錄」：每次送出的叫貨單一列（時間戳、店別、廠商、叫貨人、品項 JSON、品項數、預估金額）
  *   「par設定」 ：每店每廠商每品項的基準庫存量（store, vendor, item, unit, par）
@@ -31,8 +31,8 @@
  *   POST {type:"wh_in",  pin, by, rows:[{item, qty}], note}      → 驗 pin；整批寫「入庫」異動（共用 note；任一列不合格整批拒絕、不部分寫入）
  *   POST {type:"wh_out", pin, by, store, orderRef, items:[{item, qty}], note}
  *                                        → 驗 pin；逐項寫「出貨」異動並以 orderRef 標記該筆總公司訂單已出貨
- *   POST {type:"count_save", pin, store, date, zone, by, rows:[{vendor,item,onhand}]}
- *                                        → 驗 pin（個人 PIN 或 ORDER_PIN）；同店同日同區同品項覆寫；by 以驗證身分為準（個人 PIN 用帳號姓名）
+ *   POST {type:"count_save", store, date, zone, by, rows:[{vendor,item,onhand}]}
+ *                                        → 免 pin（v2.4 記名制，body 若仍帶 pin 則忽略）；by 必填＝點貨人姓名（空白回 name_required）；逐列驗證後寫入，同店同日同區同品項覆寫
  *   GET  ?type=count_summary&pin=...&store=一店&date=yyyy-MM-dd
  *                                        → { ok, auth, who, store, date, counts:[{vendor,item,zones,total,by,updatedAt}], ordered:{vendor:{submittedAt,orderedBy,ref}} }
  *   POST {type:"order", viaSummary:true, pin, ...} → 彙總送單：限店長個人 PIN（拒絕共用密碼），orderedBy 強制為帳號姓名，qty 以前端確認值為準
@@ -187,7 +187,7 @@ function readOrders_(limit) {
 }
 
 
-/* ================= 一店點貨／彙總模組（v2.3） ================= */
+/* ================= 一店點貨／彙總模組（v2.3；v2.4 點貨儲存改記名制） ================= */
 
 /* 讀點貨紀錄（可篩 store / date）；Date 欄位正規化為字串 */
 function readCounts_(store, date) {
@@ -242,19 +242,17 @@ function buildCountSummary_(store, date) {
   return { store: store, date: date, counts: list, ordered: ordered };
 }
 
-/* 點貨存檔：驗 pin（個人 PIN 身分店別須符；共用密碼用前端 by）、逐列驗證後一次寫入（覆寫或新增） */
+/* 點貨存檔（v2.4 記名制）：免 pin（body 若仍帶 pin 則忽略）；by 必填＝點貨人姓名（空白回 name_required）；
+   逐列驗證後一次寫入（覆寫或新增）。彙總讀取（count_summary）與彙總送單仍驗 PIN，不在此放寬。 */
 function handleCountSave_(rec) {
-  var idn = verifyPin_(rec.pin);
-  if (!idn) return { ok: false, error: "auth" };
   var store = String(rec.store || "");
   var date = String(rec.date || "");
   var zone = String(rec.zone || "");
   if (!store || !date || !zone || !rec.rows || !rec.rows.length) {
     return { ok: false, error: "missing_fields" };
   }
-  if (idn.role === "manager" && idn.store !== store) return { ok: false, error: "wrong_store" };
-  var by = (idn.role === "manager") ? String(idn.name || "").trim() : String(rec.by || "").trim();
-  if (!by) return { ok: false, error: "missing_fields" };
+  var by = String(rec.by || "").trim();
+  if (!by) return { ok: false, error: "name_required" };
   for (var i = 0; i < rec.rows.length; i++) {
     var r = rec.rows[i];
     var q = whNum_(r.onhand);
@@ -284,8 +282,9 @@ function handleCountSave_(rec) {
 }
 
 /**
- * 點貨模組自測（在 Apps Script 編輯器手動執行）：用 ORDER_PIN 以 store="SELFTEST" 跑
- * 存檔 5 → 覆寫 8 → 彙總合計 → 一般叫貨後已叫貨標記 → viaSummary 用共用密碼應被拒，
+ * 點貨模組自測（在 Apps Script 編輯器手動執行）：以 store="SELFTEST" 跑
+ * 免 PIN 存檔 5 → 覆寫 8 → 彙總合計 → 一般叫貨後已叫貨標記 → viaSummary 用共用密碼應被拒
+ * → by 空白應被拒（name_required）→ body 帶錯誤 pin 應被忽略仍成功（v2.4 記名制），
  * 最後清除 SELFTEST 的點貨與叫貨列。結果看 Logs：全過印 COUNT SELFTEST PASS。
  */
 function countSelfTest() {
@@ -299,7 +298,7 @@ function countSelfTest() {
   var today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
   var ok = true;
   function check(label, cond) { if (!cond) ok = false; Logger.log(label + ": " + (cond ? "OK" : "FAIL")); }
-  var base = { type: "count_save", pin: pin, store: "SELFTEST", date: today, zone: "後場", by: "SELFTEST",
+  var base = { type: "count_save", store: "SELFTEST", date: today, zone: "後場", by: "SELFTEST",
                rows: [{ vendor: "PM", item: "SELFTEST品項", onhand: 5 }] };
   Logger.log("count_save 5: " + JSON.stringify(post(base)));
   var s1 = buildCountSummary_("SELFTEST", today);
@@ -315,9 +314,13 @@ function countSelfTest() {
   var rej = post({ type: "order", viaSummary: true, pin: pin, store: "SELFTEST", vendor: "PM", vendorName: "邦記",
     orderedBy: "SELFTEST", items: [{ item: "SELFTEST品項", unit: "", qty: 1, price: null }], estTotal: 0 });
   check("viaSummary with shared pin rejected", rej.ok === false && rej.error === "manager_only");
-  var rej2 = post({ type: "count_save", pin: "000000", store: "SELFTEST", date: today, zone: "後場", by: "X",
+  var rej2 = post({ type: "count_save", store: "SELFTEST", date: today, zone: "後場", by: "",
     rows: [{ vendor: "PM", item: "SELFTEST品項", onhand: 1 }] });
-  check("count_save wrong pin rejected", rej2.ok === false);
+  check("count_save blank by rejected (name_required)", rej2.ok === false && rej2.error === "name_required");
+  var ign = post({ type: "count_save", pin: "000000", store: "SELFTEST", date: today, zone: "後場", by: "SELFTEST",
+    rows: [{ vendor: "PM", item: "SELFTEST品項2", onhand: 1 }] });
+  Logger.log("count_save with stray pin (ignored): " + JSON.stringify(ign));
+  check("count_save stray pin ignored, saved", ign.ok === true);
   /* 清除 SELFTEST 列（點貨紀錄與叫貨紀錄，由下往上刪） */
   [[COUNT_SHEET, COUNT_HEADERS, 0], [ORDER_SHEET, ORDER_HEADERS, 1]].forEach(function(cfg) {
     var sh = getSheet_(cfg[0], cfg[1]);
