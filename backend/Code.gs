@@ -1,5 +1,5 @@
 /**
- * HOJA 叫貨系統 — Google Apps Script 後台（v2.6，含總公司倉庫模組；v2.6：店長自訂清單排序——新增「排序設定」分頁、GET layout（免 pin）、POST layout_save（驗 pin：店長限自己店、admin 不限；整批覆寫該店排序，任一列不合法整批拒絕 bad_row），layoutSelfTest 比照 countSelfTest；v2.5：雙單位設計（一店先行）——par設定新增 orderUnit（叫貨單位）／perCase（每 1 叫貨單位＝幾點貨單位）兩欄（表尾第 6、7 欄，留空＝orderUnit 同 unit、perCase 視為 1）；GET par 與 count_summary 回傳 orderUnit／perCase，count_summary 每品項另附 suggestedQty（叫貨單位，＝ceil(max(0, par−合計現有)/perCase)）；par 更新接受 orderUnit／perCase 並逐列驗證（perCase 須為 ≥1 數字、orderUnit 非空，錯誤列拒絕並於回應 rejected 回報，未帶欄位的列保留原值）；viaSummary 送單驗證 qty 為非負整數；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
+ * HOJA 叫貨系統 — Google Apps Script 後台（v2.7，含總公司倉庫模組；v2.7：店長後台改品名／點貨單位——新增「品項覆寫」分頁、GET item_overrides（免 pin）、POST item_edit（驗 pin：店長限自己店、admin 不限；改名＝遷移：par設定／排序設定／點貨紀錄的品名一次改齊並 upsert 品項覆寫一列，改名鏈以最終有效覆寫為準，驗證不過整筆不動），itemEditSelfTest 比照辦理；v2.6：店長自訂清單排序——新增「排序設定」分頁、GET layout（免 pin）、POST layout_save（驗 pin：店長限自己店、admin 不限；整批覆寫該店排序，任一列不合法整批拒絕 bad_row），layoutSelfTest 比照 countSelfTest；v2.5：雙單位設計（一店先行）——par設定新增 orderUnit（叫貨單位）／perCase（每 1 叫貨單位＝幾點貨單位）兩欄（表尾第 6、7 欄，留空＝orderUnit 同 unit、perCase 視為 1）；GET par 與 count_summary 回傳 orderUnit／perCase，count_summary 每品項另附 suggestedQty（叫貨單位，＝ceil(max(0, par−合計現有)/perCase)）；par 更新接受 orderUnit／perCase 並逐列驗證（perCase 須為 ≥1 數字、orderUnit 非空，錯誤列拒絕並於回應 rejected 回報，未帶欄位的列保留原值）；viaSummary 送單驗證 qty 為非負整數；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
  * 搭配試算表「HOJA 叫貨資料庫」，工作表：
  *   「叫貨紀錄」：每次送出的叫貨單一列（時間戳、店別、廠商、叫貨人、品項 JSON、品項數、預估金額）
  *   「par設定」 ：每店每廠商每品項的基準庫存量（store, vendor, item, unit, par, orderUnit, perCase）；par 以點貨單位記，orderUnit/perCase 為雙單位換算（v2.5，留空＝不換算）
@@ -7,6 +7,7 @@
  *   「倉庫異動」：倉庫流水（time, type[期初|點貨校準|入庫|出貨], item, qty, store, by, note）
  *   「點貨紀錄」：一店分區點貨（store, date, zone, vendor, item, onhand, by, updatedAt）；同店同日同區同品項覆寫
  *   「排序設定」：店長自訂清單排序覆寫（store, name, block, countSeq, orderSeq）；name＝品項名（全店唯一），block＝daily／twice／single（僅後場品項可 daily↔twice），countSeq＝點貨塊內順序、orderSeq＝廠商群組內順序，留空＝該維度不覆寫；layout_save 整批覆寫該店全部列
+ *   「品項覆寫」：店長改名／改單位覆寫（store, origName, newName, newUnit）；origName＝頁面靜態目錄原名（一店一列），newName／newUnit＝目前有效顯示名與點貨單位；改名鏈（A→B→C）只留一列 A→C；頁面載入先套品項覆寫、再套排序覆寫
  *                 帳面庫存＝最近一次「期初／點貨校準」量 ＋ 其後入庫 − 其後出貨（依列序計算）。
  *                 分店向總公司叫貨＝叫貨紀錄裡 vendor="HQ" 的訂單；出貨確認時在 note 寫入
  *                 "orderRef:<submittedAt>|<store>|<orderedBy>"，wh_state 據此判定待出貨。
@@ -17,7 +18,7 @@
  *   3. 部署 → 管理部署 → 編輯 → 版本選「新版本」→ 部署（/exec 網址不變）。
  *   4. （選）執行 whSelfTest() 做倉庫模組自測：會用第一個有帳面量的品項跑
  *      入庫+3 → 整批入庫+2 → 出貨-1 → 點貨校準回原量，並自動刪除測試異動列、Log 出 PASS/FAIL。
- *   5. （選）執行 countSelfTest()／layoutSelfTest() 做點貨／排序模組自測（皆以 store="SELFTEST" 跑完自動清除，Log 出 PASS/FAIL）。
+ *   5. （選）執行 countSelfTest()／layoutSelfTest()／itemEditSelfTest() 做點貨／排序／品項覆寫模組自測（皆以 store="SELFTEST" 跑完自動清除，Log 出 PASS/FAIL）。
  *
  * 介面：
  *   GET  ?type=par&store=一店            → { ok:true, par:[...] }（免 pin）
@@ -41,6 +42,9 @@
  *   GET  ?type=layout&store=一店          → { ok:true, store, layout:[{name, block, countSeq, orderSeq}] }（免 pin；countSeq/orderSeq 留空回 null）
  *   POST {type:"layout_save", pin, store, items:[{name, block, countSeq, orderSeq}]}
  *                                        → 驗 pin（店長限自己店、admin 不限）；整批覆寫該店排序設定：先驗證全部列（name 必填；block 須為 daily/twice/single；countSeq/orderSeq 須為 ≥0 數字），任一列不合法整批拒絕（bad_row），全合法才刪該店舊列並寫入
+ *   GET  ?type=item_overrides&store=一店  → { ok:true, store, overrides:[{origName, newName, newUnit}] }（免 pin）
+ *   POST {type:"item_edit", pin, store, origName, newName, newUnit}
+ *                                        → 驗 pin（店長限自己店、admin 不限）；origName 須存在於該店 par設定（否則 not_found）、newName 不可與該店其他品項同名（name_conflict）、newName／newUnit 不可為空（missing_fields）；驗證全過才一次遷移 par設定（品名＋單位）、排序設定（品名）、點貨紀錄（品名，含歷史列）並 upsert 品項覆寫一列（改名鏈沿 newName 反查原列更新，origName 保持目錄原名）
  *   GET/POST 皆支援 ?callback= JSONP。
  */
 var ORDER_SHEET = "叫貨紀錄";
@@ -63,6 +67,9 @@ var COUNT_TEXT_COLS = [1, 7]; /* date / updatedAt 以純文字寫入 */
 var LAYOUT_SHEET = "排序設定";
 var LAYOUT_HEADERS = ["store", "name", "block", "countSeq", "orderSeq"];
 var LAYOUT_BLOCKS = ["daily", "twice", "single"]; /* block 合法值（v2.6） */
+
+var ITEMOV_SHEET = "品項覆寫";
+var ITEMOV_HEADERS = ["store", "origName", "newName", "newUnit"]; /* v2.7：origName＝目錄原名（key），newName／newUnit＝目前有效顯示名與點貨單位 */
 
 /* 每日結帳後端：店長個人 PIN 的權威來源（與店長後台共用同一套帳號） */
 var CLOSING_EXEC = "https://script.google.com/macros/s/AKfycbxO6lz_u4VRalfLfmGfIVCT5vTpPTKRIP2QYVaAsqe28KD_0vlWm0C0jO7fS-jrrGOCxQ/exec";
@@ -111,6 +118,7 @@ function setupSheet() {
   getSheet_(WH_MOVE_SHEET, WH_MOVE_HEADERS);
   getSheet_(COUNT_SHEET, COUNT_HEADERS);
   getSheet_(LAYOUT_SHEET, LAYOUT_HEADERS);
+  getSheet_(ITEMOV_SHEET, ITEMOV_HEADERS);
 }
 
 /**
@@ -545,6 +553,185 @@ function layoutSelfTest() {
   Logger.log(ok ? "LAYOUT SELFTEST PASS" : "LAYOUT SELFTEST FAIL");
 }
 
+/* ================= 品項覆寫／改名模組（v2.7） =================
+   品名是全系統的 key（par設定、點貨紀錄、排序設定皆以品名對應），改名必須是「遷移」不是「覆寫」：
+   handleItemEdit_ 先讀齊各表、在記憶體裡把驗證全部做完（全有全無：任一驗證不過整筆不動），才逐表寫入。
+   品項覆寫表以「目錄原名」為 key 留一列（origName → newName／newUnit），讓頁面靜態目錄即時顯示新名；
+   改名鏈（A→B→C）沿 newName 反查到原列更新之，最終只留一列 A→C（最終有效覆寫）。 */
+
+/* 讀品項覆寫（可篩 store） */
+function readItemOverrides_(store) {
+  var sh = getSheet_(ITEMOV_SHEET, ITEMOV_HEADERS);
+  var last = sh.getLastRow();
+  var out = [];
+  if (last > 1) {
+    var vals = sh.getRange(2, 1, last - 1, ITEMOV_HEADERS.length).getValues();
+    vals.forEach(function(r) {
+      if (store && String(r[0]) !== String(store)) return;
+      out.push({ origName: String(r[1]), newName: String(r[2]), newUnit: String(r[3]) });
+    });
+  }
+  return out;
+}
+
+/* 改名／改單位：驗 pin（店長限自己店、admin 不限）→ 驗證（存在性 not_found、同名衝突 name_conflict）
+   → 遷移 par設定（品名＋單位）／排序設定（品名）／點貨紀錄（品名，含歷史列）→ upsert 品項覆寫 */
+function handleItemEdit_(rec) {
+  var idn = verifyPin_(rec.pin);
+  if (!idn) return { ok: false, error: "auth" };
+  var store = String(rec.store || "");
+  var origName = String(rec.origName || "").trim();
+  var newName = String(rec.newName || "").trim();
+  var newUnit = String(rec.newUnit || "").trim();
+  if (!store || !origName || !newName || !newUnit) return { ok: false, error: "missing_fields" };
+  if (idn.role === "manager" && idn.store !== store) return { ok: false, error: "wrong_store" };
+
+  /* ---- 驗證階段（只讀不寫）：par設定裡 origName 須存在、newName 不可撞該店其他品項 ---- */
+  var psh = getSheet_(PAR_SHEET, PAR_HEADERS);
+  var parLast = psh.getLastRow();
+  var parVals = parLast > 1 ? psh.getRange(2, 1, parLast - 1, PAR_HEADERS.length).getValues() : [];
+  var parRowIdx = [];
+  var conflict = false;
+  parVals.forEach(function(r, i) {
+    if (String(r[0]) !== store) return;
+    if (String(r[2]) === origName) parRowIdx.push(i + 2);
+    else if (String(r[2]) === newName) conflict = true;
+  });
+  if (!parRowIdx.length) return { ok: false, error: "not_found" };
+  if (newName !== origName && conflict) return { ok: false, error: "name_conflict" };
+
+  var lsh = getSheet_(LAYOUT_SHEET, LAYOUT_HEADERS);
+  var layLast = lsh.getLastRow();
+  var layVals = layLast > 1 ? lsh.getRange(2, 1, layLast - 1, LAYOUT_HEADERS.length).getValues() : [];
+  var layRowIdx = [];
+  layVals.forEach(function(r, i) {
+    if (String(r[0]) === store && String(r[1]) === origName) layRowIdx.push(i + 2);
+  });
+
+  var csh = getSheet_(COUNT_SHEET, COUNT_HEADERS);
+  var cntLast = csh.getLastRow();
+  var cntVals = cntLast > 1 ? csh.getRange(2, 1, cntLast - 1, COUNT_HEADERS.length).getValues() : [];
+  var cntRowIdx = [];
+  cntVals.forEach(function(r, i) {
+    if (String(r[0]) === store && String(r[4]) === origName) cntRowIdx.push(i + 2);
+  });
+
+  var osh = getSheet_(ITEMOV_SHEET, ITEMOV_HEADERS);
+  var ovLast = osh.getLastRow();
+  var ovVals = ovLast > 1 ? osh.getRange(2, 1, ovLast - 1, ITEMOV_HEADERS.length).getValues() : [];
+  var ovChainIdx = 0, ovOrigIdx = 0;
+  ovVals.forEach(function(r, i) {
+    if (String(r[0]) !== store) return;
+    if (String(r[2]) === origName) ovChainIdx = i + 2;      /* 改名鏈：目前有效名（newName）就是 origName 的那一列 */
+    else if (String(r[1]) === origName) ovOrigIdx = i + 2;  /* 覆寫原名恰為 origName 的列（防禦性，次優先） */
+  });
+
+  /* ---- 寫入階段（驗證已全過才走到這裡） ---- */
+  parRowIdx.forEach(function(idx) {
+    psh.getRange(idx, 3).setValue(newName);
+    psh.getRange(idx, 4).setValue(newUnit);
+  });
+  layRowIdx.forEach(function(idx) { lsh.getRange(idx, 2).setValue(newName); });
+  cntRowIdx.forEach(function(idx) { csh.getRange(idx, 5).setValue(newName); });
+  var ovIdx = ovChainIdx || ovOrigIdx;
+  if (ovIdx) {
+    osh.getRange(ovIdx, 3).setValue(newName);
+    osh.getRange(ovIdx, 4).setValue(newUnit);
+  } else {
+    writeRow_(osh, ovLast + 1, [store, origName, newName, newUnit], []);
+  }
+  return { ok: true, store: store, origName: origName, newName: newName, newUnit: newUnit,
+           migrated: { par: parRowIdx.length, layout: layRowIdx.length, counts: cntRowIdx.length } };
+}
+
+/**
+ * 品項覆寫模組自測（在 Apps Script 編輯器手動執行）：以 store="SELFTEST" 跑
+ * 建 par 兩品項＋排序一列＋點貨一列 → 改名+改單位 → 核對 par／排序／點貨彙總三處已遷移
+ * → GET item_overrides 讀回 → 再改名（改名鏈 A→B→C：覆寫仍只一列、origName 不變）
+ * → 改名撞另一品項應拒絕（name_conflict）且資料不動 → 不存在品項應拒絕（not_found）
+ * → 錯誤 pin 應拒絕（auth），最後清除 SELFTEST 列（par／排序／點貨／品項覆寫）。
+ * 結果看 Logs：全過印 ITEMEDIT SELFTEST PASS。
+ */
+function itemEditSelfTest() {
+  var pin = PropertiesService.getScriptProperties().getProperty("ORDER_PIN");
+  if (!pin) throw new Error("ORDER_PIN 未設定");
+  function post(obj) {
+    var out = doPost({ postData: { contents: JSON.stringify(obj) } });
+    return JSON.parse(out.getContent());
+  }
+  function getOv(store) {
+    var out = doGet({ parameter: { type: "item_overrides", store: store } });
+    return JSON.parse(out.getContent());
+  }
+  var tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  var today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+  var ok = true;
+  function check(label, cond) { if (!cond) ok = false; Logger.log(label + ": " + (cond ? "OK" : "FAIL")); }
+  function parOf(name) {
+    var found = null;
+    readPar_("SELFTEST").forEach(function(p) { if (String(p.item) === name) found = p; });
+    return found;
+  }
+  Logger.log("par setup: " + JSON.stringify(post({ type: "par", pin: pin, store: "SELFTEST", rows: [
+    { vendor: "PM", item: "SELFTEST甲", unit: "包", par: 10 },
+    { vendor: "PM", item: "SELFTEST乙", unit: "罐", par: 5 } ] })));
+  Logger.log("layout setup: " + JSON.stringify(post({ type: "layout_save", pin: pin, store: "SELFTEST", items: [
+    { name: "SELFTEST甲", block: "daily", countSeq: 1, orderSeq: 1 } ] })));
+  Logger.log("count setup: " + JSON.stringify(post({ type: "count_save", store: "SELFTEST", date: today,
+    zone: "後場", by: "SELFTEST", rows: [{ vendor: "PM", item: "SELFTEST甲", onhand: 7 }] })));
+  var e1 = post({ type: "item_edit", pin: pin, store: "SELFTEST",
+    origName: "SELFTEST甲", newName: "SELFTEST甲改", newUnit: "箱" });
+  Logger.log("item_edit 1 (rename+unit): " + JSON.stringify(e1));
+  check("edit1 ok", e1.ok === true);
+  check("par migrated (new name + unit 箱)", !!parOf("SELFTEST甲改") && String(parOf("SELFTEST甲改").unit) === "箱");
+  check("par old name gone", !parOf("SELFTEST甲"));
+  var lay1 = readLayout_("SELFTEST");
+  check("layout migrated", lay1.length === 1 && lay1[0].name === "SELFTEST甲改");
+  var sum1 = buildCountSummary_("SELFTEST", today);
+  check("counts migrated (summary item 甲改, total 7)", sum1.counts.length === 1
+    && sum1.counts[0].item === "SELFTEST甲改" && sum1.counts[0].total === 7);
+  var ov1 = getOv("SELFTEST");
+  check("override row (orig 甲 → 甲改/箱)", ov1.ok === true && ov1.overrides.length === 1
+    && ov1.overrides[0].origName === "SELFTEST甲" && ov1.overrides[0].newName === "SELFTEST甲改"
+    && ov1.overrides[0].newUnit === "箱");
+  var e2 = post({ type: "item_edit", pin: pin, store: "SELFTEST",
+    origName: "SELFTEST甲改", newName: "SELFTEST甲改二", newUnit: "盒" });
+  Logger.log("item_edit 2 (chain): " + JSON.stringify(e2));
+  check("edit2 ok", e2.ok === true);
+  var ov2 = getOv("SELFTEST");
+  check("chain override single row (orig 甲 → 甲改二/盒)", ov2.overrides.length === 1
+    && ov2.overrides[0].origName === "SELFTEST甲" && ov2.overrides[0].newName === "SELFTEST甲改二"
+    && ov2.overrides[0].newUnit === "盒");
+  check("chain par (甲改二/盒)", !!parOf("SELFTEST甲改二") && String(parOf("SELFTEST甲改二").unit) === "盒");
+  var e3 = post({ type: "item_edit", pin: pin, store: "SELFTEST",
+    origName: "SELFTEST甲改二", newName: "SELFTEST乙", newUnit: "盒" });
+  Logger.log("item_edit conflict: " + JSON.stringify(e3));
+  check("conflict rejected (name_conflict)", e3.ok === false && e3.error === "name_conflict");
+  check("conflict wrote nothing", !!parOf("SELFTEST甲改二") && !!parOf("SELFTEST乙"));
+  var e4 = post({ type: "item_edit", pin: pin, store: "SELFTEST",
+    origName: "SELFTEST不存在", newName: "SELFTEST新", newUnit: "包" });
+  Logger.log("item_edit not found: " + JSON.stringify(e4));
+  check("missing item rejected (not_found)", e4.ok === false && e4.error === "not_found");
+  var e5 = post({ type: "item_edit", pin: "000000", store: "SELFTEST",
+    origName: "SELFTEST甲改二", newName: "SELFTEST甲改三", newUnit: "盒" });
+  Logger.log("item_edit bad pin: " + JSON.stringify(e5));
+  check("bad pin rejected (auth)", e5.ok === false && e5.error === "auth");
+  /* 清除 SELFTEST 列（par／排序／點貨／品項覆寫，四表 store 皆在第 1 欄，由下往上刪） */
+  [[PAR_SHEET, PAR_HEADERS], [LAYOUT_SHEET, LAYOUT_HEADERS], [COUNT_SHEET, COUNT_HEADERS], [ITEMOV_SHEET, ITEMOV_HEADERS]].forEach(function(cfg) {
+    var sh = getSheet_(cfg[0], cfg[1]);
+    var last = sh.getLastRow();
+    if (last > 1) {
+      var col = sh.getRange(2, 1, last - 1, 1).getValues();
+      for (var r = col.length - 1; r >= 0; r--) {
+        if (String(col[r][0]) === "SELFTEST") sh.deleteRow(r + 2);
+      }
+    }
+  });
+  var ov3 = getOv("SELFTEST");
+  check("cleanup empty", ov3.ok === true && ov3.overrides.length === 0 && !parOf("SELFTEST甲改二"));
+  Logger.log(ok ? "ITEMEDIT SELFTEST PASS" : "ITEMEDIT SELFTEST FAIL");
+}
+
 /* ================= 總公司倉庫模組 ================= */
 
 function whNum_(v) {
@@ -812,6 +999,11 @@ function doGet(e) {
     if (!p.store) return jsonOut_({ ok: false, error: "missing_fields" }, e);
     return jsonOut_({ ok: true, store: p.store, layout: readLayout_(p.store) }, e);
   }
+  if (p.type === "item_overrides") {
+    /* v2.7：品項覆寫唯讀、免 pin（比照 layout 讀法）；頁面載入先套品項覆寫、再套排序覆寫 */
+    if (!p.store) return jsonOut_({ ok: false, error: "missing_fields" }, e);
+    return jsonOut_({ ok: true, store: p.store, overrides: readItemOverrides_(p.store) }, e);
+  }
   var idn = verifyPin_(p.pin);
   /* 店長只能解鎖自己店的頁面：有帶 store 且與帳號店別不符 → 不授權 */
   if (idn && idn.role === "manager" && p.store && idn.store !== p.store) idn = null;
@@ -927,6 +1119,9 @@ function doPost(e) {
   }
   if (rec.type === "layout_save") {
     return jsonOut_(handleLayoutSave_(rec), e);
+  }
+  if (rec.type === "item_edit") {
+    return jsonOut_(handleItemEdit_(rec), e);
   }
   return jsonOut_({ ok: false, error: "unknown_type" }, e);
 }
