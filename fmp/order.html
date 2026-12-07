@@ -108,12 +108,6 @@
   @media (min-width:900px){ .wrap{max-width:860px;} .sumbar .inner{max-width:860px;} }
 .catrow{margin:10px 0 2px; padding:4px 8px; background:#d9e4f2; color:#33506e; font-weight:700; font-size:13px; border-radius:6px;}
 
-  .hqrow{display:grid; grid-template-columns:minmax(0,1fr) 84px; gap:8px; align-items:center; padding:9px 0; border-bottom:1px dashed var(--line);}
-  .hqrow:last-child{border-bottom:none;}
-  .hqrow .nm{font-size:15px; font-weight:600; min-width:0;}
-  .hqrow .nm small{display:block; color:var(--muted); font-weight:500; font-size:12px;}
-  .hqrow input{padding:9px 4px; font-size:16px;}
-  body.count-mode #hqCard{display:none;}
 
   .vhead{margin:14px 0 2px; font-weight:800; color:var(--accent-dark); font-size:15.5px;}
   .vhead small{color:var(--muted); font-weight:500;}
@@ -162,13 +156,6 @@
       <div class="flag" id="saveFlag"></div>
     </div>
 
-    <div class="card" id="hqCard">
-      <h2>🏢 <span data-i18n="hqTitle">總公司倉庫</span></h2>
-      <p class="hint" data-i18n="hqHint">向總公司叫貨：填數量後按送出，單子會直接進總公司倉庫的待出貨清單。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。</p>
-      <div id="hqList"></div>
-      <button class="btn" id="hqSubmit" data-i18n="hqSubmit">送出總公司叫貨單</button>
-      <div class="flag" id="hqFlag"></div>
-    </div>
   </div>
 
   <div class="view" id="viewMgr">
@@ -268,8 +255,7 @@ var I18N = {
     reload:"重新整理", orderedBadge:"已叫貨", enough:"已足量", tbdNote:"廠商待確認（待 Erica／Bill 確認），可看點貨量、不可送單",
     sendOrder:"送出訂單", noCounts:"這天還沒有任何點貨紀錄", sumFail:"彙總載入失敗，請重試", adminViewOnly:"管理密碼僅供檢視；彙總送單請用店長個人密碼登入",
     ouL:"叫貨單位", pcL:"每箱數量", shortL:"缺", afterL:"叫後約", parRejL:"項換算設定被拒絕",
-    sending:"送出中…", needLines:"沒有叫量大於 0 的品項",
-    hqTitle:"總公司倉庫", hqHint:"向總公司叫貨：填數量後按送出，單子會直接進總公司倉庫的待出貨清單。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。", hqSubmit:"送出總公司叫貨單", hqStock:"倉庫帳面", hqSent:"已送出，總公司會備貨 ✓", hqNeed:"還沒有填數量：先在總公司倉庫區填要叫的數量", hqSending:"送出中…" },
+    sending:"送出中…", needLines:"沒有叫量大於 0 的品項", },
   en: { pageName:"Hoja FMP Ordering System", title:"Stock Count", subtitle:"Each station counts first — the manager places one combined order", tabCount:"📋 Count", tabMgrFull:"🔐 Manager",
     whoCount:"Counted by", whoPh:"Your name (required)", pinPh:"PIN",
     pickZone:"Choose your station", pickZoneHint:"Enter on-hand qty for your station only and tap Save Count — the manager combines all stations into one order per vendor.",
@@ -289,8 +275,7 @@ var I18N = {
     reload:"Reload", orderedBadge:"Ordered", enough:"Enough in stock", tbdNote:"Vendor to be confirmed (pending Erica / Bill) — counts visible, ordering disabled",
     sendOrder:"Submit order", noCounts:"No counts recorded for this date yet", sumFail:"Failed to load the summary — please retry", adminViewOnly:"The shared password is view-only here — sign in with a manager personal PIN to submit combined orders",
     ouL:"Order unit", pcL:"Per case", shortL:"Short", afterL:"After order ≈", parRejL:"conversion setting(s) rejected",
-    sending:"Sending…", needLines:"No items with order qty above 0",
-    hqTitle:"HQ Warehouse", hqHint:"Order from the head-office warehouse: enter quantities and submit — the order goes straight to the warehouse pick list. The warehouse book stock is shown under each item when available.", hqSubmit:"Submit HQ warehouse order", hqStock:"Warehouse stock", hqSent:"Submitted — HQ will prepare the goods ✓", hqNeed:"No quantities yet — enter quantities in the HQ Warehouse section first", hqSending:"Sending…" }
+    sending:"Sending…", needLines:"No items with order qty above 0", }
 };
 var lang = lsGet("hoja-order-lang") || "zh";
 function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.zh[k] || k; }
@@ -300,7 +285,6 @@ function applyLang(){
   document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
   document.getElementById("langBtn").textContent = (lang === "zh") ? "EN" : "中文";
   renderCount();
-  if (typeof renderHQ === "function") renderHQ();
   if (lastSummary) renderSummary(lastSummary);
 }
 document.getElementById("langBtn").addEventListener("click", function(){
@@ -480,62 +464,6 @@ $("saveCountBtn").addEventListener("click", function(){
   });
 });
 
-/* ---------- 總公司倉庫叫貨（vendor=HQ；單子進 Larry 待出貨清單） ---------- */
-var HQ_ITEMS = [{"item": "手工紅麵線 – Handmade Red Noodles 一箱 (6包 每包3kg)", "short": "紅麵線", "unit": "箱"}, {"item": "Niyou Bonlto Powder 柴魚粉 一箱 1800g", "short": "柴魚粉", "unit": "箱"}, {"item": "麵線勾兌調理粉一箱4包", "short": "勾兌粉", "unit": "箱"}, {"item": "Tofu pudding powder 一心豆花粉 80g/150包", "short": "豆花粉", "unit": "箱"}, {"item": "Canned red beans. 6cans/box", "short": "紅豆罐頭", "unit": "箱"}, {"item": "Canned mung beans 6cans/box", "short": "綠豆罐頭", "unit": "箱"}, {"item": "Canned Taro 6cans/box", "short": "芋頭罐頭", "unit": "箱"}, {"item": "Canned Peanuts 6cans/box", "short": "花生罐頭", "unit": "箱"}, {"item": "Canned Job's Tears 6cans/box", "short": "薏仁罐頭", "unit": "箱"}, {"item": "Canned Kidney Beans 6cans/box", "short": "紅花豆罐頭", "unit": "箱"}, {"item": "5800牡丹大碗公 (5800 Peony Bowl)50個", "short": "大碗公", "unit": "箱"}, {"item": "5310牡丹小碗公 (5310 Peony Bowl)60個", "short": "小碗公", "unit": "箱"}, {"item": "430中台匙 (430 Chinese Spoon)/120支", "short": "鐵湯匙", "unit": "支"}, {"item": "Winter melon sugar 冬瓜磚 一箱20塊", "short": "冬瓜磚", "unit": "箱"}, {"item": "Fried Shallot Crisps 油蔥酥 一箱 16包", "short": "油蔥酥", "unit": "箱"}, {"item": "Chopstick 吉祥筷100包", "short": "吉祥筷", "unit": "箱"}];
-/* 一店 HQ 區只留罐頭類（Bill 2026-12-07 回饋）；其餘品項不在此區顯示、也不送出。
-   判斷用顯示名（short）或全名含「罐頭」；陣列索引不變，草稿對位不受影響。 */
-function hqVisible(it){ var s = (it.short || "") + (it.item || ""); return s.indexOf("罐頭") >= 0 || s.indexOf("豆花粉") >= 0 || s.indexOf("冬瓜磚") >= 0; }
-var HQ_DRAFT_KEY = "hoja-order-hq-" + STORE_KEY;
-var hqBook = {};
-var hqQty = {};
-try{ hqQty = JSON.parse(lsGet(HQ_DRAFT_KEY) || "{}") || {}; }catch(e){ hqQty = {}; }
-function hqFmt(n){ return String(Math.round(Number(n) * 100) / 100); }
-function renderHQ(){
-  var box = $("hqList"); if (!box) return;
-  box.innerHTML = HQ_ITEMS.map(function(it, i){
-    if (!hqVisible(it)) return "";
-    var has = (it.item in hqBook);
-    var small = esc(it.item) + (it.unit ? " · " + esc(it.unit) : "")
-      + (has ? " · " + t("hqStock") + " " + hqFmt(hqBook[it.item]) : "");
-    return '<div class="hqrow"><div class="nm">' + esc(it.short || it.item) + "<small>" + small + "</small></div>"
-      + '<input type="number" min="0" step="any" inputmode="decimal" data-hq="' + i + '" value="'
-      + esc(hqQty[i] === undefined ? "" : hqQty[i]) + '" placeholder="數量"></div>';
-  }).join("");
-  box.querySelectorAll("[data-hq]").forEach(function(inp){
-    inp.addEventListener("input", function(){
-      var i = inp.getAttribute("data-hq");
-      if (inp.value === "") delete hqQty[i]; else hqQty[i] = inp.value;
-      lsSet(HQ_DRAFT_KEY, JSON.stringify(hqQty));
-    });
-  });
-}
-function loadHQStock(){
-  if (!EXEC_URL || EXEC_URL.indexOf("%%") === 0) return;
-  getJSON(EXEC_URL + "?type=wh_state").then(function(j){
-    if (!j || !j.ok || !j.items) return;
-    j.items.forEach(function(it){ if (it.book !== null && it.book !== undefined) hqBook[it.item] = it.book; });
-    renderHQ();
-  }).catch(function(){});
-}
-$("hqSubmit").addEventListener("click", function(){
-  if (!state.countBy.trim()){ flag("whoFlag", t("needWho"), "bad"); $("countBy").focus(); window.scrollTo(0, 0); return; }
-  var lines = [];
-  HQ_ITEMS.forEach(function(it, i){
-    if (!hqVisible(it)) return;
-    var q = parseFloat(hqQty[i]);
-    if (!isNaN(q) && q > 0) lines.push({ item: it.item, unit: it.unit || "", qty: q, price: null });
-  });
-  if (!lines.length){ flag("hqFlag", t("hqNeed"), "warn"); return; }
-  flag("hqFlag", t("hqSending"), "warn");
-  postJSON({ type: "order", store: STORE, vendor: "HQ", vendorName: "總公司倉庫",
-    orderedBy: state.countBy.trim(), items: lines, estTotal: 0 }).then(function(j){
-    if (!j || !j.ok) throw new Error("bad");
-    flag("hqFlag", t("hqSent"), "ok");
-    toast(t("hqSent"));
-    hqQty = {}; lsSet(HQ_DRAFT_KEY, "{}"); renderHQ();
-  }).catch(function(){ flag("hqFlag", t("sendFail"), "bad"); });
-});
-loadHQStock();
 
 /* ---------- 分頁 ---------- */
 var inMgr = false;
