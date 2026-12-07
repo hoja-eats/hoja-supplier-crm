@@ -484,7 +484,7 @@ $("saveCountBtn").addEventListener("click", function(){
 var HQ_ITEMS = [{"item": "手工紅麵線 – Handmade Red Noodles 一箱 (6包 每包3kg)", "short": "紅麵線", "unit": "箱"}, {"item": "Niyou Bonlto Powder 柴魚粉 一箱 1800g", "short": "柴魚粉", "unit": "箱"}, {"item": "麵線勾兌調理粉一箱4包", "short": "勾兌粉", "unit": "箱"}, {"item": "Tofu pudding powder 一心豆花粉 80g/150包", "short": "豆花粉", "unit": "箱"}, {"item": "Canned red beans. 6cans/box", "short": "紅豆罐頭", "unit": "箱"}, {"item": "Canned mung beans 6cans/box", "short": "綠豆罐頭", "unit": "箱"}, {"item": "Canned Taro 6cans/box", "short": "芋頭罐頭", "unit": "箱"}, {"item": "Canned Peanuts 6cans/box", "short": "花生罐頭", "unit": "箱"}, {"item": "Canned Job's Tears 6cans/box", "short": "薏仁罐頭", "unit": "箱"}, {"item": "Canned Kidney Beans 6cans/box", "short": "紅花豆罐頭", "unit": "箱"}, {"item": "5800牡丹大碗公 (5800 Peony Bowl)50個", "short": "大碗公", "unit": "箱"}, {"item": "5310牡丹小碗公 (5310 Peony Bowl)60個", "short": "小碗公", "unit": "箱"}, {"item": "430中台匙 (430 Chinese Spoon)/120支", "short": "鐵湯匙", "unit": "支"}, {"item": "Winter melon sugar 冬瓜磚 一箱20塊", "short": "冬瓜磚", "unit": "箱"}, {"item": "Fried Shallot Crisps 油蔥酥 一箱 16包", "short": "油蔥酥", "unit": "箱"}, {"item": "Chopstick 吉祥筷100包", "short": "吉祥筷", "unit": "箱"}];
 /* 一店 HQ 區只留罐頭類（Bill 2026-12-07 回饋）；其餘品項不在此區顯示、也不送出。
    判斷用顯示名（short）或全名含「罐頭」；陣列索引不變，草稿對位不受影響。 */
-function hqVisible(it){ return ((it.short || "") + (it.item || "")).indexOf("罐頭") >= 0; }
+function hqVisible(it){ var s = (it.short || "") + (it.item || ""); return s.indexOf("罐頭") >= 0 || s.indexOf("豆花粉") >= 0 || s.indexOf("冬瓜磚") >= 0; }
 var HQ_DRAFT_KEY = "hoja-order-hq-" + STORE_KEY;
 var hqBook = {};
 var hqQty = {};
