@@ -123,6 +123,21 @@
   .enough{grid-column:3; color:var(--ok); font-size:12px; font-weight:700; text-align:center; margin-top:-4px;}
   .sumvend{border-top:1px solid var(--line); padding-top:4px; margin-top:8px;}
   .sumvend.isord{opacity:.75;}
+  .lrow{display:grid; grid-template-columns:minmax(0,1fr) 52px 52px; gap:8px; align-items:center; padding:7px 0; border-bottom:1px dashed var(--line);}
+  .lrow:last-child{border-bottom:none;}
+  .lrow.hasblk{grid-template-columns:minmax(0,1fr) 52px 52px 100px;}
+  .lrow .nm{font-size:15px; font-weight:600; min-width:0;}
+  .lrow .nm small{display:block; color:var(--muted); font-weight:500; font-size:12px;}
+  .mvbtn{min-height:48px; border:1.5px solid var(--line); background:#fff; border-radius:10px; font-size:17px; font-weight:700; color:var(--accent-dark); cursor:pointer; padding:8px 0;}
+  .mvbtn:active{background:var(--accent-soft);}
+  .mvbtn:disabled{opacity:.32; cursor:default;}
+  .mvbtn.wide{font-size:13.5px;}
+  .editbtn{margin-top:5px; border:1.5px solid var(--line); background:#fff; color:var(--accent-dark);
+    border-radius:8px; font-size:12.5px; font-weight:700; padding:5px 10px; cursor:pointer;}
+  .editbtn:active{background:var(--accent-soft);}
+  .ieform{grid-column:1 / -1; background:var(--accent-soft); border-radius:10px; padding:10px 12px; margin:2px 0 8px;}
+  .ieform .warnline{display:none; color:var(--warn); font-size:13px; font-weight:700; margin:0 0 8px;}
+  .ieform .warnline.on{display:block;}
   input[type="date"]{width:100%; padding:11px 12px; border:1.5px solid var(--line); border-radius:10px; font-size:16.5px; background:#fff; color:var(--ink); outline:none; -webkit-appearance:none; appearance:none; min-width:0; min-height:50px;}
 
 </style>
@@ -186,6 +201,17 @@
         <div id="parList"></div>
         <button class="btn" id="parSaveBtn" data-i18n="savePar">儲存 par</button>
         <div class="flag" id="parFlag"></div>
+      </div>
+      <div class="card" id="layoutCard">
+        <h2 data-i18n="layoutTitle">🗂️ 清單排序</h2>
+        <p class="hint" data-i18n="layoutHint">調整點貨清單與叫貨清單的品項順序；儲存後存在雲端，所有裝置下次開啟即生效。</p>
+        <div class="seg" style="margin-top:4px;">
+          <button id="layModeCount" class="on" data-i18n="layModeCount">點貨清單</button>
+          <button id="layModeOrder" data-i18n="layModeOrder">叫貨清單</button>
+        </div>
+        <div id="layoutList" style="margin-top:10px;"></div>
+        <button class="btn" id="layoutSaveBtn" data-i18n="saveLayout">儲存排序</button>
+        <div class="flag" id="layoutFlag"></div>
       </div>
     </div>
   </div>
@@ -255,7 +281,15 @@ var I18N = {
     reload:"重新整理", orderedBadge:"已叫貨", enough:"已足量", tbdNote:"廠商待確認（待 Erica／Bill 確認），可看點貨量、不可送單",
     sendOrder:"送出訂單", noCounts:"這天還沒有任何點貨紀錄", sumFail:"彙總載入失敗，請重試", adminViewOnly:"管理密碼僅供檢視；彙總送單請用店長個人密碼登入",
     ouL:"叫貨單位", pcL:"每箱數量", shortL:"缺", afterL:"叫後約", parRejL:"項換算設定被拒絕",
-    sending:"送出中…", needLines:"沒有叫量大於 0 的品項", },
+    sending:"送出中…", needLines:"沒有叫量大於 0 的品項",
+    layoutTitle:"🗂️ 清單排序", layoutHint:"調整點貨清單與叫貨清單的品項順序；儲存後存在雲端，所有裝置下次開啟即生效。",
+    layModeCount:"點貨清單", layModeOrder:"叫貨清單", saveLayout:"儲存排序",
+    layoutSaved:"排序已儲存 ✓", layoutSaveFail:"排序儲存失敗，請重試",
+    toDaily:"移到每天", toTwice:"移到一週兩次",
+    editNameUnit:"✏️ 改名/單位", newNameL:"新品名", newUnitL:"新單位（點貨單位）",
+    unitWarn:"⚠️ 單位改了，基準量與現有數字的意義會跟著變，請確認基準量。",
+    applyEdit:"確認修改", cancelL:"取消", renameOk:"品名／單位已更新 ✓", renameFail:"改名失敗，請重試",
+    nameConflict:"已有同名品項，換個名稱再試", notFoundL:"找不到這個品項，請重新整理後再試", },
   en: { pageName:"Hoja FMP Ordering System", title:"Stock Count", subtitle:"Each station counts first — the manager places one combined order", tabCount:"📋 Count", tabMgrFull:"🔐 Manager",
     whoCount:"Counted by", whoPh:"Your name (required)", pinPh:"PIN",
     pickZone:"Choose your station", pickZoneHint:"Enter on-hand qty for your station only and tap Save Count — the manager combines all stations into one order per vendor.",
@@ -275,7 +309,15 @@ var I18N = {
     reload:"Reload", orderedBadge:"Ordered", enough:"Enough in stock", tbdNote:"Vendor to be confirmed (pending Erica / Bill) — counts visible, ordering disabled",
     sendOrder:"Submit order", noCounts:"No counts recorded for this date yet", sumFail:"Failed to load the summary — please retry", adminViewOnly:"The shared password is view-only here — sign in with a manager personal PIN to submit combined orders",
     ouL:"Order unit", pcL:"Per case", shortL:"Short", afterL:"After order ≈", parRejL:"conversion setting(s) rejected",
-    sending:"Sending…", needLines:"No items with order qty above 0", }
+    sending:"Sending…", needLines:"No items with order qty above 0",
+    layoutTitle:"🗂️ List order", layoutHint:"Reorder the count list and the order list — the saved order is stored in the cloud and applies on every device next time the page opens.",
+    layModeCount:"Count list", layModeOrder:"Order list", saveLayout:"Save order",
+    layoutSaved:"Order saved ✓", layoutSaveFail:"Failed to save the order — please retry",
+    toDaily:"Move to Daily", toTwice:"Move to Twice Weekly",
+    editNameUnit:"✏️ Rename / unit", newNameL:"New name", newUnitL:"New unit (count unit)",
+    unitWarn:"⚠️ Changing the unit changes what par and on-hand numbers mean — please double-check par.",
+    applyEdit:"Apply", cancelL:"Cancel", renameOk:"Name / unit updated ✓", renameFail:"Rename failed — please retry",
+    nameConflict:"Another item already uses that name", notFoundL:"Item not found — please reload and retry", }
 };
 var lang = lsGet("hoja-order-lang") || "zh";
 function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.zh[k] || k; }
@@ -286,6 +328,7 @@ function applyLang(){
   document.getElementById("langBtn").textContent = (lang === "zh") ? "EN" : "中文";
   renderCount();
   if (lastSummary) renderSummary(lastSummary);
+  if (typeof renderLayoutEditor === "function" && (layCount || layOrder)) renderLayoutEditor();
 }
 document.getElementById("langBtn").addEventListener("click", function(){
   lang = (lang === "zh") ? "en" : "zh"; lsSet("hoja-order-lang", lang); applyLang();
@@ -356,8 +399,64 @@ function blockItems(blk){
       out.push({ v: v, it: it });
     });
   });
-  out.sort(function(a, b){ return (a.it.seq || 9999) - (b.it.seq || 9999); });
+  /* v2.6：店長排序覆寫（_cseq）優先於目錄 seq；同鍵或無覆寫時以 seq 為準（行為與改版前一致） */
+  out.sort(function(a, b){
+    var ka = (a.it._cseq != null) ? a.it._cseq : (a.it.seq || 9999);
+    var kb = (b.it._cseq != null) ? b.it._cseq : (b.it.seq || 9999);
+    return (ka - kb) || ((a.it.seq || 9999) - (b.it.seq || 9999));
+  });
   return out;
+}
+/* ---------- 品項覆寫（v2.7，後端「品項覆寫」） ----------
+   目錄是靜態內嵌的；店長在後台改名／改單位後，後端把 par／排序／點貨紀錄的品名一併遷移，
+   並在「品項覆寫」留一列（origName＝目錄原名 → newName／newUnit）。
+   套用時先把品項還原為目錄原名／原單位（_catName／_catUnit，只記第一次），再套覆寫，
+   所以重複套用、改名鏈（A→B→C 只剩一列 A→C）都正確；覆寫的 origName 不在目錄 → 自動忽略。
+   載入順序：品項覆寫 → 排序覆寫（排序以後端遷移後的新名為 key）→ par 同步（同樣以新名對應）。 */
+var itemOverrides = null;
+function applyItemOverrides(rows){
+  var map = {};
+  (rows || []).forEach(function(r){ if (r && r.origName) map[String(r.origName)] = r; });
+  (STORE_DATA.vendors || []).forEach(function(v){
+    v.items.forEach(function(it){
+      if (it._catName === undefined){ it._catName = it.item; it._catUnit = it.unit || ""; }
+      it.item = it._catName; it.unit = it._catUnit;
+      var ov = map[it._catName]; if (!ov) return;
+      if (ov.newName) it.item = String(ov.newName);
+      if (ov.newUnit) it.unit = String(ov.newUnit);
+    });
+  });
+}
+function loadItemOverrides(){
+  if (!EXEC_URL || EXEC_URL.indexOf("%%") === 0) return Promise.resolve();
+  return getJSON(EXEC_URL + "?type=item_overrides&store=" + encodeURIComponent(STORE)).then(function(j){
+    if (!j || !j.ok || !j.overrides) return;
+    itemOverrides = j.overrides;
+    applyItemOverrides(j.overrides);
+    renderCount();
+    if (lastSummary) renderSummary(lastSummary);
+  }).catch(function(){});
+}
+/* ---------- 清單排序覆寫（v2.6，後端「排序設定」） ----------
+   覆寫以品項名為 key（全店唯一）；套用前先還原目錄預設 block（_defBlock），
+   再套 block（僅後場 daily↔twice）／_cseq（點貨塊內序）／_oseq（廠商群組內序）。
+   覆寫了目錄裡不存在的品項名稱會自動忽略（只遍歷目錄品項查表，不會報錯）。 */
+var layoutOverrides = null;
+function applyLayoutOverrides(rows){
+  if (!rows || !rows.length) return;
+  var map = {};
+  rows.forEach(function(r){ if (r && r.name) map[String(r.name)] = r; });
+  (STORE_DATA.vendors || []).forEach(function(v){
+    v.items.forEach(function(it){
+      if (it._defBlock === undefined) it._defBlock = it.block;
+      it.block = it._defBlock; it._cseq = null; it._oseq = null;
+      var ov = map[it.item]; if (!ov) return;
+      var z = it.zone || "後場";
+      if (z === "後場" && (ov.block === "daily" || ov.block === "twice")) it.block = ov.block;
+      var cs = parseFloat(ov.countSeq); if (!isNaN(cs)) it._cseq = cs;
+      var os = parseFloat(ov.orderSeq); if (!isNaN(os)) it._oseq = os;
+    });
+  });
 }
 var DRAFT_KEY = "hoja-order-draft-" + STORE_KEY;
 var state = { zone: "後場", block: "後場|daily", onhand: {}, countBy: "" };
@@ -490,6 +589,9 @@ $("pinBtn").addEventListener("click", function(){
     flag("pinFlag", ""); mgrPin = pin;
     mgrRole = (j.who && j.who.role) || "";
     $("pinCard").style.display = "none"; $("mgrArea").style.display = "block";
+    /* v2.6：清單排序店長個人 PIN 與 admin（管理密碼）皆可見可改；未登入不顯示 */
+    $("layoutCard").style.display = (mgrRole === "manager" || mgrRole === "admin") ? "" : "none";
+    if (mgrRole === "manager" || mgrRole === "admin") buildLayoutEditor();
     $("sumDate").value = torontoToday();
     renderOrders(j.orders || []); renderParEdit(); loadSummary();
   }).catch(function(){ flag("pinFlag", t("pinBad"), "bad"); });
@@ -532,6 +634,16 @@ function renderSummary(j){
   (STORE_DATA.vendors || []).forEach(function(v){
     var vc = vkey(v);
     var list = byVendor[vc]; if (!list || !list.length) return;
+    /* v2.6：廠商群組內以店長排序覆寫（orderSeq）排序；無覆寫的品項維持既有順序（穩定排序，有覆寫者優先） */
+    list = list.map(function(c, idx){ return { c: c, idx: idx }; }).sort(function(a, b){
+      var ia = itemOf(vc, a.c.item), ib = itemOf(vc, b.c.item);
+      var oa = (ia && ia._oseq != null) ? ia._oseq : null;
+      var ob = (ib && ib._oseq != null) ? ib._oseq : null;
+      if (oa != null && ob != null) return (oa - ob) || (a.idx - b.idx);
+      if (oa != null) return -1;
+      if (ob != null) return 1;
+      return a.idx - b.idx;
+    }).map(function(d){ return d.c; });
     var ord = ordered[vc];
     var isTbd = (vc === "TBD");
     html += '<div class="sumvend' + (ord ? " isord" : "") + '"><div class="vhead">' + esc(v.name)
@@ -667,7 +779,12 @@ function renderParEdit(){
       var k = vkey(v) + "|" + it.item;
       /* v2.5：每列多兩欄——叫貨單位（文字）、每箱數量 perCase（數字）；標題/placeholder 走 i18n */
       html += '<div class="irow" style="grid-template-columns:minmax(0,1fr) 74px 84px 70px;">'
-        + '<div class="nm">' + esc(it.item) + "<small>" + esc(it.unit || "") + "</small></div>"
+        + '<div class="nm">' + esc(it.item) + "<small>" + esc(it.unit || "") + "</small>"
+        + ((mgrRole === "manager" || mgrRole === "admin")
+            ? '<button type="button" class="editbtn" data-edititem="' + esc(k) + '" data-vendor="' + esc(v.code || "")
+              + '" data-item="' + esc(it.item) + '" data-unit="' + esc(it.unit || "") + '">' + t("editNameUnit") + "</button>"
+            : "")
+        + "</div>"
         + '<input type="number" min="0" step="any" inputmode="decimal" data-par="' + esc(k)
         + '" data-vendor="' + esc(v.code || "") + '" data-item="' + esc(it.item) + '" data-unit="' + esc(it.unit || "")
         + '" value="' + esc(it.par) + '" title="' + t("par") + '">'
@@ -687,6 +804,9 @@ function renderParEdit(){
   }
   document.querySelectorAll("[data-par],[data-parou],[data-parpc]").forEach(function(inp){
     inp.addEventListener("input", function(){ snap(inp); });
+  });
+  document.querySelectorAll("[data-edititem]").forEach(function(btn){
+    btn.addEventListener("click", function(){ openItemEditForm(btn); });
   });
 }
 $("parSaveBtn").addEventListener("click", function(){
@@ -718,6 +838,201 @@ $("parSaveBtn").addEventListener("click", function(){
   }).catch(function(){ flag("parFlag", t("parSaveFail"), "bad"); });
 });
 
+/* ---------- 品名／單位編輯（v2.7）：par 列的 ✏️ 小表單 ----------
+   送 item_edit 成功後：本地品項覆寫（以目錄原名為 key）即時更新並重套，
+   點貨草稿 key、排序編輯器工作狀態同步換名，未儲存的 par 編輯（key 含舊名）清掉避免寫回舊名；
+   全部重繪不重整頁面。僅 manager／admin 可見可用（按鈕渲染與送出都再驗一次 role）。 */
+function openItemEditForm(btn){
+  document.querySelectorAll("#parList .ieform").forEach(function(f){ f.remove(); });
+  var row = btn.closest(".irow"); if (!row) return;
+  var vendor = btn.getAttribute("data-vendor") || "";
+  var curName = btn.getAttribute("data-item") || "";
+  var curUnit = btn.getAttribute("data-unit") || "";
+  var form = document.createElement("div");
+  form.className = "ieform";
+  form.innerHTML = '<label class="lbl" style="margin-top:0;">' + t("newNameL") + "</label>"
+    + '<input type="text" class="ie-name" value="' + esc(curName) + '" autocomplete="off">'
+    + '<label class="lbl">' + t("newUnitL") + "</label>"
+    + '<input type="text" class="ie-unit" value="' + esc(curUnit) + '" autocomplete="off">'
+    + '<div class="warnline">' + t("unitWarn") + "</div>"
+    + '<button type="button" class="btn small ie-apply">' + t("applyEdit") + "</button> "
+    + '<button type="button" class="btn small ghost ie-cancel">' + t("cancelL") + "</button>";
+  row.appendChild(form);
+  var nameInp = form.querySelector(".ie-name"), unitInp = form.querySelector(".ie-unit");
+  var warn = form.querySelector(".warnline");
+  unitInp.addEventListener("input", function(){
+    warn.classList.toggle("on", unitInp.value.trim() !== curUnit);
+  });
+  form.querySelector(".ie-cancel").addEventListener("click", function(){ form.remove(); });
+  form.querySelector(".ie-apply").addEventListener("click", function(){
+    submitItemEdit(vendor, curName, nameInp.value, unitInp.value);
+  });
+  nameInp.focus();
+}
+function submitItemEdit(vendor, origName, rawName, rawUnit){
+  var newName = String(rawName || "").trim(), newUnit = String(rawUnit || "").trim();
+  if (!newName || !newUnit){ toast(t("renameFail")); return; }
+  if (!mgrPin || (mgrRole !== "manager" && mgrRole !== "admin")){ toast(t("pinBad")); return; }
+  postJSON({ type: "item_edit", pin: mgrPin, store: STORE, origName: origName, newName: newName, newUnit: newUnit }).then(function(j){
+    if (!j || !j.ok){
+      var e = (j && j.error) || "";
+      toast(e === "name_conflict" ? t("nameConflict") : (e === "not_found" ? t("notFoundL") : (e === "auth" ? t("pinBad") : t("renameFail"))));
+      return;
+    }
+    var catName = null;
+    (STORE_DATA.vendors || []).forEach(function(v){
+      if ((v.code || "") !== vendor) return;
+      v.items.forEach(function(it){
+        if (it.item === origName) catName = (it._catName !== undefined ? it._catName : it.item);
+      });
+    });
+    if (catName !== null){
+      var found = false;
+      itemOverrides = itemOverrides || [];
+      itemOverrides.forEach(function(r){
+        if (String(r.origName) === String(catName)){ r.newName = newName; r.newUnit = newUnit; found = true; }
+      });
+      if (!found) itemOverrides.push({ origName: catName, newName: newName, newUnit: newUnit });
+      applyItemOverrides(itemOverrides);
+    }
+    var oldK = vendor + "|" + origName, newK = vendor + "|" + newName;
+    if (state.onhand[oldK] !== undefined){ state.onhand[newK] = state.onhand[oldK]; delete state.onhand[oldK]; saveDraft(); }
+    [layCount, layOrder].forEach(function(list){
+      (list || []).forEach(function(g){
+        (g.rows || []).forEach(function(r){ if (r.name === origName){ r.name = newName; r.unit = newUnit; } });
+      });
+    });
+    if (typeof renderLayoutEditor === "function" && (layCount || layOrder)) renderLayoutEditor();
+    parEdits = {};
+    renderParEdit();
+    renderCount();
+    if (lastSummary) loadSummary();
+    toast(t("renameOk"));
+  }).catch(function(){ toast(t("renameFail")); });
+}
+
+/* ---------- 清單排序編輯（v2.6，店長專區） ----------
+   工作狀態 layCount／layOrder 在登入時由「目前生效順序」建立（目錄預設＋雲端覆寫）；
+   ↑／↓ 與後場塊別切換只改工作狀態，按「儲存排序」才整批 layout_save 覆寫雲端。 */
+var layMode = "count";
+var layCount = null;   /* [{blk, rows:[{name, unit, vname}]}] 照 BLOCKS 順序 */
+var layOrder = null;   /* [{vc, vname, rows:[{name, unit}]}] 照目錄廠商順序 */
+var layDirty = false;
+function buildLayoutEditor(){
+  layCount = BLOCKS.map(function(blk){
+    return { blk: blk, rows: blockItems(blk).map(function(r){
+      return { name: r.it.item, unit: r.it.unit || "", vname: r.v.name };
+    }) };
+  });
+  layOrder = (STORE_DATA.vendors || []).map(function(v){
+    var rows = v.items.map(function(it, idx){
+      return { name: it.item, unit: it.unit || "", os: (it._oseq != null ? it._oseq : null), idx: idx };
+    });
+    rows.sort(function(a, b){
+      if (a.os != null && b.os != null) return (a.os - b.os) || (a.idx - b.idx);
+      if (a.os != null) return -1;
+      if (b.os != null) return 1;
+      return a.idx - b.idx;
+    });
+    return { vc: vkey(v), vname: v.name, rows: rows.map(function(r){ return { name: r.name, unit: r.unit }; }) };
+  });
+  layDirty = false;
+  renderLayoutEditor();
+}
+function renderLayoutEditor(){
+  var box = $("layoutList"); if (!box) return;
+  var html = "";
+  function rowHtml(scope, g, r, i, n, blkBtn){
+    return '<div class="lrow' + (blkBtn ? " hasblk" : "") + '"><div class="nm">' + esc(r.name)
+      + "<small>" + esc(r.unit || "") + (r.vname ? " · " + esc(r.vname) : "") + "</small></div>"
+      + '<button class="mvbtn" data-scope="' + scope + '" data-g="' + esc(g) + '" data-i="' + i + '" data-act="up"' + (i === 0 ? " disabled" : "") + ">↑</button>"
+      + '<button class="mvbtn" data-scope="' + scope + '" data-g="' + esc(g) + '" data-i="' + i + '" data-act="down"' + (i === n - 1 ? " disabled" : "") + ">↓</button>"
+      + (blkBtn || "") + "</div>";
+  }
+  if (layMode === "count"){
+    if (!layCount){ box.innerHTML = ""; return; }
+    layCount.forEach(function(sec){
+      html += '<div class="vhead">' + esc(lang === "en" ? (sec.blk.en + " (" + sec.blk.zh + ")") : sec.blk.zh)
+        + " <small>" + sec.rows.length + " " + t("lines") + "</small></div>";
+      sec.rows.forEach(function(r, i){
+        var blkBtn = "";
+        if (sec.blk.zone === "後場"){
+          blkBtn = '<button class="mvbtn wide" data-scope="count" data-g="' + esc(sec.blk.id) + '" data-i="' + i
+            + '" data-act="blk">' + (sec.blk.block === "daily" ? t("toTwice") : t("toDaily")) + "</button>";
+        }
+        html += rowHtml("count", sec.blk.id, r, i, sec.rows.length, blkBtn);
+      });
+    });
+  } else {
+    if (!layOrder){ box.innerHTML = ""; return; }
+    layOrder.forEach(function(g){
+      html += '<div class="vhead">' + esc(g.vname) + " <small>" + g.rows.length + " " + t("lines") + "</small></div>";
+      g.rows.forEach(function(r, i){ html += rowHtml("order", g.vc, r, i, g.rows.length, ""); });
+    });
+  }
+  box.innerHTML = html;
+}
+function syncLayModeBtns(){
+  $("layModeCount").classList.toggle("on", layMode === "count");
+  $("layModeOrder").classList.toggle("on", layMode === "order");
+}
+$("layModeCount").addEventListener("click", function(){ layMode = "count"; syncLayModeBtns(); renderLayoutEditor(); });
+$("layModeOrder").addEventListener("click", function(){ layMode = "order"; syncLayModeBtns(); renderLayoutEditor(); });
+$("layoutList").addEventListener("click", function(ev){
+  var b = ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null;
+  if (!b || b.disabled) return;
+  var scope = b.getAttribute("data-scope"), g = b.getAttribute("data-g"), act = b.getAttribute("data-act");
+  var i = parseInt(b.getAttribute("data-i"), 10);
+  var sec = null;
+  if (scope === "count") (layCount || []).forEach(function(s){ if (s.blk.id === g) sec = s; });
+  else (layOrder || []).forEach(function(x){ if (x.vc === g) sec = x; });
+  if (!sec || isNaN(i) || !sec.rows[i]) return;
+  var rows = sec.rows;
+  if (act === "up" && i > 0){
+    var t1 = rows[i - 1]; rows[i - 1] = rows[i]; rows[i] = t1;
+  } else if (act === "down" && i < rows.length - 1){
+    var t2 = rows[i + 1]; rows[i + 1] = rows[i]; rows[i] = t2;
+  } else if (act === "blk" && scope === "count"){
+    /* 後場每天↔一週兩次：移到另一塊的最後 */
+    var target = null;
+    (layCount || []).forEach(function(s){ if (s !== sec && s.blk.zone === "後場") target = s; });
+    if (!target) return;
+    target.rows.push(rows.splice(i, 1)[0]);
+  } else return;
+  layDirty = true;
+  renderLayoutEditor();
+});
+function collectLayoutItems(){
+  var map = {}, order = [];
+  function put(name, fields){
+    if (!map[name]){ map[name] = { name: name }; order.push(name); }
+    Object.keys(fields).forEach(function(k){ map[name][k] = fields[k]; });
+  }
+  (layCount || []).forEach(function(sec){
+    sec.rows.forEach(function(r, i){ put(r.name, { block: sec.blk.block, countSeq: i + 1 }); });
+  });
+  (layOrder || []).forEach(function(g){
+    g.rows.forEach(function(r, i){ put(r.name, { orderSeq: i + 1 }); });
+  });
+  return order.map(function(n){ return map[n]; });
+}
+$("layoutSaveBtn").addEventListener("click", function(){
+  if (!mgrPin || (mgrRole !== "manager" && mgrRole !== "admin")){ flag("layoutFlag", t("pinBad"), "bad"); return; }
+  if (!layCount || !layOrder) return;
+  var items = collectLayoutItems();
+  flag("layoutFlag", t("saving"), "warn");
+  postJSON({ type: "layout_save", pin: mgrPin, store: STORE, items: items }).then(function(j){
+    if (!j || !j.ok) throw new Error((j && j.error) || "bad");
+    flag("layoutFlag", t("layoutSaved") + "（" + (j.written || items.length) + "）", "ok");
+    toast(t("layoutSaved"));
+    layoutOverrides = items;
+    applyLayoutOverrides(items);
+    buildLayoutEditor();
+    renderCount();
+    if (lastSummary) renderSummary(lastSummary);
+  }).catch(function(){ flag("layoutFlag", t("layoutSaveFail"), "bad"); });
+});
+
 /* ---------- 啟動：雲端 par 同步 + 草稿 ---------- */
 function syncPar(){
   if (!EXEC_URL || EXEC_URL.indexOf("%%") === 0) return;
@@ -741,6 +1056,18 @@ function syncPar(){
     if (changed) renderCount();
   }).catch(function(){});
 }
+/* v2.6：載入雲端排序覆寫（免 pin，點貨同仁開啟頁面即套用新順序） */
+function loadLayout(){
+  if (!EXEC_URL || EXEC_URL.indexOf("%%") === 0) return;
+  getJSON(EXEC_URL + "?type=layout&store=" + encodeURIComponent(STORE)).then(function(j){
+    if (!j || !j.ok || !j.layout) return;
+    layoutOverrides = j.layout;
+    applyLayoutOverrides(j.layout);
+    renderCount();
+    if (lastSummary) renderSummary(lastSummary);
+    if (mgrPin && (mgrRole === "manager" || mgrRole === "admin") && !layDirty) buildLayoutEditor();
+  }).catch(function(){});
+}
 (function init(){
   var had = loadDraft();
   if (state.countBy) $("countBy").value = state.countBy;
@@ -750,7 +1077,8 @@ function syncPar(){
     + "-" + String(now.getDate()).padStart(2, "0") + "（" + wk + "）";
   applyLang();
   if (had && Object.keys(state.onhand).length) toast(t("draftRestored"));
-  syncPar();
+  /* v2.7：先套品項覆寫（新名／新單位），再做 par 同步與排序覆寫——兩者都以新名對應後端資料 */
+  loadItemOverrides().then(function(){ syncPar(); loadLayout(); });
 })();
 </script>
 </body>
