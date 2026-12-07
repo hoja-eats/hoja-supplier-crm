@@ -1,11 +1,12 @@
 /**
- * HOJA 叫貨系統 — Google Apps Script 後台（v2.5，含總公司倉庫模組；v2.5：雙單位設計（一店先行）——par設定新增 orderUnit（叫貨單位）／perCase（每 1 叫貨單位＝幾點貨單位）兩欄（表尾第 6、7 欄，留空＝orderUnit 同 unit、perCase 視為 1）；GET par 與 count_summary 回傳 orderUnit／perCase，count_summary 每品項另附 suggestedQty（叫貨單位，＝ceil(max(0, par−合計現有)/perCase)）；par 更新接受 orderUnit／perCase 並逐列驗證（perCase 須為 ≥1 數字、orderUnit 非空，錯誤列拒絕並於回應 rejected 回報，未帶欄位的列保留原值）；viaSummary 送單驗證 qty 為非負整數；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
+ * HOJA 叫貨系統 — Google Apps Script 後台（v2.6，含總公司倉庫模組；v2.6：店長自訂清單排序——新增「排序設定」分頁、GET layout（免 pin）、POST layout_save（驗 pin：店長限自己店、admin 不限；整批覆寫該店排序，任一列不合法整批拒絕 bad_row），layoutSelfTest 比照 countSelfTest；v2.5：雙單位設計（一店先行）——par設定新增 orderUnit（叫貨單位）／perCase（每 1 叫貨單位＝幾點貨單位）兩欄（表尾第 6、7 欄，留空＝orderUnit 同 unit、perCase 視為 1）；GET par 與 count_summary 回傳 orderUnit／perCase，count_summary 每品項另附 suggestedQty（叫貨單位，＝ceil(max(0, par−合計現有)/perCase)）；par 更新接受 orderUnit／perCase 並逐列驗證（perCase 須為 ≥1 數字、orderUnit 非空，錯誤列拒絕並於回應 rejected 回報，未帶欄位的列保留原值）；viaSummary 送單驗證 qty 為非負整數；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
  * 搭配試算表「HOJA 叫貨資料庫」，工作表：
  *   「叫貨紀錄」：每次送出的叫貨單一列（時間戳、店別、廠商、叫貨人、品項 JSON、品項數、預估金額）
  *   「par設定」 ：每店每廠商每品項的基準庫存量（store, vendor, item, unit, par, orderUnit, perCase）；par 以點貨單位記，orderUnit/perCase 為雙單位換算（v2.5，留空＝不換算）
  *   「倉庫品項」：總公司倉庫品項主檔（item, short, unit, zone, openQty, openDate, use1, use2, use3, safety）
  *   「倉庫異動」：倉庫流水（time, type[期初|點貨校準|入庫|出貨], item, qty, store, by, note）
  *   「點貨紀錄」：一店分區點貨（store, date, zone, vendor, item, onhand, by, updatedAt）；同店同日同區同品項覆寫
+ *   「排序設定」：店長自訂清單排序覆寫（store, name, block, countSeq, orderSeq）；name＝品項名（全店唯一），block＝daily／twice／single（僅後場品項可 daily↔twice），countSeq＝點貨塊內順序、orderSeq＝廠商群組內順序，留空＝該維度不覆寫；layout_save 整批覆寫該店全部列
  *                 帳面庫存＝最近一次「期初／點貨校準」量 ＋ 其後入庫 − 其後出貨（依列序計算）。
  *                 分店向總公司叫貨＝叫貨紀錄裡 vendor="HQ" 的訂單；出貨確認時在 note 寫入
  *                 "orderRef:<submittedAt>|<store>|<orderedBy>"，wh_state 據此判定待出貨。
@@ -16,6 +17,7 @@
  *   3. 部署 → 管理部署 → 編輯 → 版本選「新版本」→ 部署（/exec 網址不變）。
  *   4. （選）執行 whSelfTest() 做倉庫模組自測：會用第一個有帳面量的品項跑
  *      入庫+3 → 整批入庫+2 → 出貨-1 → 點貨校準回原量，並自動刪除測試異動列、Log 出 PASS/FAIL。
+ *   5. （選）執行 countSelfTest()／layoutSelfTest() 做點貨／排序模組自測（皆以 store="SELFTEST" 跑完自動清除，Log 出 PASS/FAIL）。
  *
  * 介面：
  *   GET  ?type=par&store=一店            → { ok:true, par:[...] }（免 pin）
@@ -36,6 +38,9 @@
  *   GET  ?type=count_summary&pin=...&store=一店&date=yyyy-MM-dd
  *                                        → { ok, auth, who, store, date, counts:[{vendor,item,zones,total,by,updatedAt,unit,par,orderUnit,perCase,suggestedQty}], ordered:{vendor:{submittedAt,orderedBy,ref}} }
  *   POST {type:"order", viaSummary:true, pin, ...} → 彙總送單：限店長個人 PIN（拒絕共用密碼），orderedBy 強制為帳號姓名，qty 以前端確認值為準且須為非負整數（叫貨單位）；items 的 onhand 維持點貨單位原樣
+ *   GET  ?type=layout&store=一店          → { ok:true, store, layout:[{name, block, countSeq, orderSeq}] }（免 pin；countSeq/orderSeq 留空回 null）
+ *   POST {type:"layout_save", pin, store, items:[{name, block, countSeq, orderSeq}]}
+ *                                        → 驗 pin（店長限自己店、admin 不限）；整批覆寫該店排序設定：先驗證全部列（name 必填；block 須為 daily/twice/single；countSeq/orderSeq 須為 ≥0 數字），任一列不合法整批拒絕（bad_row），全合法才刪該店舊列並寫入
  *   GET/POST 皆支援 ?callback= JSONP。
  */
 var ORDER_SHEET = "叫貨紀錄";
@@ -54,6 +59,10 @@ var HQ_VENDOR = "HQ"; /* 總公司倉庫在叫貨紀錄中的 vendor 代碼 */
 var COUNT_SHEET = "點貨紀錄";
 var COUNT_HEADERS = ["store", "date", "zone", "vendor", "item", "onhand", "by", "updatedAt"];
 var COUNT_TEXT_COLS = [1, 7]; /* date / updatedAt 以純文字寫入 */
+
+var LAYOUT_SHEET = "排序設定";
+var LAYOUT_HEADERS = ["store", "name", "block", "countSeq", "orderSeq"];
+var LAYOUT_BLOCKS = ["daily", "twice", "single"]; /* block 合法值（v2.6） */
 
 /* 每日結帳後端：店長個人 PIN 的權威來源（與店長後台共用同一套帳號） */
 var CLOSING_EXEC = "https://script.google.com/macros/s/AKfycbxO6lz_u4VRalfLfmGfIVCT5vTpPTKRIP2QYVaAsqe28KD_0vlWm0C0jO7fS-jrrGOCxQ/exec";
@@ -101,6 +110,7 @@ function setupSheet() {
   getSheet_(WH_ITEM_SHEET, WH_ITEM_HEADERS);
   getSheet_(WH_MOVE_SHEET, WH_MOVE_HEADERS);
   getSheet_(COUNT_SHEET, COUNT_HEADERS);
+  getSheet_(LAYOUT_SHEET, LAYOUT_HEADERS);
 }
 
 /**
@@ -392,6 +402,149 @@ function countSelfTest() {
   Logger.log(ok ? "COUNT SELFTEST PASS" : "COUNT SELFTEST FAIL");
 }
 
+/* ================= 清單排序模組（v2.6） ================= */
+
+/**
+ * 純函式：驗證並正規化 layout_save 的 items 陣列（不碰 SpreadsheetApp，可本機 Node 測試）。
+ * 規則：name 必填（去空白後非空）；block 有帶須為 daily／twice／single；
+ *       countSeq／orderSeq 有帶（非 null／非空字串）須為 ≥0 的有限數字；
+ *       同名重複列以最後一列為準。回傳 { rows:[{name, block, countSeq, orderSeq}] }
+ *       （未帶的維度為 ""），或 { error:"missing_fields" }／{ error:"bad_row", item }。
+ */
+function normalizeLayoutRows_(items) {
+  if (!items || !items.length) return { error: "missing_fields" };
+  var seen = {}, out = [];
+  for (var i = 0; i < items.length; i++) {
+    var r = items[i] || {};
+    var name = String(r.name || "").trim();
+    if (!name) return { error: "bad_row", item: r.name };
+    var block = "";
+    if (r.block !== undefined && r.block !== null && r.block !== "") {
+      block = String(r.block);
+      if (LAYOUT_BLOCKS.indexOf(block) < 0) return { error: "bad_row", item: name };
+    }
+    var cs = "", os = "";
+    if (r.countSeq !== undefined && r.countSeq !== null && r.countSeq !== "") {
+      cs = Number(r.countSeq);
+      if (!isFinite(cs) || cs < 0) return { error: "bad_row", item: name };
+    }
+    if (r.orderSeq !== undefined && r.orderSeq !== null && r.orderSeq !== "") {
+      os = Number(r.orderSeq);
+      if (!isFinite(os) || os < 0) return { error: "bad_row", item: name };
+    }
+    var row = { name: name, block: block, countSeq: cs, orderSeq: os };
+    if (seen[name] !== undefined) out[seen[name]] = row;
+    else { seen[name] = out.length; out.push(row); }
+  }
+  return { rows: out };
+}
+
+/* 讀排序設定（可篩 store）；countSeq／orderSeq 以 whNum_ 正規化（留空＝null） */
+function readLayout_(store) {
+  var sh = getSheet_(LAYOUT_SHEET, LAYOUT_HEADERS);
+  var last = sh.getLastRow();
+  var out = [];
+  if (last > 1) {
+    var vals = sh.getRange(2, 1, last - 1, LAYOUT_HEADERS.length).getValues();
+    vals.forEach(function(r) {
+      if (store && String(r[0]) !== String(store)) return;
+      out.push({ name: String(r[1]), block: String(r[2] || ""),
+                 countSeq: whNum_(r[3]), orderSeq: whNum_(r[4]) });
+    });
+  }
+  return out;
+}
+
+/* 排序存檔：驗 pin（店長限自己店、admin 不限）；先全體驗證，任一列不合法整批拒絕（不刪不寫）；
+   全合法才整批覆寫該店列（保留其他店列，一次 setValues 寫回，舊尾列清除）。 */
+function handleLayoutSave_(rec) {
+  var idn = verifyPin_(rec.pin);
+  if (!idn) return { ok: false, error: "auth" };
+  var store = String(rec.store || "");
+  if (!store) return { ok: false, error: "missing_fields" };
+  if (idn.role === "manager" && idn.store !== store) return { ok: false, error: "wrong_store" };
+  var norm = normalizeLayoutRows_(rec.items);
+  if (norm.error) {
+    var resp = { ok: false, error: norm.error };
+    if (norm.item !== undefined) resp.item = norm.item;
+    return resp;
+  }
+  var sh = getSheet_(LAYOUT_SHEET, LAYOUT_HEADERS);
+  var last = sh.getLastRow();
+  var kept = [];
+  if (last > 1) {
+    var vals = sh.getRange(2, 1, last - 1, LAYOUT_HEADERS.length).getValues();
+    vals.forEach(function(r) { if (String(r[0]) !== store) kept.push(r); });
+  }
+  var all = kept.concat(norm.rows.map(function(r) {
+    return [store, r.name, r.block, r.countSeq, r.orderSeq];
+  }));
+  var outRows = [LAYOUT_HEADERS].concat(all);
+  sh.getRange(1, 1, outRows.length, LAYOUT_HEADERS.length).setValues(outRows);
+  if (last > outRows.length) {
+    sh.getRange(outRows.length + 1, 1, last - outRows.length, LAYOUT_HEADERS.length).clearContent();
+  }
+  return { ok: true, written: norm.rows.length };
+}
+
+/**
+ * 排序模組自測（在 Apps Script 編輯器手動執行）：以 store="SELFTEST" 跑
+ * layout_save 寫 2 列 → GET layout 讀回核對值 → 再存 1 列驗證整批覆寫（舊列消失）
+ * → 壞列（countSeq=-1）整批拒絕且原資料不動 → 錯誤 pin 拒絕（auth），最後清除 SELFTEST 列。
+ * 結果看 Logs：全過印 LAYOUT SELFTEST PASS。
+ */
+function layoutSelfTest() {
+  var pin = PropertiesService.getScriptProperties().getProperty("ORDER_PIN");
+  if (!pin) throw new Error("ORDER_PIN 未設定");
+  function post(obj) {
+    var out = doPost({ postData: { contents: JSON.stringify(obj) } });
+    return JSON.parse(out.getContent());
+  }
+  function get(store) {
+    var out = doGet({ parameter: { type: "layout", store: store } });
+    return JSON.parse(out.getContent());
+  }
+  var ok = true;
+  function check(label, cond) { if (!cond) ok = false; Logger.log(label + ": " + (cond ? "OK" : "FAIL")); }
+  var r1 = post({ type: "layout_save", pin: pin, store: "SELFTEST", items: [
+    { name: "SELFTEST甲", block: "daily", countSeq: 2, orderSeq: 1 },
+    { name: "SELFTEST乙", block: "twice", countSeq: 1, orderSeq: 2 } ] });
+  Logger.log("layout_save 2 rows: " + JSON.stringify(r1));
+  check("save ok written=2", r1.ok === true && r1.written === 2);
+  var g1 = get("SELFTEST");
+  check("get layout 2 rows", g1.ok === true && !!g1.layout && g1.layout.length === 2);
+  var rowA = null;
+  (g1.layout || []).forEach(function(r) { if (r.name === "SELFTEST甲") rowA = r; });
+  check("row values (block daily, countSeq 2, orderSeq 1)",
+    !!rowA && rowA.block === "daily" && rowA.countSeq === 2 && rowA.orderSeq === 1);
+  var r2 = post({ type: "layout_save", pin: pin, store: "SELFTEST", items: [
+    { name: "SELFTEST丙", block: "single", countSeq: 1, orderSeq: 1 } ] });
+  Logger.log("layout_save overwrite 1 row: " + JSON.stringify(r2));
+  var g2 = get("SELFTEST");
+  check("overwrite leaves only 1 row", !!g2.layout && g2.layout.length === 1 && g2.layout[0].name === "SELFTEST丙");
+  var r3 = post({ type: "layout_save", pin: pin, store: "SELFTEST", items: [
+    { name: "SELFTEST丁", block: "daily", countSeq: -1, orderSeq: 1 } ] });
+  Logger.log("layout_save bad row: " + JSON.stringify(r3));
+  check("bad row rejected (bad_row)", r3.ok === false && r3.error === "bad_row");
+  var g3 = get("SELFTEST");
+  check("bad batch wrote nothing", !!g3.layout && g3.layout.length === 1 && g3.layout[0].name === "SELFTEST丙");
+  var r4 = post({ type: "layout_save", pin: "000000", store: "SELFTEST", items: [{ name: "X", countSeq: 1 }] });
+  Logger.log("layout_save bad pin: " + JSON.stringify(r4));
+  check("bad pin rejected (auth)", r4.ok === false && r4.error === "auth");
+  /* 清除 SELFTEST 列（由下往上刪） */
+  var sh = getSheet_(LAYOUT_SHEET, LAYOUT_HEADERS);
+  var last = sh.getLastRow();
+  if (last > 1) {
+    var col = sh.getRange(2, 1, last - 1, 1).getValues();
+    for (var r = col.length - 1; r >= 0; r--) {
+      if (String(col[r][0]) === "SELFTEST") sh.deleteRow(r + 2);
+    }
+  }
+  var g4 = get("SELFTEST");
+  check("cleanup empty", !!g4.layout && g4.layout.length === 0);
+  Logger.log(ok ? "LAYOUT SELFTEST PASS" : "LAYOUT SELFTEST FAIL");
+}
+
 /* ================= 總公司倉庫模組 ================= */
 
 function whNum_(v) {
@@ -654,6 +807,11 @@ function doGet(e) {
   if (p.type === "par") {
     return jsonOut_({ ok: true, par: readPar_(p.store || "") }, e);
   }
+  if (p.type === "layout") {
+    /* v2.6：排序覆寫唯讀、免 pin（比照 wh_state 免 pin 讀法）；點貨同仁也要看到新順序 */
+    if (!p.store) return jsonOut_({ ok: false, error: "missing_fields" }, e);
+    return jsonOut_({ ok: true, store: p.store, layout: readLayout_(p.store) }, e);
+  }
   var idn = verifyPin_(p.pin);
   /* 店長只能解鎖自己店的頁面：有帶 store 且與帳號店別不符 → 不授權 */
   if (idn && idn.role === "manager" && p.store && idn.store !== p.store) idn = null;
@@ -766,6 +924,9 @@ function doPost(e) {
   }
   if (rec.type === "count_save") {
     return jsonOut_(handleCountSave_(rec), e);
+  }
+  if (rec.type === "layout_save") {
+    return jsonOut_(handleLayoutSave_(rec), e);
   }
   return jsonOut_({ ok: false, error: "unknown_type" }, e);
 }
