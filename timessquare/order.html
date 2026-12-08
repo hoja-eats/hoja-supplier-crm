@@ -42,7 +42,7 @@
     width:100%; padding:11px 12px; border:1.5px solid var(--line); border-radius:10px; font-size:16.5px;
     background:#fff; color:var(--ink); outline:none;}
   input:focus, textarea:focus{border-color:var(--accent);}
-  input[type="number"]{text-align:center; font-variant-numeric:tabular-nums;}
+  input[inputmode="decimal"]{text-align:center; font-variant-numeric:tabular-nums;}
   .chips{display:flex; gap:8px; overflow-x:auto; padding:4px 2px 8px; -webkit-overflow-scrolling:touch;}
   .chip{flex:none; border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px;
     font-size:14.5px; font-weight:600; cursor:pointer; color:var(--ink); position:relative;}
@@ -151,7 +151,7 @@
         <label class="lbl" data-i18n="freeText">或自由輸入</label>
         <div style="display:grid; grid-template-columns:minmax(0,1fr) 84px 84px; gap:8px;">
           <input type="text" id="freeName" data-i18n-ph="freeNamePh" placeholder="品項名稱">
-          <input type="number" id="freeQty" data-i18n-ph="qtyPh" placeholder="數量" min="0" step="any" inputmode="decimal">
+          <input type="text" id="freeQty" data-i18n-ph="qtyPh" placeholder="數量" min="0" step="any" inputmode="decimal">
           <input type="text" id="freeUnit" data-i18n-ph="unitPh" placeholder="單位">
         </div>
         <button class="btn ghost" id="freeAddBtn" data-i18n="addBtn">加入</button>
@@ -434,7 +434,7 @@ function renderItems(){
       + '<div class="nm">' + esc(it.item) + "<small>" + esc(it.unit || "")
       + (it.price != null ? " · $" + fmt(it.price) : " · " + t("priceNA")) + "</small></div>"
       + '<div class="hd" style="font-size:15px; color:var(--ink); font-weight:700;">' + esc(it.par) + "</div>"
-      + '<input type="number" min="0" step="any" inputmode="decimal" data-oh="' + i + '" value="'
+      + '<input type="text" min="0" step="any" inputmode="decimal" data-oh="' + i + '" value="'
       + esc(state.onhand[k] === undefined ? "" : state.onhand[k]) + '" placeholder="—">'
       + '<div class="qty qtycol' + (ovr ? " ovr" : "") + '" data-qty="' + i + '" title="' + t("tapQty") + '">'
       + (q === null ? "—" : q) + "</div></div>";
@@ -467,7 +467,7 @@ function renderExtras(){
   list.forEach(function(x, i){
     html += '<div class="xrow"><div class="nm">' + esc(x.item) + "<small>" + esc(x.unit || "")
       + (x.price != null ? " · $" + fmt(x.price) : "") + '</small></div>'
-      + '<input type="number" min="0" step="any" inputmode="decimal" data-xq="' + i + '" value="' + esc(x.qty) + '">'
+      + '<input type="text" min="0" step="any" inputmode="decimal" data-xq="' + i + '" value="' + esc(x.qty) + '">'
       + '<div class="hd">' + t("qty") + '</div>'
       + '<button class="del" data-xd="' + i + '">✕</button></div>';
   });
@@ -538,7 +538,7 @@ function renderHQ(){
     var small = esc(it.item) + (it.unit ? " · " + esc(it.unit) : "")
       + (has ? " · " + t("hqStock") + " " + hqFmt(hqBook[it.item]) : "");
     return '<div class="hqrow"><div class="nm">' + esc(it.short || it.item) + "<small>" + small + "</small></div>"
-      + '<input type="number" min="0" step="any" inputmode="decimal" data-hq="' + i + '" value="'
+      + '<input type="text" min="0" step="any" inputmode="decimal" data-hq="' + i + '" value="'
       + esc(hqQty[i] === undefined ? "" : hqQty[i]) + '" placeholder="數量"></div>';
   }).join("");
   box.querySelectorAll("[data-hq]").forEach(function(inp){
@@ -716,7 +716,7 @@ function renderParEdit(){
       var k = vkey(v) + "|" + it.item;
       html += '<div class="irow" style="grid-template-columns:minmax(0,1fr) 90px;">'
         + '<div class="nm">' + esc(it.item) + "<small>" + esc(it.unit || "") + "</small></div>"
-        + '<input type="number" min="0" step="any" inputmode="decimal" data-par="' + esc(k)
+        + '<input type="text" min="0" step="any" inputmode="decimal" data-par="' + esc(k)
         + '" data-vendor="' + esc(v.code || "") + '" data-item="' + esc(it.item) + '" data-unit="' + esc(it.unit || "")
         + '" value="' + esc(it.par) + '"></div>';
     });
