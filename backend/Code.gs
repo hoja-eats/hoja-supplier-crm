@@ -1,5 +1,5 @@
 /**
- * HOJA 叫貨系統 — Google Apps Script 後台（v2.7，含總公司倉庫模組；v2.7：店長後台改品名／點貨單位——新增「品項覆寫」分頁、GET item_overrides（免 pin）、POST item_edit（驗 pin：店長限自己店、admin 不限；改名＝遷移：par設定／排序設定／點貨紀錄的品名一次改齊並 upsert 品項覆寫一列，改名鏈以最終有效覆寫為準，驗證不過整筆不動），itemEditSelfTest 比照辦理；v2.6：店長自訂清單排序——新增「排序設定」分頁、GET layout（免 pin）、POST layout_save（驗 pin：店長限自己店、admin 不限；整批覆寫該店排序，任一列不合法整批拒絕 bad_row），layoutSelfTest 比照 countSelfTest；v2.5：雙單位設計（一店先行）——par設定新增 orderUnit（叫貨單位）／perCase（每 1 叫貨單位＝幾點貨單位）兩欄（表尾第 6、7 欄，留空＝orderUnit 同 unit、perCase 視為 1）；GET par 與 count_summary 回傳 orderUnit／perCase，count_summary 每品項另附 suggestedQty（叫貨單位，＝ceil(max(0, par−合計現有)/perCase)）；par 更新接受 orderUnit／perCase 並逐列驗證（perCase 須為 ≥1 數字、orderUnit 非空，錯誤列拒絕並於回應 rejected 回報，未帶欄位的列保留原值）；viaSummary 送單驗證 qty 為非負整數；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
+ * HOJA 叫貨系統 — Google Apps Script 後台（v2.8，含總公司倉庫模組；v2.8：時間戳一律改 America/Toronto——新增 TZ_TORONTO 常數，所有 formatDate 不再用試算表／指令碼預設時區（叫貨紀錄 submittedAt、點貨紀錄 updatedAt、倉庫異動 time 皆是；先前叫貨資料庫時區為台北，多倫多 19:26 的單顯示成隔日 08:26）；viaSummary 彙總送單 qty 開放小數（拿掉非負整數檢查，蔬果以 LB 計重）；count_summary suggestedQty 僅 perCase>1 才 ceil，perCase=1 回精確差額（2 位小數）；新增 tzSelfTest；v2.7：店長後台改品名／點貨單位——新增「品項覆寫」分頁、GET item_overrides（免 pin）、POST item_edit（驗 pin：店長限自己店、admin 不限；改名＝遷移：par設定／排序設定／點貨紀錄的品名一次改齊並 upsert 品項覆寫一列，改名鏈以最終有效覆寫為準，驗證不過整筆不動），itemEditSelfTest 比照辦理；v2.6：店長自訂清單排序——新增「排序設定」分頁、GET layout（免 pin）、POST layout_save（驗 pin：店長限自己店、admin 不限；整批覆寫該店排序，任一列不合法整批拒絕 bad_row），layoutSelfTest 比照 countSelfTest；v2.5：雙單位設計（一店先行）——par設定新增 orderUnit（叫貨單位）／perCase（每 1 叫貨單位＝幾點貨單位）兩欄（表尾第 6、7 欄，留空＝orderUnit 同 unit、perCase 視為 1）；GET par 與 count_summary 回傳 orderUnit／perCase，count_summary 每品項另附 suggestedQty（叫貨單位，＝ceil(max(0, par−合計現有)/perCase)）；par 更新接受 orderUnit／perCase 並逐列驗證（perCase 須為 ≥1 數字、orderUnit 非空，錯誤列拒絕並於回應 rejected 回報，未帶欄位的列保留原值）；viaSummary 送單驗證 qty 為非負整數；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
  * 搭配試算表「HOJA 叫貨資料庫」，工作表：
  *   「叫貨紀錄」：每次送出的叫貨單一列（時間戳、店別、廠商、叫貨人、品項 JSON、品項數、預估金額）
  *   「par設定」 ：每店每廠商每品項的基準庫存量（store, vendor, item, unit, par, orderUnit, perCase）；par 以點貨單位記，orderUnit/perCase 為雙單位換算（v2.5，留空＝不換算）
@@ -18,7 +18,7 @@
  *   3. 部署 → 管理部署 → 編輯 → 版本選「新版本」→ 部署（/exec 網址不變）。
  *   4. （選）執行 whSelfTest() 做倉庫模組自測：會用第一個有帳面量的品項跑
  *      入庫+3 → 整批入庫+2 → 出貨-1 → 點貨校準回原量，並自動刪除測試異動列、Log 出 PASS/FAIL。
- *   5. （選）執行 countSelfTest()／layoutSelfTest()／itemEditSelfTest() 做點貨／排序／品項覆寫模組自測（皆以 store="SELFTEST" 跑完自動清除，Log 出 PASS/FAIL）。
+ *   5. （選）執行 countSelfTest()／layoutSelfTest()／itemEditSelfTest()／tzSelfTest() 做點貨／排序／品項覆寫／時區自測（皆以 store="SELFTEST" 跑完自動清除，Log 出 PASS/FAIL）。
  *
  * 介面：
  *   GET  ?type=par&store=一店            → { ok:true, par:[...] }（免 pin）
@@ -38,7 +38,7 @@
  *                                        → 免 pin（v2.4 記名制，body 若仍帶 pin 則忽略）；by 必填＝點貨人姓名（空白回 name_required）；逐列驗證後寫入，同店同日同區同品項覆寫
  *   GET  ?type=count_summary&pin=...&store=一店&date=yyyy-MM-dd
  *                                        → { ok, auth, who, store, date, counts:[{vendor,item,zones,total,by,updatedAt,unit,par,orderUnit,perCase,suggestedQty}], ordered:{vendor:{submittedAt,orderedBy,ref}} }
- *   POST {type:"order", viaSummary:true, pin, ...} → 彙總送單：限店長個人 PIN（拒絕共用密碼），orderedBy 強制為帳號姓名，qty 以前端確認值為準且須為非負整數（叫貨單位）；items 的 onhand 維持點貨單位原樣
+ *   POST {type:"order", viaSummary:true, pin, ...} → 彙總送單：限店長個人 PIN（拒絕共用密碼），orderedBy 強制為帳號姓名，qty 以前端確認值為準且須為非負數（叫貨單位，可小數）；items 的 onhand 維持點貨單位原樣
  *   GET  ?type=layout&store=一店          → { ok:true, store, layout:[{name, block, countSeq, orderSeq}] }（免 pin；countSeq/orderSeq 留空回 null）
  *   POST {type:"layout_save", pin, store, items:[{name, block, countSeq, orderSeq}]}
  *                                        → 驗 pin（店長限自己店、admin 不限）；整批覆寫該店排序設定：先驗證全部列（name 必填；block 須為 daily/twice/single；countSeq/orderSeq 須為 ≥0 數字），任一列不合法整批拒絕（bad_row），全合法才刪該店舊列並寫入
@@ -52,6 +52,9 @@ var PAR_SHEET = "par設定";
 var ORDER_HEADERS = ["submittedAt", "store", "vendor", "vendorName", "orderedBy", "itemsJSON", "itemCount", "estTotal"];
 var PAR_HEADERS = ["store", "vendor", "item", "unit", "par", "orderUnit", "perCase"]; /* v2.5：orderUnit/perCase 加在表尾（第 6、7 欄），既有欄位順序不動；留空＝orderUnit 同 unit、perCase 視為 1 */
 var ORDER_TEXT_COLS = [0]; /* submittedAt 以純文字寫入 */
+
+/* v2.8：所有日期時間字串一律以多倫多時間產生／解讀，不依賴試算表或指令碼的預設時區 */
+var TZ_TORONTO = "America/Toronto";
 
 var WH_ITEM_SHEET = "倉庫品項";
 var WH_MOVE_SHEET = "倉庫異動";
@@ -196,7 +199,7 @@ function readPar_(store) {
 
 function readOrders_(limit) {
   var sh = getSheet_(ORDER_SHEET, ORDER_HEADERS);
-  var tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  var tz = TZ_TORONTO;
   var last = sh.getLastRow();
   var out = [];
   if (last > 1) {
@@ -223,7 +226,7 @@ function readOrders_(limit) {
 /* 讀點貨紀錄（可篩 store / date）；Date 欄位正規化為字串 */
 function readCounts_(store, date) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var tz = ss.getSpreadsheetTimeZone();
+  var tz = TZ_TORONTO;
   var sh = getSheet_(COUNT_SHEET, COUNT_HEADERS);
   var last = sh.getLastRow();
   var out = [];
@@ -272,7 +275,10 @@ function buildCountSummary_(store, date) {
     e.par = p ? whNum_(p.par) : null;
     e.orderUnit = p ? p.orderUnit : e.unit;
     e.perCase = p ? p.perCase : 1;
-    e.suggestedQty = (e.par === null) ? 0 : Math.ceil(Math.max(0, e.par - e.total) / e.perCase);
+    /* v2.8：perCase>1（整箱叫貨）才 ceil；perCase=1 回精確差額，避免 1.5 LB 這類小數被進位成整數 */
+    e.suggestedQty = (e.par === null) ? 0
+      : (e.perCase > 1) ? Math.ceil(Math.max(0, e.par - e.total) / e.perCase)
+      : Math.round(Math.max(0, e.par - e.total) * 100) / 100;
   });
   var ordered = {};
   readOrders_(500).forEach(function(o) {
@@ -308,7 +314,7 @@ function handleCountSave_(rec) {
   var index = {};
   if (last > 1) {
     var keys = sh.getRange(2, 1, last - 1, 5).getValues();
-    var tz0 = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+    var tz0 = TZ_TORONTO;
     for (var j = 0; j < keys.length; j++) {
       var d = (keys[j][1] instanceof Date) ? Utilities.formatDate(keys[j][1], tz0, "yyyy-MM-dd") : String(keys[j][1]);
       index[String(keys[j][0]) + "|" + d + "|" + String(keys[j][2]) + "|" + String(keys[j][3]) + "|" + String(keys[j][4])] = j + 2;
@@ -339,7 +345,7 @@ function countSelfTest() {
     var out = doPost({ postData: { contents: JSON.stringify(obj) } });
     return JSON.parse(out.getContent());
   }
-  var tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  var tz = TZ_TORONTO;
   var today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
   var ok = true;
   function check(label, cond) { if (!cond) ok = false; Logger.log(label + ": " + (cond ? "OK" : "FAIL")); }
@@ -663,7 +669,7 @@ function itemEditSelfTest() {
     var out = doGet({ parameter: { type: "item_overrides", store: store } });
     return JSON.parse(out.getContent());
   }
-  var tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  var tz = TZ_TORONTO;
   var today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
   var ok = true;
   function check(label, cond) { if (!cond) ok = false; Logger.log(label + ": " + (cond ? "OK" : "FAIL")); }
@@ -816,7 +822,7 @@ function computeWhStateFrom_(itemRows, moveRows, todayStr) {
 /* 讀表 → 正規化（Date 欄位轉字串）→ 計算帳面狀態 */
 function readWhState_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var tz = ss.getSpreadsheetTimeZone();
+  var tz = TZ_TORONTO;
   function norm(rows, dateCols) {
     return rows.map(function(r) {
       return r.map(function(v, i) {
@@ -878,9 +884,35 @@ function appendWhMoves_(rows) {
   return rows.length;
 }
 
+/* v2.8：多倫多時間格式化（唯一入口，勿再直接呼叫 formatDate 搭配其他時區） */
+function fmtToronto_(d, pattern) {
+  return Utilities.formatDate(d, TZ_TORONTO, pattern || "yyyy-MM-dd HH:mm:ss");
+}
+
 function whNow_() {
-  var tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
-  return Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
+  return fmtToronto_(new Date());
+}
+
+/**
+ * 時區自測（在 Apps Script 編輯器手動執行）：以固定 UTC 時刻驗證多倫多格式化輸出。
+ * 案例一即 Andy 實測情境：多倫多 2026-12-07 19:26:24（EST，UTC-5）＝ UTC 2026-12-08 00:26:24，
+ * 舊版用台北時區會顯示成 2026-12-08 08:26:24（像未來時間）。
+ * 案例二驗夏令時間 EDT（UTC-4）。全過印 TZ SELFTEST PASS。
+ */
+function tzSelfTest() {
+  var ok = true;
+  function check(label, got, expect) {
+    var pass = (got === expect);
+    if (!pass) ok = false;
+    Logger.log(label + ": got=" + got + " expect=" + expect + " " + (pass ? "OK" : "FAIL"));
+  }
+  check("winter EST (Andy case)", fmtToronto_(new Date(Date.UTC(2026, 11, 8, 0, 26, 24))), "2026-12-07 19:26:24");
+  check("summer EDT", fmtToronto_(new Date(Date.UTC(2026, 6, 15, 16, 0, 0))), "2026-07-15 12:00:00");
+  check("date-only winter", fmtToronto_(new Date(Date.UTC(2026, 11, 8, 0, 26, 24)), "yyyy-MM-dd"), "2026-12-07");
+  var now = whNow_();
+  check("whNow_ format", /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(now) ? "fmt-ok" : now, "fmt-ok");
+  Logger.log("whNow_=" + now + " fmtToronto_(now)=" + fmtToronto_(new Date()));
+  Logger.log(ok ? "TZ SELFTEST PASS" : "TZ SELFTEST FAIL");
 }
 
 /* 倉庫寫入（wh_count / wh_in / wh_out 共用）：驗 pin、驗操作者、驗品項，回傳 {ok} 或錯誤物件 */
@@ -1012,7 +1044,7 @@ function doGet(e) {
     if (!authed) return jsonOut_({ ok: false, auth: false, error: "auth" }, e);
     var csStore = p.store || (idn.role === "manager" ? idn.store : "");
     if (!csStore) return jsonOut_({ ok: false, error: "missing_fields" }, e);
-    var csTz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+    var csTz = TZ_TORONTO;
     var csDate = p.date || Utilities.formatDate(new Date(), csTz, "yyyy-MM-dd");
     var sum = buildCountSummary_(csStore, csDate);
     sum.ok = true; sum.auth = true; sum.who = idn;
@@ -1048,11 +1080,11 @@ function doPost(e) {
         return jsonOut_({ ok: false, error: "wrong_store" }, e);
       }
       summaryBy = idnS.name;
-      /* v2.5：彙總送單的 qty 以叫貨單位記，須為非負整數 */
+      /* v2.5：彙總送單的 qty 以叫貨單位記；v2.8：開放小數（蔬果計重），僅驗非負有限數 */
       var badQty = null;
       (rec.items || []).forEach(function(it) {
         var q = Number(it.qty);
-        if (!isFinite(q) || q < 0 || Math.floor(q) !== q) badQty = it;
+        if (!isFinite(q) || q < 0) badQty = it;
       });
       if (badQty) {
         return jsonOut_({ ok: false, error: "bad_qty", item: badQty.item }, e);
@@ -1065,7 +1097,7 @@ function doPost(e) {
       return jsonOut_({ ok: false, error: "missing_fields" }, e);
     }
     var sh = getSheet_(ORDER_SHEET, ORDER_HEADERS);
-    var tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+    var tz = TZ_TORONTO;
     var now = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
     var est = rec.estTotal;
     if (est === null || est === undefined) {
