@@ -1,5 +1,5 @@
 /**
- * HOJA 叫貨系統 — Google Apps Script 後台（v2.8，含總公司倉庫模組；v2.8：時間戳一律改 America/Toronto——新增 TZ_TORONTO 常數，所有 formatDate 不再用試算表／指令碼預設時區（叫貨紀錄 submittedAt、點貨紀錄 updatedAt、倉庫異動 time 皆是；先前叫貨資料庫時區為台北，多倫多 19:26 的單顯示成隔日 08:26）；viaSummary 彙總送單 qty 開放小數（拿掉非負整數檢查，蔬果以 LB 計重）；count_summary suggestedQty 僅 perCase>1 才 ceil，perCase=1 回精確差額（2 位小數）；新增 tzSelfTest；v2.7：店長後台改品名／點貨單位——新增「品項覆寫」分頁、GET item_overrides（免 pin）、POST item_edit（驗 pin：店長限自己店、admin 不限；改名＝遷移：par設定／排序設定／點貨紀錄的品名一次改齊並 upsert 品項覆寫一列，改名鏈以最終有效覆寫為準，驗證不過整筆不動），itemEditSelfTest 比照辦理；v2.6：店長自訂清單排序——新增「排序設定」分頁、GET layout（免 pin）、POST layout_save（驗 pin：店長限自己店、admin 不限；整批覆寫該店排序，任一列不合法整批拒絕 bad_row），layoutSelfTest 比照 countSelfTest；v2.5：雙單位設計（一店先行）——par設定新增 orderUnit（叫貨單位）／perCase（每 1 叫貨單位＝幾點貨單位）兩欄（表尾第 6、7 欄，留空＝orderUnit 同 unit、perCase 視為 1）；GET par 與 count_summary 回傳 orderUnit／perCase，count_summary 每品項另附 suggestedQty（叫貨單位，＝ceil(max(0, par−合計現有)/perCase)）；par 更新接受 orderUnit／perCase 並逐列驗證（perCase 須為 ≥1 數字、orderUnit 非空，錯誤列拒絕並於回應 rejected 回報，未帶欄位的列保留原值）；viaSummary 送單驗證 qty 為非負整數；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
+ * HOJA 叫貨系統 — Google Apps Script 後台（v2.9，含總公司倉庫模組；v2.9：Larry 倉庫專屬密碼——新增「倉庫密碼」分頁存 SHA-256 雜湊（key=warehouse-larry；雜湊比照結帳後端 hashPin_ convention：pin＋"|warehouse-larry"、UTF-8 bytes、hex 小寫），倉庫驗證改走 verifyWhPin_（verifyPin_ 的管理密碼／店長個人 PIN 照舊優先，Larry 密碼僅限 wh_count／wh_in／wh_out 與帶 pin 的 wh_state，其他功能驗證邏輯不變），新增 whPwSelfTest；v2.8：時間戳一律改 America/Toronto——新增 TZ_TORONTO 常數，所有 formatDate 不再用試算表／指令碼預設時區（叫貨紀錄 submittedAt、點貨紀錄 updatedAt、倉庫異動 time 皆是；先前叫貨資料庫時區為台北，多倫多 19:26 的單顯示成隔日 08:26）；viaSummary 彙總送單 qty 開放小數（拿掉非負整數檢查，蔬果以 LB 計重）；count_summary suggestedQty 僅 perCase>1 才 ceil，perCase=1 回精確差額（2 位小數）；新增 tzSelfTest；v2.7：店長後台改品名／點貨單位——新增「品項覆寫」分頁、GET item_overrides（免 pin）、POST item_edit（驗 pin：店長限自己店、admin 不限；改名＝遷移：par設定／排序設定／點貨紀錄的品名一次改齊並 upsert 品項覆寫一列，改名鏈以最終有效覆寫為準，驗證不過整筆不動），itemEditSelfTest 比照辦理；v2.6：店長自訂清單排序——新增「排序設定」分頁、GET layout（免 pin）、POST layout_save（驗 pin：店長限自己店、admin 不限；整批覆寫該店排序，任一列不合法整批拒絕 bad_row），layoutSelfTest 比照 countSelfTest；v2.5：雙單位設計（一店先行）——par設定新增 orderUnit（叫貨單位）／perCase（每 1 叫貨單位＝幾點貨單位）兩欄（表尾第 6、7 欄，留空＝orderUnit 同 unit、perCase 視為 1）；GET par 與 count_summary 回傳 orderUnit／perCase，count_summary 每品項另附 suggestedQty（叫貨單位，＝ceil(max(0, par−合計現有)/perCase)）；par 更新接受 orderUnit／perCase 並逐列驗證（perCase 須為 ≥1 數字、orderUnit 非空，錯誤列拒絕並於回應 rejected 回報，未帶欄位的列保留原值）；viaSummary 送單驗證 qty 為非負整數；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
  * 搭配試算表「HOJA 叫貨資料庫」，工作表：
  *   「叫貨紀錄」：每次送出的叫貨單一列（時間戳、店別、廠商、叫貨人、品項 JSON、品項數、預估金額）
  *   「par設定」 ：每店每廠商每品項的基準庫存量（store, vendor, item, unit, par, orderUnit, perCase）；par 以點貨單位記，orderUnit/perCase 為雙單位換算（v2.5，留空＝不換算）
@@ -25,7 +25,7 @@
  *   GET  ?pin=<個人PIN或ORDER_PIN>&store=二店 → { ok:true, auth:true, who, orders:[...最近 200 筆，店長只回自己店...] }
  *   GET  （無 pin）                      → { ok:true, auth:false }
  *   GET  ?type=wh_state                  → { ok:true, auth:false, items:[倉庫帳面狀態...] }（免 pin，只回庫存數字）
- *   GET  ?type=wh_state&pin=<ORDER_PIN>  → 同上 ＋ pendingOrders:[待出貨的總公司訂單...]
+ *   GET  ?type=wh_state&pin=<ORDER_PIN 或 Larry 倉庫密碼>  → 同上 ＋ pendingOrders:[待出貨的總公司訂單...]
  *   POST {type:"order", store, vendor, vendorName, orderedBy, items:[{item,unit,qty,price,onhand}], estTotal}
  *                                        → 免 pin；vendor="HQ" 即向總公司倉庫叫貨，會出現在 Larry 的待出貨清單
  *   POST {type:"par", pin, store, rows:[{vendor,item,unit,par,orderUnit,perCase}]} → 驗 pin（店長限自己店），覆蓋更新 par；orderUnit/perCase 選填（未帶＝保留原值），帶了就驗證（perCase ≥1 數字、orderUnit 非空），錯誤列拒絕並回 rejected
@@ -74,6 +74,9 @@ var LAYOUT_BLOCKS = ["daily", "twice", "single"]; /* block 合法值（v2.6） *
 var ITEMOV_SHEET = "品項覆寫";
 var ITEMOV_HEADERS = ["store", "origName", "newName", "newUnit"]; /* v2.7：origName＝目錄原名（key），newName／newUnit＝目前有效顯示名與點貨單位 */
 
+var WH_PW_SHEET = "倉庫密碼";
+var WH_PW_HEADERS = ["key", "pinHash"]; /* v2.9：Larry 倉庫專屬密碼雜湊（key=warehouse-larry） */
+
 /* 每日結帳後端：店長個人 PIN 的權威來源（與店長後台共用同一套帳號） */
 var CLOSING_EXEC = "https://script.google.com/macros/s/AKfycbxO6lz_u4VRalfLfmGfIVCT5vTpPTKRIP2QYVaAsqe28KD_0vlWm0C0jO7fS-jrrGOCxQ/exec";
 
@@ -103,6 +106,46 @@ function verifyPin_(pin) {
   return null;
 }
 
+/**
+ * v2.9：Larry 倉庫專屬密碼雜湊——比照結帳後端 hashPin_ convention：
+ * SHA-256、Utilities.newBlob(字串).getBytes()（UTF-8）、hex 小寫。
+ * 雜湊輸入＝ pin + "|warehouse-larry"（全 ASCII，避免中文編碼差異）。
+ * 雜湊值存「倉庫密碼」分頁 key=warehouse-larry，不存明文。
+ */
+function whPinHash_(pin) {
+  var bytes = Utilities.newBlob(String(pin) + "|warehouse-larry").getBytes();
+  var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes);
+  return digest.map(function(b) {
+    var v = (b < 0) ? b + 256 : b;
+    var s = v.toString(16);
+    return (s.length === 1 ? "0" : "") + s;
+  }).join("");
+}
+
+function readWhLarryHash_() {
+  var sh = getSheet_(WH_PW_SHEET, WH_PW_HEADERS);
+  var last = sh.getLastRow();
+  if (last < 2) return "";
+  var rows = sh.getRange(2, 1, last - 1, 2).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) === "warehouse-larry") return String(rows[i][1] || "").trim().toLowerCase();
+  }
+  return "";
+}
+
+/* 只認 Larry 倉庫密碼（管理密碼／店長 PIN 走 verifyPin_，不在此重複）；成功回 {role:"warehouse", name:"Larry"} */
+function verifyWhLarry_(pin) {
+  if (!pin) return null;
+  var stored = readWhLarryHash_();
+  if (!stored) return null;
+  return (whPinHash_(pin) === stored) ? { role: "warehouse", store: "", name: "Larry" } : null;
+}
+
+/* 倉庫專用驗證：verifyPin_（管理密碼／店長個人 PIN）優先，否則 Larry 倉庫密碼。僅倉庫路徑使用，其他功能不走這支。 */
+function verifyWhPin_(pin) {
+  return verifyPin_(pin) || verifyWhLarry_(pin);
+}
+
 function getSheet_(name, headers) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(name);
@@ -122,6 +165,7 @@ function setupSheet() {
   getSheet_(COUNT_SHEET, COUNT_HEADERS);
   getSheet_(LAYOUT_SHEET, LAYOUT_HEADERS);
   getSheet_(ITEMOV_SHEET, ITEMOV_HEADERS);
+  getSheet_(WH_PW_SHEET, WH_PW_HEADERS);
 }
 
 /**
@@ -915,9 +959,51 @@ function tzSelfTest() {
   Logger.log(ok ? "TZ SELFTEST PASS" : "TZ SELFTEST FAIL");
 }
 
+/**
+ * v2.9 倉庫密碼自測（在 Apps Script 編輯器手動執行）：把暫時測試密碼的雜湊寫入「倉庫密碼」分頁，
+ * 驗 Larry 驗證通過、管理密碼經 verifyWhPin_ 仍通過、錯誤密碼被拒，最後還原正式雜湊。
+ * 結果看「執行紀錄／Logs」：全部通過會印 WHPW SELFTEST PASS。
+ */
+function whPwSelfTest() {
+  var ok = true;
+  function check(label, cond) { if (!cond) ok = false; Logger.log(label + ": " + (cond ? "OK" : "FAIL")); }
+  var sh = getSheet_(WH_PW_SHEET, WH_PW_HEADERS);
+  /* 記下正式列位置與原值，測完還原 */
+  var last = sh.getLastRow();
+  var rowIdx = -1, origHash = "";
+  if (last >= 2) {
+    var rows = sh.getRange(2, 1, last - 1, 2).getValues();
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i][0]) === "warehouse-larry") { rowIdx = i + 2; origHash = String(rows[i][1] || ""); break; }
+    }
+  }
+  var testPin = "135790"; /* 自測專用暫時密碼，非 Larry 正式密碼 */
+  try {
+    if (rowIdx < 0) {
+      rowIdx = sh.getLastRow() + 1;
+      sh.getRange(rowIdx, 1, 1, 2).setValues([["warehouse-larry", whPinHash_(testPin)]]);
+    } else {
+      sh.getRange(rowIdx, 2).setValue(whPinHash_(testPin));
+    }
+    var idn = verifyWhLarry_(testPin);
+    check("Larry test pin accepted", !!idn && idn.role === "warehouse" && idn.name === "Larry");
+    check("wrong pin rejected", verifyWhLarry_("000000") === null);
+    var viaWh = verifyWhPin_(testPin);
+    check("Larry pin accepted via verifyWhPin_", !!viaWh && viaWh.role === "warehouse");
+    var adminPin = PropertiesService.getScriptProperties().getProperty("ORDER_PIN");
+    var adm = adminPin ? verifyWhPin_(adminPin) : null;
+    check("admin pin still accepted via verifyWhPin_", !!adm && adm.role === "admin");
+  } finally {
+    if (origHash) sh.getRange(rowIdx, 2).setValue(origHash);
+    else if (rowIdx > 0) sh.getRange(rowIdx, 1, 1, 2).clearContent();
+  }
+  check("hash restored", readWhLarryHash_() === origHash.toLowerCase());
+  Logger.log(ok ? "WHPW SELFTEST PASS" : "WHPW SELFTEST FAIL");
+}
+
 /* 倉庫寫入（wh_count / wh_in / wh_out 共用）：驗 pin、驗操作者、驗品項，回傳 {ok} 或錯誤物件 */
 function handleWhPost_(rec) {
-  var idn = verifyPin_(rec.pin);
+  var idn = verifyWhPin_(rec.pin); /* v2.9：倉庫寫入同時接受 Larry 倉庫專屬密碼 */
   if (!idn) return { ok: false, error: "auth" };
   var by = String(rec.by || "").trim();
   if (!by) return { ok: false, error: "missing_fields" };
@@ -1051,8 +1137,10 @@ function doGet(e) {
     return jsonOut_(sum, e);
   }
   if (p.type === "wh_state") {
-    var payload = { ok: true, auth: authed, items: readWhState_() };
-    if (authed) { payload.pendingOrders = pendingWhOrders_(300); payload.who = idn; }
+    /* v2.9：Larry 倉庫密碼也可解鎖（僅此分支；idn/authed 原值不動，其他 GET 類型不受影響） */
+    var whIdn = idn || verifyWhLarry_(p.pin);
+    var payload = { ok: true, auth: !!whIdn, items: readWhState_() };
+    if (whIdn) { payload.pendingOrders = pendingWhOrders_(300); payload.who = whIdn; }
     return jsonOut_(payload, e);
   }
   var payload2 = { ok: true, auth: authed };
