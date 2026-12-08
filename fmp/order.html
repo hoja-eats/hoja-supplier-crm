@@ -42,7 +42,7 @@
     width:100%; padding:11px 12px; border:1.5px solid var(--line); border-radius:10px; font-size:16.5px;
     background:#fff; color:var(--ink); outline:none;}
   input:focus, textarea:focus{border-color:var(--accent);}
-  input[type="number"]{text-align:center; font-variant-numeric:tabular-nums;}
+  input[inputmode="decimal"]{text-align:center; font-variant-numeric:tabular-nums;}
   .chips{display:flex; gap:8px; overflow-x:auto; padding:4px 2px 8px; -webkit-overflow-scrolling:touch;}
   .chip{flex:none; border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px;
     font-size:14.5px; font-weight:600; cursor:pointer; color:var(--ink); position:relative;}
@@ -507,6 +507,9 @@ function renderCount(){
       saveDraft(); renderCount();
     });
   });
+  /* 2026-12-07 前端修正：雲端排序／品項覆寫載入前不先畫內建順序，
+     免得畫面先閃內建順序、幾秒後才跳成雲端順序。載入完成才畫清單。 */
+  if (!cloudReady){ $("countList").innerHTML = '<p class="muted">' + t("loading") + "</p>"; return; }
   /* 照點貨表順序（seq）平鋪，不分廠商、不分類別——點貨的人照表走一圈即可 */
   var html = '<div class="irow cntrow" style="border-bottom:1.5px solid var(--line); padding-bottom:4px;">'
     + '<div class="nm" style="font-size:13px; color:var(--muted);"></div>'
@@ -516,7 +519,7 @@ function renderCount(){
     html += '<div class="irow cntrow"><div class="nm">' + esc(it.item) + "<small>" + esc(it.unit || "")
       + (it.note ? " · " + esc(it.note) : "") + "</small></div>"
       + '<div class="hd" style="font-size:15px; color:var(--ink); font-weight:700;">' + esc(it.par) + "</div>"
-      + '<input type="number" min="0" step="any" inputmode="decimal" data-oh="' + esc(k) + '" value="'
+      + '<input type="text" min="0" step="any" inputmode="decimal" data-oh="' + esc(k) + '" value="'
       + esc(state.onhand[k] === undefined ? "" : state.onhand[k]) + '" placeholder="—"></div>';
   });
   $("countList").innerHTML = html;
@@ -679,14 +682,14 @@ function renderSummary(j){
         html += '<div class="hd">—</div>';
       } else if (pc > 1){
         var key = vc + "|" + c.item;
-        html += '<div><input type="number" min="0" step="1" inputmode="numeric" data-sq="' + esc(key)
+        html += '<div><input type="text" min="0" step="any" inputmode="decimal" data-sq="' + esc(key)
           + '" data-pc="' + esc(pc) + '" data-total="' + esc(total)
           + '" value="' + (ord ? "" : sug) + '"' + ((ord || mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
           + '<div class="hd">' + esc(ou) + " · " + t("afterL") + ' <span data-after="' + esc(key) + '">'
           + esc(Math.round((total + (ord ? 0 : sug) * pc) * 100) / 100) + "</span> " + esc(unit) + "</div></div>"
           + (sug === 0 && !ord ? '<div class="enough">' + t("enough") + "</div>" : "");
       } else {
-        html += '<input type="number" min="0" step="any" inputmode="decimal" data-sq="' + esc(vc + "|" + c.item)
+        html += '<input type="text" min="0" step="any" inputmode="decimal" data-sq="' + esc(vc + "|" + c.item)
           + '" value="' + (ord ? "" : sug) + '"' + ((ord || mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
           + (sug === 0 && !ord ? '<div class="enough">' + t("enough") + "</div>" : "");
       }
@@ -728,10 +731,9 @@ function sendSummaryOrder(vc, j){
     var it = itemOf(vc, itemName);
     var c = null;
     (j.counts || []).forEach(function(x){ if (x.vendor === vc && x.item === itemName) c = x; });
-    /* v2.5 雙單位：perCase>1 的品項 qty 以叫貨單位送出（取整數），unit 記叫貨單位；onhand 維持點貨單位 */
+    /* v2.5 雙單位：perCase>1 的品項 qty 以叫貨單位送出，unit 記叫貨單位；onhand 維持點貨單位（v2.8：qty 不取整、小數照送） */
     var pc2 = (c && parseFloat(c.perCase)) ? parseFloat(c.perCase) : (it ? (parseFloat(it.perCase) || 1) : 1);
     if (pc2 < 1) pc2 = 1;
-    if (pc2 > 1){ q = Math.round(q); if (q <= 0) return; }
     var ou2 = pc2 > 1 ? ((c && c.orderUnit) || (it && it.orderUnit) || (it ? (it.unit || "") : "")) : (it ? (it.unit || "") : "");
     var line = { item: itemName, unit: ou2, qty: q, price: it ? it.price : null };
     if (c) line.onhand = c.total;
@@ -785,12 +787,12 @@ function renderParEdit(){
               + '" data-item="' + esc(it.item) + '" data-unit="' + esc(it.unit || "") + '">' + t("editNameUnit") + "</button>"
             : "")
         + "</div>"
-        + '<input type="number" min="0" step="any" inputmode="decimal" data-par="' + esc(k)
+        + '<input type="text" min="0" step="any" inputmode="decimal" data-par="' + esc(k)
         + '" data-vendor="' + esc(v.code || "") + '" data-item="' + esc(it.item) + '" data-unit="' + esc(it.unit || "")
         + '" value="' + esc(it.par) + '" title="' + t("par") + '">'
         + '<input type="text" data-parou="' + esc(k) + '" value="' + esc(it.orderUnit || it.unit || "")
         + '" placeholder="' + t("ouL") + '" title="' + t("ouL") + '">'
-        + '<input type="number" min="1" step="1" inputmode="numeric" data-parpc="' + esc(k)
+        + '<input type="text" min="1" step="any" inputmode="decimal" data-parpc="' + esc(k)
         + '" value="' + esc(it.perCase || 1) + '" placeholder="' + t("pcL") + '" title="' + t("pcL") + '"></div>';
     });
   });
@@ -865,18 +867,26 @@ function openItemEditForm(btn){
   });
   form.querySelector(".ie-cancel").addEventListener("click", function(){ form.remove(); });
   form.querySelector(".ie-apply").addEventListener("click", function(){
-    submitItemEdit(vendor, curName, nameInp.value, unitInp.value);
+    submitItemEdit(vendor, curName, nameInp.value, unitInp.value, this);
   });
   nameInp.focus();
 }
-function submitItemEdit(vendor, origName, rawName, rawUnit){
+function submitItemEdit(vendor, origName, rawName, rawUnit, applyBtn){
   var newName = String(rawName || "").trim(), newUnit = String(rawUnit || "").trim();
   if (!newName || !newUnit){ toast(t("renameFail")); return; }
   if (!mgrPin || (mgrRole !== "manager" && mgrRole !== "admin")){ toast(t("pinBad")); return; }
+  /* 2026-12-07 前端修正：後端改名要遷移多張表、回應約 10 秒，等待期間先顯示
+     「儲存中…」並鎖住按鈕，免得店長以為沒按到、重複點或以為沒成功。 */
+  if (applyBtn){ applyBtn.disabled = true; applyBtn.textContent = t("saving"); }
+  toast(t("saving"));
+  function failRename(msg){
+    if (applyBtn){ applyBtn.disabled = false; applyBtn.textContent = t("applyEdit"); }
+    toast(msg);
+  }
   postJSON({ type: "item_edit", pin: mgrPin, store: STORE, origName: origName, newName: newName, newUnit: newUnit }).then(function(j){
     if (!j || !j.ok){
       var e = (j && j.error) || "";
-      toast(e === "name_conflict" ? t("nameConflict") : (e === "not_found" ? t("notFoundL") : (e === "auth" ? t("pinBad") : t("renameFail"))));
+      failRename(e === "name_conflict" ? t("nameConflict") : (e === "not_found" ? t("notFoundL") : (e === "auth" ? t("pinBad") : t("renameFail"))));
       return;
     }
     var catName = null;
@@ -904,11 +914,13 @@ function submitItemEdit(vendor, origName, rawName, rawUnit){
     });
     if (typeof renderLayoutEditor === "function" && (layCount || layOrder)) renderLayoutEditor();
     parEdits = {};
+    /* 成功先立刻關掉編輯框、顯示成功提示，再做後續重整（彙總重載是另外的慢請求，不擋提示）。 */
+    var ieForm = document.querySelector("#parList .ieform"); if (ieForm) ieForm.remove();
     renderParEdit();
     renderCount();
     if (lastSummary) loadSummary();
     toast(t("renameOk"));
-  }).catch(function(){ toast(t("renameFail")); });
+  }).catch(function(){ failRename(t("renameFail")); });
 }
 
 /* ---------- 清單排序編輯（v2.6，店長專區） ----------
@@ -1034,9 +1046,10 @@ $("layoutSaveBtn").addEventListener("click", function(){
 });
 
 /* ---------- 啟動：雲端 par 同步 + 草稿 ---------- */
+var cloudReady = false;
 function syncPar(){
-  if (!EXEC_URL || EXEC_URL.indexOf("%%") === 0) return;
-  getJSON(EXEC_URL + "?type=par&store=" + encodeURIComponent(STORE)).then(function(j){
+  if (!EXEC_URL || EXEC_URL.indexOf("%%") === 0) return Promise.resolve();
+  return getJSON(EXEC_URL + "?type=par&store=" + encodeURIComponent(STORE)).then(function(j){
     if (!j || !j.ok || !j.par) return;
     var map = {};
     j.par.forEach(function(r){ map[String(r.vendor) + "|" + r.item] = r; });
@@ -1058,8 +1071,8 @@ function syncPar(){
 }
 /* v2.6：載入雲端排序覆寫（免 pin，點貨同仁開啟頁面即套用新順序） */
 function loadLayout(){
-  if (!EXEC_URL || EXEC_URL.indexOf("%%") === 0) return;
-  getJSON(EXEC_URL + "?type=layout&store=" + encodeURIComponent(STORE)).then(function(j){
+  if (!EXEC_URL || EXEC_URL.indexOf("%%") === 0) return Promise.resolve();
+  return getJSON(EXEC_URL + "?type=layout&store=" + encodeURIComponent(STORE)).then(function(j){
     if (!j || !j.ok || !j.layout) return;
     layoutOverrides = j.layout;
     applyLayoutOverrides(j.layout);
@@ -1077,8 +1090,14 @@ function loadLayout(){
     + "-" + String(now.getDate()).padStart(2, "0") + "（" + wk + "）";
   applyLang();
   if (had && Object.keys(state.onhand).length) toast(t("draftRestored"));
-  /* v2.7：先套品項覆寫（新名／新單位），再做 par 同步與排序覆寫——兩者都以新名對應後端資料 */
-  loadItemOverrides().then(function(){ syncPar(); loadLayout(); });
+  /* v2.7：先套品項覆寫（新名／新單位），再做 par 同步與排序覆寫——兩者都以新名對應後端資料
+     2026-12-07：等三組雲端資料都到齊才第一次畫清單，畫面不再先閃內建順序；
+     任一步失敗也不卡住（各載入函式失敗時都 resolve），最後仍畫出清單。 */
+  loadItemOverrides().then(function(){ return syncPar(); }).then(function(){ return loadLayout(); }).then(function(){
+    cloudReady = true;
+    renderCount();
+    if (lastSummary) renderSummary(lastSummary);
+  });
 })();
 </script>
 </body>
