@@ -74,6 +74,11 @@
   .srow .bk{text-align:right; flex:none;}
   .srow .bk .n{font-size:21px; font-weight:800; color:var(--accent-dark); font-variant-numeric:tabular-nums;}
   .srow .bk .u{font-size:12px; color:var(--muted);}
+  .sbar{position:relative; height:9px; background:#eee7e1; border-radius:99px; margin-top:7px; max-width:340px;}
+  .sbar .fill{position:absolute; left:0; top:0; bottom:0; border-radius:99px; background:var(--ok);}
+  .sbar .fill.lowb{background:var(--bad);}
+  .sbar .mark{position:absolute; top:-3px; bottom:-3px; width:3px; margin-left:-1px; background:#8a6d3b; border-radius:2px;}
+  .sbar-cap{font-size:11.5px; color:var(--muted); margin-top:3px;}
   .tag{display:inline-block; font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:999px; vertical-align:2px;}
   .tag.bad{background:#fdeaea; color:var(--bad); border:1px solid #f2bcbc;}
   .tag.warn{background:#fdf0e4; color:var(--warn); border:1px solid #f0d3ae;}
@@ -155,7 +160,7 @@
       </div>
       <div class="card">
         <h2>倉庫庫存</h2>
-        <p class="hint">帳面庫存＝上次點貨 ＋ 入庫 − 出貨。點「重新整理」抓最新數字。</p>
+        <p class="hint">帳面庫存＝上次點貨 ＋ 入庫 − 出貨。點「重新整理」抓最新數字。<br>每個品項下方的橫條＝目前庫存，咖啡色直線＝安全庫存量；條變紅色就是低於安全量。<br><span style="font-size:12px;">安全庫存量怎麼算：三家店每月用量合計 × 2（約兩個月用量），可逐項調整。低於安全量就要安排叫貨 — 台灣船期約 6 週，要預留到貨時間。</span></p>
         <div id="stockList"><p class="hint">載入中…</p></div>
         <button class="btn ghost" id="refreshBtn">🔄 重新整理</button>
       </div>
@@ -323,11 +328,20 @@ function renderStock(){
       if (it.useTotal > 0) meta.push("三店月用量合計 " + fmtQty(it.useTotal) + " " + esc(it.unit));
       if (it.safety !== null) meta.push("安全量 " + fmtQty(it.safety));
       if (it.runOutDate) meta.push("約 " + esc(it.runOutDate) + " 用完");
+      var bar = "";
+      if (it.book !== null && it.safety !== null && it.safety > 0){
+        var scale = Math.max(it.book, it.safety) * 1.25;
+        var fillPct = Math.max(0, Math.min(100, it.book / scale * 100));
+        var markPct = Math.min(100, it.safety / scale * 100);
+        bar = '<div class="sbar"><div class="fill' + (it.low ? " lowb" : "") + '" style="width:' + fillPct.toFixed(1) + '%"></div>'
+          + '<div class="mark" style="left:' + markPct.toFixed(1) + '%"></div></div>'
+          + '<div class="sbar-cap">目前 ' + fmtQty(it.book) + ' ' + esc(it.unit) + ' ／ 安全量 ' + fmtQty(it.safety) + ' ' + esc(it.unit) + '</div>';
+      }
       return '<div class="srow' + (it.low ? " low" : "") + '"><div class="nm">'
         + '<span class="s">' + esc(it.short || it.item) + "</span>"
         + (it.low ? ' <span class="tag bad">低於安全量</span>' : "")
         + (it.book === null ? ' <span class="tag warn">未清點</span>' : "")
-        + '<div class="f">' + esc(it.item) + '</div><div class="m">' + meta.join(" · ") + "</div></div>"
+        + '<div class="f">' + esc(it.item) + '</div><div class="m">' + meta.join(" · ") + "</div>" + bar + "</div>"
         + '<div class="bk"><span class="n">' + fmtQty(it.book) + '</span> <span class="u">' + esc(it.unit) + "</span></div></div>";
     }).join("");
     return h;
