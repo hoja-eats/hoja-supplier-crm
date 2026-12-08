@@ -64,6 +64,11 @@
   .toast.show{display:block;}
   .zone{margin:16px 0 4px; padding:5px 10px; background:var(--accent-soft); color:var(--accent-dark);
     font-weight:800; font-size:14.5px; border-radius:8px;}
+  .zgroup .zone{cursor:pointer; user-select:none; display:flex; justify-content:space-between; align-items:center; padding:9px 10px;}
+  .zgroup .zone .chev{display:inline-block; transition:transform .15s;}
+  .zgroup.closed .zone .chev{transform:rotate(-90deg);}
+  .zgroup.closed .zbody{display:none;}
+  .zcnt{font-weight:700; font-size:12.5px; color:var(--accent-dark); background:#fff; border-radius:99px; padding:1px 9px; flex:none;}
   .srow{display:flex; align-items:center; gap:10px; padding:11px 2px; border-bottom:1px dashed var(--line);}
   .srow:last-child{border-bottom:none;}
   .srow.low{background:#fdf3f3; border-left:4px solid var(--bad); padding-left:8px; border-radius:6px;}
@@ -170,7 +175,7 @@
       <div class="card">
         <h2>📋 點貨校準</h2>
         <p class="hint">到倉庫盤點時用。逐項填「實際現有量」送出，系統會以實際量重新校準帳面庫存。
-          沒填的品項不會更動。可以先按「帶入帳面量」，只改不一樣的地方。</p>
+          沒填的品項不會更動。可以先按「帶入帳面量」，只改不一樣的地方。品項依區域收合，點區域名稱展開，一區一區點；標頭會顯示已填幾項。</p>
         <button class="btn ghost" id="fillBookBtn">帶入帳面量</button>
         <div id="countList"></div>
         <label class="lbl">備註（可留空）</label>
@@ -183,7 +188,7 @@
     <div class="view" id="paneIn">
       <div class="card">
         <h2>📥 入庫登記</h2>
-        <p class="hint">台灣貨到倉就登記，帳面庫存會自動增加。一船貨一次填完、按一次送出：先寫共用備註，再逐項填到貨數量，沒到的品項留空就好。</p>
+        <p class="hint">台灣貨到倉就登記，帳面庫存會自動增加。一船貨一次填完、按一次送出：先寫共用備註，再逐項填到貨數量，沒到的品項留空就好。品項依區域收合，點區域名稱展開；標頭會顯示已填幾項。</p>
         <label class="lbl">備註（船次／出貨單號，這一船共用）</label>
         <input type="text" id="inNote" placeholder="例如：12/17 到倉那一船" autocomplete="off">
         <div id="inList"></div>
@@ -351,14 +356,14 @@ function renderStock(){
 /* ---------- 渲染：點貨 ---------- */
 function renderCount(){
   if (!items.length){ $("countList").innerHTML = '<p class="hint">尚無資料。</p>'; return; }
-  $("countList").innerHTML = grouped(items).map(function(g){
-    var h = '<div class="zone">▸ ' + esc(g.zone) + "</div>";
+  $("countList").innerHTML = grouped(items).map(function(g, gi){
+    var h = '<div class="zgroup' + (gi === 0 ? "" : " closed") + '"><div class="zone"><span><span class="chev">▾</span> ' + esc(g.zone) + '</span><span class="zcnt">已填 0/' + g.items.length + "</span></div>" + '<div class="zbody">';
     h += g.items.map(function(it){
       return '<div class="crow"><div class="nm">' + esc(it.short || it.item)
         + "<small>帳面 " + fmtQty(it.book) + " " + esc(it.unit) + " · " + esc(it.item) + "</small></div>"
         + '<input type="number" min="0" step="any" inputmode="decimal" data-cnt="' + esc(it.item) + '" placeholder="實際量"></div>';
     }).join("");
-    return h;
+    return h + "</div></div>";
   }).join("");
 }
 $("fillBookBtn").addEventListener("click", function(){
@@ -366,6 +371,7 @@ $("fillBookBtn").addEventListener("click", function(){
     var it = itemByName[inp.getAttribute("data-cnt")];
     if (it && it.book !== null && inp.value === "") inp.value = it.book;
   });
+  updZoneCounts($("countList"), "data-cnt");
   toast("已帶入帳面量，請逐項核對修改");
 });
 $("countSubmit").addEventListener("click", function(){
@@ -390,14 +396,14 @@ $("countSubmit").addEventListener("click", function(){
 function renderIn(){
   if (!items.length){ $("inList").innerHTML = '<p class="hint">尚無資料。</p>'; }
   else {
-    $("inList").innerHTML = grouped(items).map(function(g){
-      var h = '<div class="zone">▸ ' + esc(g.zone) + "</div>";
+    $("inList").innerHTML = grouped(items).map(function(g, gi){
+      var h = '<div class="zgroup' + (gi === 0 ? "" : " closed") + '"><div class="zone"><span><span class="chev">▾</span> ' + esc(g.zone) + '</span><span class="zcnt">已填 0/' + g.items.length + "</span></div>" + '<div class="zbody">';
       h += g.items.map(function(it){
         return '<div class="crow"><div class="nm">' + esc(it.short || it.item)
           + "<small>帳面 " + fmtQty(it.book) + " " + esc(it.unit) + " · " + esc(it.item) + "</small></div>"
           + '<input type="number" min="0" step="any" inputmode="decimal" data-in="' + esc(it.item) + '" placeholder="到貨量"></div>';
       }).join("");
-      return h;
+      return h + "</div></div>";
     }).join("");
   }
   updateInBtn();
@@ -418,6 +424,25 @@ function inRows(){
 }
 function updateInBtn(){ $("inSubmit").textContent = "登記入庫（" + inRows().length + " 項）"; }
 $("inList").addEventListener("input", updateInBtn);
+
+/* ---------- 區域收合（點貨／入庫表單） ---------- */
+function updZoneCounts(listEl, attr){
+  listEl.querySelectorAll(".zgroup").forEach(function(g){
+    var inputs = g.querySelectorAll("input[" + attr + "]");
+    var filled = 0;
+    inputs.forEach(function(i){ if (i.value !== "") filled++; });
+    var badge = g.querySelector(".zcnt");
+    if (badge) badge.textContent = "已填 " + filled + "/" + inputs.length;
+  });
+}
+function zoneToggle(e){
+  var z = e.target.closest(".zone");
+  if (z && z.parentElement.classList.contains("zgroup")) z.parentElement.classList.toggle("closed");
+}
+$("countList").addEventListener("click", zoneToggle);
+$("inList").addEventListener("click", zoneToggle);
+$("countList").addEventListener("input", function(){ updZoneCounts($("countList"), "data-cnt"); });
+$("inList").addEventListener("input", function(){ updZoneCounts($("inList"), "data-in"); });
 $("inSubmit").addEventListener("click", function(){
   var rows = inRows();
   if (!rows.length){ flag("inFlag", "還沒有填任何品項：先填至少一項到貨數量。", "warn"); return; }
