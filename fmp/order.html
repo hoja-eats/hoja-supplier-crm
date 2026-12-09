@@ -36,6 +36,14 @@
   .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:14px;
     box-shadow:0 1px 3px rgba(60,30,20,.05);}
   .card h2{margin:0 0 4px; font-size:16.5px; color:var(--accent-dark);}
+  /* par 廠商收合（2026-12-09，Erica：par 設定太長、廠商名放大） */
+  .parvhead{display:flex; align-items:baseline; gap:8px; margin:16px 0 2px; padding:10px 8px; background:#eef2f7; border-radius:8px; cursor:pointer;}
+  .parvhead .chev{font-size:14px; color:var(--muted); transition:transform .15s;}
+  .parvname{font-size:20px; font-weight:800; color:var(--accent-dark);}
+  .parvcnt{font-size:12px; color:var(--muted); font-weight:500;}
+  .parvedit{font-size:12px; color:#9a6b00; font-weight:700;}
+  .parvend.closed .parvbody{display:none;}
+  .parvend.closed .chev{transform:rotate(-90deg);}
   .hint{font-size:12.5px; color:var(--muted); margin:2px 0 8px;}
   label.lbl{display:block; font-size:13.5px; color:var(--muted); margin:8px 0 4px;}
   input[type="number"], input[type="text"], input[type="password"], textarea{
@@ -772,11 +780,37 @@ $("closeModalBtn").addEventListener("click", function(){ $("summaryModal").class
 
 /* ---------- par 編輯 ---------- */
 var parEdits = {};
+var parOpenVendors = {}; /* par 廠商收合：預設只開第一家 */
+/* par 廠商收合：點廠商名展開／收起；開著的廠商在重繪後保持開啟 */
+function parVendorEditedCount(vk){
+  var n = 0;
+  Object.keys(parEdits).forEach(function(k){ if (k.indexOf(vk + "|") === 0) n++; });
+  return n;
+}
+function refreshParEditBadge(vk){
+  var el = document.querySelector('[data-parvedit="' + vk + '"]');
+  if (!el) return;
+  var n = parVendorEditedCount(vk);
+  el.textContent = n ? ("已改 " + n + " 項") : "";
+}
+function bindParVendors(){
+  document.querySelectorAll("[data-parvhead]").forEach(function(h){
+    h.addEventListener("click", function(){
+      var vk = h.getAttribute("data-parvhead");
+      var g = h.parentElement;
+      if (!g) return;
+      g.classList.toggle("closed");
+      if (g.classList.contains("closed")) delete parOpenVendors[vk]; else parOpenVendors[vk] = true;
+    });
+  });
+}
 function renderParEdit(){
   parEdits = {};
   var html = "";
-  (STORE_DATA.vendors || []).forEach(function(v){
-    html += '<div style="margin-top:12px;"><strong style="color:var(--accent-dark);">' + esc(v.name) + "</strong></div>";
+  (STORE_DATA.vendors || []).forEach(function(v, vi){
+    var vk = vkey(v);
+    var pOpen = vi === 0 || !!parOpenVendors[vk];
+    html += '<div class="parvend' + (pOpen ? "" : " closed") + '"><div class="parvhead" data-parvhead="' + esc(vk) + '"><span class="chev">\u25be</span><span class="parvname">' + esc(v.name) + '</span><span class="parvcnt">' + v.items.length + ' \u9805</span><span class="parvedit" data-parvedit="' + esc(vk) + '"></span></div><div class="parvbody">';
     v.items.forEach(function(it){
       var k = vkey(v) + "|" + it.item;
       /* v2.5：每列多兩欄——叫貨單位（文字）、每箱數量 perCase（數字）；標題/placeholder 走 i18n */
@@ -795,14 +829,17 @@ function renderParEdit(){
         + '<input type="text" min="1" step="any" inputmode="decimal" data-parpc="' + esc(k)
         + '" value="' + esc(it.perCase || 1) + '" placeholder="' + t("pcL") + '" title="' + t("pcL") + '"></div>';
     });
+    html += '</div></div>';
   });
   $("parList").innerHTML = html;
+  bindParVendors();
   function snap(inp){
     var k = inp.getAttribute("data-par") || inp.getAttribute("data-parou") || inp.getAttribute("data-parpc");
     var row = inp.closest(".irow"); if (!row || !k) return;
     var pInp = row.querySelector("[data-par]"), oInp = row.querySelector("[data-parou]"), cInp = row.querySelector("[data-parpc]");
     parEdits[k] = { vendor: pInp.getAttribute("data-vendor"), item: pInp.getAttribute("data-item"),
       unit: pInp.getAttribute("data-unit"), parEl: pInp, ouEl: oInp, pcEl: cInp };
+    refreshParEditBadge(k.split("|")[0]);
   }
   document.querySelectorAll("[data-par],[data-parou],[data-parpc]").forEach(function(inp){
     inp.addEventListener("input", function(){ snap(inp); });
