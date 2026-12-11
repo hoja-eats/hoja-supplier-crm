@@ -205,7 +205,7 @@
       <div class="card">
         <h2>🧺 本次到倉清單</h2>
         <p class="hint">所有待出貨訂單彙總：這次去倉庫要拿的東西和數量。出貨後剩餘低於 0 表示庫存不夠。</p>
-        <div id="aggList"><p class="hint">目前沒有待出貨訂單。</p></div>
+        <div id="aggList"><p class="hint">目前沒有待取貨訂單。</p></div>
       </div>
       <div id="orderCards"></div>
     </div>
@@ -269,6 +269,7 @@ function postJSON(obj){
 
 /* ---------- 狀態 ---------- */
 var pin = ssGet("hoja-wh-pin") || "";
+var whRole = "";
 var byName = lsGet("hoja-wh-by") || "Larry";
 var items = [];        /* wh_state items */
 var pending = [];      /* wh_state pendingOrders */
@@ -289,6 +290,15 @@ function lowSoon(it){
   return false;
 }
 
+/* ---------- 東東取貨模式（v3.2：driver 登入只看取貨清單） ---------- */
+function applyDriverMode(){
+  ["tabStock", "tabCount", "tabIn"].forEach(function(id){ var el = $(id); if (el) el.style.display = "none"; });
+  var tb = $("tabOut"); if (tb) tb.innerHTML = "🚚 取貨清單";
+  var bi = $("byInput"); if (bi){ bi.value = "東東"; bi.readOnly = true; }
+  byName = "東東";
+  setTab("out");
+}
+
 /* ---------- 載入 ---------- */
 function loadState(){
   if (!pin) return Promise.resolve();
@@ -297,6 +307,9 @@ function loadState(){
     if (!j.auth){ lock("密碼錯誤或已失效，請重新登入"); throw new Error("auth"); }
     if (!j.items){ flag("mainFlag", "後端尚未更新到倉庫版本（wh_state 無資料），請先完成後端部署。", "warn"); items = []; pending = []; }
     else { items = j.items; pending = j.pendingOrders || []; flag("mainFlag", ""); }
+    whRole = (j.who && j.who.role) || "";
+    if (whRole === "driver") applyDriverMode();
+    else ["tabStock", "tabCount", "tabIn"].forEach(function(id){ var el = $(id); if (el) el.style.display = ""; });
     itemByName = {};
     items.forEach(function(it){ itemByName[it.item] = it; });
     renderAll();
@@ -474,7 +487,7 @@ function renderOut(){
   });
   var names = Object.keys(agg);
   if (!names.length){
-    $("aggList").innerHTML = '<p class="hint">目前沒有待出貨訂單。</p>';
+    $("aggList").innerHTML = '<p class="hint">目前沒有待取貨訂單。</p>';
     $("orderCards").innerHTML = "";
     return;
   }
@@ -497,7 +510,7 @@ function renderOut(){
         + "<small>帳面 " + (it ? fmtQty(it.book) : "—") + " " + esc(l.unit || (it ? it.unit : "")) + " · " + esc(l.item) + "</small></div>"
         + '<input type="number" min="0" step="any" inputmode="decimal" data-out="' + oi + ":" + li + '" value="' + esc(l.qty) + '"></div>';
     }).join("");
-    h += '<button class="btn ok" data-ship="' + oi + '">✓ 確認出貨（' + esc(o.store) + '）</button>'
+    h += '<button class="btn ok" data-ship="' + oi + '">' + (whRole === "driver" ? "✓ 已取貨（" : "✓ 確認出貨（") + esc(o.store) + '）</button>'
       + '<div class="flag" id="shipFlag' + oi + '"></div></div>';
     return h;
   }).join("");
@@ -512,11 +525,11 @@ function renderOut(){
         if (!isNaN(q) && q > 0) lines.push({ item: l.item, qty: q });
       });
       if (!lines.length){ flag("shipFlag" + oi, "沒有要出貨的品項（數量都為 0）。", "warn"); return; }
-      if (!window.confirm("確定 " + o.store + " 這張單已出貨？帳面庫存會扣掉出貨量。")) return;
+      if (!window.confirm("確定 " + o.store + (whRole === "driver" ? " 這張單已取貨？帳面庫存會扣掉取貨量。" : " 這張單已出貨？帳面庫存會扣掉出貨量。"))) return;
       flag("shipFlag" + oi, "送出中…", "warn");
       postJSON({ type: "wh_out", pin: pin, by: byName, store: o.store, orderRef: o.ref, items: lines }).then(function(j){
         if (!j || !j.ok) throw new Error("bad");
-        toast(o.store + " 出貨完成 ✓");
+        toast(o.store + (whRole === "driver" ? " 取貨完成 ✓" : " 出貨完成 ✓"));
         loadState();
       }).catch(function(){ flag("shipFlag" + oi, "送出失敗，請檢查網路後再試一次。", "bad"); });
     });
