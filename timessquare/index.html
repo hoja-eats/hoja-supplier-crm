@@ -301,7 +301,22 @@
       .inv-zone { font-size: 1.08rem; margin: 22px 2px 8px; }
       .inv-group-title { font-size: .95rem; color: var(--ink-2); margin: 14px 2px 6px; }
       .inv-meta { color: var(--ink-2); font-size: .92rem; margin: 0 2px 10px; }
-    </style>
+    
+      /* ── 兩層導覽（2026-12-11 比照一店）：目錄首頁＋各區返回 ── */
+      [hidden] { display: none !important; }
+      .quick-actions { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 4px; }
+      .qa { display: block; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); }
+      .qa .qa-title { display: block; font-weight: 800; font-size: 1.12rem; }
+      .qa .qa-sub { display: block; color: var(--ink-2); font-size: .92rem; margin-top: 2px; }
+      .qa-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .qa-primary .qa-sub { color: #fff; opacity: .85; }
+      .sec-nav { display: flex; flex-direction: column; gap: 10px; margin: 18px 0 6px; }
+      .sec-nav a { display: flex; align-items: center; min-height: 3.2rem; padding: 12px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 1.08rem; text-decoration: none; box-shadow: var(--shadow); }
+      .sec-nav a::after { content: "\203A"; margin-left: auto; color: var(--ink-3); font-weight: 400; font-size: 1.3rem; }
+      .page-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+      .back-btn { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 8px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 1rem; text-decoration: none; box-shadow: var(--shadow); }
+      .page-bar-title { font-size: 1.25rem; font-weight: 700; }
+</style>
   <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hoja Lamb">
@@ -311,20 +326,43 @@
 </head>
   <body>
     <div class="wrap">
-      <nav class="topnav" aria-label="頁面導覽">
-        <a href="#sec-inventory">店內庫存看板</a>
-        <a href="#sec-order">叫貨單・par</a>
-        <a href="#sec-ordrec">叫貨紀錄</a>
-        <a href="#sec-suppliers">供應商</a>
-        <a href="#sec-latest">最新價格</a>
-        <a href="#sec-price">價格查找</a>
-      </nav>
+      <div id="homeView">
       <header class="page-head">
         <h1>HOJA 供應商資料庫（店長版・二店）</h1>
         <p class="head-sub">二店（HOJA Lamb）叫貨系統在最前面：店內庫存看板、叫貨單與 par 基準量、叫貨紀錄；後面是供應商主檔、二店收據紀錄與品項價格。成本資料不在店長版（只進 CEO 主版）。</p>
       </header>
 
+      <div class="quick-actions" aria-label="員工常用功能">
+        <a class="qa qa-primary" href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html" target="_blank" rel="noopener">
+          <span class="qa-title">填寫叫貨單</span>
+          <span class="qa-sub">開啟二店叫貨表，填完直接送出</span>
+        </a>
+        <a class="qa" href="#/sec-inventory" data-open-target="sec-inventory">
+          <span class="qa-title">店內庫存看板</span>
+          <span class="qa-sub">查各區現在還剩多少</span>
+        </a>
+        <a class="qa" href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html" target="_blank" rel="noopener">
+          <span class="qa-title">叫貨紀錄</span>
+          <span class="qa-sub">在叫貨系統的店長專區查看</span>
+        </a>
+      </div>
+
+      <nav class="sec-nav" aria-label="區塊導覽">
+        <a href="#/sec-inventory" data-open-target="sec-inventory">店內庫存看板</a>
+        <a href="#/sec-order" data-open-target="sec-order">叫貨單</a>
+        <a href="#/sec-ordrec" data-open-target="sec-ordrec">叫貨紀錄</a>
+        <a href="#/sec-suppliers" data-open-target="sec-suppliers">供應商主檔</a>
+        <a href="#/sec-latest" data-open-target="sec-latest">最新價格總表</a>
+        <a href="#/sec-price" data-open-target="sec-price">價格查找</a>
+        <a href="#/sec-other" data-open-target="sec-other" id="catalogOther">其他收據</a>
+      </nav>
+      </div><!-- /#homeView -->
+
       <section id="sec-inventory" aria-labelledby="inv-title">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">店內庫存看板</span>
+        </div>
         <h2 class="sec-title" id="inv-title">店內庫存看板</h2>
         <p class="sec-note">各店點貨表的庫存快照，與叫貨 par 對照：庫存（點貨）→ 叫量（par − 現有）。</p>
         <p class="sec-note">這裡看最近一次點貨快照；要點貨或修正數字，請到叫貨系統填寫。</p>
@@ -424,6 +462,10 @@
           <p class="inv-meta">註：第 23 列「超市」與第 32 列「佳利」原表有數量但品名空白，未列入。</p>
       </section>
       <section id="sec-order" aria-labelledby="order-title">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">叫貨單</span>
+        </div>
         <h2 class="sec-title" id="order-title">叫貨單</h2>
         <p class="sec-note">二店叫貨目錄（268 項，品項多的廠商已分類）與牌價。實際叫貨用下方叫貨表送出：填現有庫存後，系統依 par 基準量自動算叫量（par − 現有），送出的單會進叫貨系統的店長專區。</p>
         <div class="cta-row">
@@ -453,6 +495,10 @@
       </section>
 
       <section id="sec-ordrec" aria-labelledby="ordrec-title">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">叫貨紀錄</span>
+        </div>
         <h2 class="sec-title" id="ordrec-title">叫貨紀錄</h2>
         <p class="sec-note">叫貨紀錄在叫貨系統的店長專區查看：送出的叫貨單、品項明細與 par 設定都在那裡（店長輸入管理密碼後開啟「🔐 店長專區」）。本頁不再重複顯示。</p>
         <div class="cta-row">
@@ -462,6 +508,10 @@
       </section>
 
       <section id="sec-suppliers" aria-labelledby="suppliers-title">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">供應商</span>
+        </div>
         <h2 class="sec-title" id="suppliers-title">供應商</h2>
         <p class="sec-note">點卡片展開主檔資料、二店收據紀錄（全部筆數）與該廠商價格紀錄；收據列有 ▾ 的，點開可看購買內容（品項明細）。</p>
         <div class="toolbar">
@@ -475,7 +525,11 @@
         <div class="no-results" id="supplier-empty">沒有符合條件的供應商。</div>
       </section>
 
-      <section aria-label="其他收據">
+      <section id="sec-other" aria-label="其他收據">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">其他收據</span>
+        </div>
         <div class="item-group igc" id="other-group">
           <button class="ig-head" id="other-head" aria-expanded="false">
             <span class="ig-name" id="other-name">其他收據</span>
@@ -486,6 +540,10 @@
       </section>
 
       <section id="sec-latest" aria-labelledby="latest-title">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">最新價格總表</span>
+        </div>
         <h2 class="sec-title" id="latest-title">最新價格總表</h2>
         <p class="sec-note">二店每個品項向各廠商買到的最近一筆價格，叫貨查價用。</p>
         <div class="toolbar">
@@ -505,6 +563,10 @@
       </section>
 
       <section id="sec-price" aria-labelledby="price-title">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">價格查找</span>
+        </div>
         <h2 class="sec-title" id="price-title">價格查找</h2>
         <p class="sec-note">二店品項價格紀錄；可依品項比價，或依廠商查看價格歷史。</p>
 
@@ -1230,5 +1292,35 @@
       if (location.hash === "#par-block") { parBlockEl.classList.add("open"); parHeadEl.setAttribute("aria-expanded", "true"); }
 
     </script>
-  </body>
+  
+    <script>
+      /* ── 兩層導覽路由：#/home 為目錄首頁，#/<區塊id> 為單一區塊頁 ── */
+      (function () {
+        'use strict';
+        var SECTION_IDS = ['sec-inventory', 'sec-order', 'sec-ordrec', 'sec-suppliers', 'sec-other', 'sec-latest', 'sec-price'];
+        var homeView = document.getElementById('homeView');
+        function parseRoute() {
+          var h = String(location.hash || '').replace(/^#\/?/, '');
+          if (!h || h === 'home') return 'home';
+          return SECTION_IDS.indexOf(h) !== -1 ? h : 'home';
+        }
+        function applyRoute() {
+          var route = parseRoute();
+          var isHome = route === 'home';
+          if (homeView) homeView.hidden = !isHome;
+          SECTION_IDS.forEach(function (id) {
+            var sec = document.getElementById(id);
+            if (sec) sec.hidden = isHome || id !== route;
+          });
+          window.scrollTo(0, 0);
+        }
+        /* 其他收據無資料時，首頁目錄不顯示該按鈕 */
+        var ob = document.getElementById('other-body');
+        var catOther = document.getElementById('catalogOther');
+        if (ob && catOther && !ob.textContent.trim()) catOther.hidden = true;
+        window.addEventListener('hashchange', applyRoute);
+        applyRoute();
+      })();
+    </script>
+</body>
 </html>
