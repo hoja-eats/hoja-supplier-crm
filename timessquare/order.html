@@ -289,7 +289,7 @@ var I18N = {
     addExtra:"＋ 臨時品項", searchCat:"從完整目錄搜尋", searchCatPh:"輸入品項名稱搜尋…", freeText:"或自由輸入",
     freeNamePh:"品項名稱", qtyPh:"數量", unitPh:"單位", addBtn:"加入", mgrLogin:"店長登入",
     mgrLoginHint:"輸入個人密碼（與店長後台相同）查看叫貨紀錄與調整 par。", pinPh:"個人密碼", unlock:"解鎖",
-    recentOrders:"最近叫貨紀錄（本店）", loading:"載入中…",whPickTitle:"🚚 總公司倉庫待取貨清單", whPickHint:"各店向總公司叫的貨都列在這裡，東東照這張清單去倉庫取貨；他取完在倉庫 App 點「已取貨」，這張單就會從清單消失。這裡只看，不用按任何確認。", whPickNone:"目前沒有待取貨的總公司訂單。", whPickBy:"叫貨人", whPickBook:"帳面", whPickFail:"載入失敗，請重試",  parEdit:"par 設定（本店）",
+    recentOrders:"最近叫貨紀錄（本店）", loading:"載入中…",whPickTitle:"🚚 總公司倉庫待取貨清單", whPickHint:"各店向總公司叫的貨都列在這裡，東東照這張清單去倉庫取貨，在倉庫 App 逐項勾選；全部勾完這張單才會從清單消失，勾好的品項會打 ✓ 並顯示進度。這裡只看，不用按任何確認。", whPickNone:"目前沒有待取貨的總公司訂單。", whPickBy:"叫貨人", whPicked:"已取", whNotTaken:"未取", whPickBook:"帳面", whPickFail:"載入失敗，請重試",  parEdit:"par 設定（本店）",
     parEditHint:"修改後按儲存，之後叫貨會用新 par。", savePar:"儲存 par", editNameUnit:"✏️ 改名／單位", ieHint:"改品項的名稱或單位（量詞），例如把單位改成包、箱、LB。改完叫貨清單與 par 會一起更新，過去的叫貨紀錄也會跟著改名。", iePickL:"選擇品項", newNameL:"新品名", newUnitL:"新單位（量詞）", newVendorL:"廠商", layoutTitle:"🗂️ 清單排序", layoutHint:"調整叫貨清單的品項順序（每個廠商內）；儲存後存在雲端，所有裝置下次開啟即生效。", saveLayout:"儲存排序", layoutSaved:"排序已儲存 ✓", layoutSaveFail:"排序儲存失敗，請重試", unitWarn:"⚠️ 單位改了，基準量與現有數字的意義會跟著變，請確認基準量。", applyEdit:"確認修改", renameOk:"品名／單位已更新 ✓", whRecvTitle:"🏢 總公司倉庫收貨確認", whRecvHint:"東東把貨送到店裡後，在這裡核對數量、按確認收貨，倉庫帳面才會扣。沒送到的品項改成 0，缺少的請重新下單。", whRecvNone:"目前沒有待收貨的總公司訂單。", whRecvBy:"叫貨人", whRecvBook:"帳面", whRecvShip:"✓ 確認收貨", whRecvConfirm:"確定這批貨已收到？倉庫帳面會扣掉確認的數量。", whRecvOk:"收貨確認完成 ✓", whRecvFail:"載入失敗，請重試", whRecvZero:"沒有要確認的品項（數量都為 0）", whRecvSending:"送出中…", whRecvOthers:"其他店待收貨（唯讀）", whRecvAlready:"這筆訂單已經確認過了，帳面已扣過，不會重複扣。", renameFail:"改名失敗，請重試", nameConflict:"已有同名品項，換個名稱再試", notFoundL:"找不到這個品項（可能還不在 par 設定裡），請重新整理後再試",  footer:"叫貨系統",
     orderDone:"訂單已送出", orderDoneHint:"複製下面文字，貼給廠商即可。", copy:"複製訂單文字", close:"關閉",
     lines:"項", est:"預估", submit:"產生訂單", submitCount:"更新庫存", modeOrder:"🛒 叫貨", modeCount:"📋 只點貨・修正庫存",
@@ -305,7 +305,7 @@ var I18N = {
     addExtra:"＋ Ad-hoc item", searchCat:"Search the full catalog", searchCatPh:"Type an item name…", freeText:"Or enter free text",
     freeNamePh:"Item name", qtyPh:"Qty", unitPh:"Unit", addBtn:"Add", mgrLogin:"Manager login",
     mgrLoginHint:"Enter your personal PIN (same as the manager backend) to see orders and edit par levels.", pinPh:"Personal PIN", unlock:"Unlock",
-    recentOrders:"Recent orders (this store)", loading:"Loading…",whPickTitle:"🚚 HQ Warehouse Pick List", whPickHint:"All stores HQ orders appear here. DongDong picks from this list at the warehouse; once he taps Picked in the warehouse app, the order disappears. View only - no confirmation needed here.", whPickNone:"No pending HQ orders to pick.", whPickBy:"Ordered by", whPickBook:"Book", whPickFail:"Failed to load, please retry",  parEdit:"Par settings (this store)",
+    recentOrders:"Recent orders (this store)", loading:"Loading…",whPickTitle:"🚚 HQ Warehouse Pick List", whPickHint:"All stores HQ orders appear here. DongDong picks from this list at the warehouse and checks items off one by one in the warehouse app; the order disappears only when every item is checked, and checked items show a ✓ with progress. View only - no confirmation needed here.", whPickNone:"No pending HQ orders to pick.", whPickBy:"Ordered by", whPicked:"Picked", whNotTaken:"Not taken", whPickBook:"Book", whPickFail:"Failed to load, please retry",  parEdit:"Par settings (this store)",
     parEditHint:"Tap Save after editing — new pars apply to future orders.", savePar:"Save par", editNameUnit:"✏️ Rename / unit", ieHint:"Rename an item or change its unit (e.g. to LB, bag, case). The order list and par update together, and past order records are renamed too.", iePickL:"Choose item", newNameL:"New name", newUnitL:"New unit", newVendorL:"Vendor", layoutTitle:"🗂️ List order", layoutHint:"Reorder items within each vendor on the order list — saved to the cloud and applied on every device next time the page opens.", saveLayout:"Save order", layoutSaved:"Order saved ✓", layoutSaveFail:"Failed to save the order — please retry", unitWarn:"⚠️ Changing the unit changes what par and on-hand numbers mean — please double-check par.", applyEdit:"Apply change", renameOk:"Name / unit updated ✓", whRecvTitle:"🏢 HQ Warehouse Receipt", whRecvHint:"After DongDong delivers to your store, check the quantities and confirm receipt here — the warehouse book stock is deducted then. Set undelivered items to 0 and re-order anything missing.", whRecvNone:"No pending HQ orders to receive.", whRecvBy:"Ordered by", whRecvBook:"Book", whRecvShip:"✓ Confirm receipt", whRecvConfirm:"Confirm this delivery has been received? Warehouse book stock will be deducted by the confirmed quantities.", whRecvOk:"Receipt confirmed ✓", whRecvFail:"Failed to load, please retry", whRecvZero:"Nothing to confirm (all quantities are 0)", whRecvSending:"Sending…", whRecvOthers:"Other stores' pending receipts (read-only)", whRecvAlready:"This order was already confirmed — book stock already deducted, no double deduction.", renameFail:"Rename failed, please retry", nameConflict:"Another item already uses that name", notFoundL:"Item not found (it may not be in par settings yet) — please reload and retry",  footer:"Ordering system",
     orderDone:"Order submitted", orderDoneHint:"Copy the text below and paste it to the supplier.", copy:"Copy order text", close:"Close",
     lines:"lines", est:"est.", submit:"Place order", submitCount:"Update stock", modeOrder:"🛒 Order", modeCount:"📋 Count only / Fix stock",
@@ -775,13 +775,19 @@ function renderWhPick(){
   var box = $("whPickList"); if (!box) return;
   if (!whPickOrders.length){ box.innerHTML = '<p class="muted">' + t("whPickNone") + "</p>"; return; }
   box.innerHTML = whPickOrders.map(function(o){
+    var picked = o.picked || {};
+    var req = (o.items || []).filter(function(l){ return (Number(l.qty) || 0) > 0; });
+    var doneN = req.filter(function(l){ return Object.prototype.hasOwnProperty.call(picked, l.item); }).length;
     var h = '<div class="ord"><div class="h"><span>' + esc(o.store) + '</span><span>' + esc(String(o.submittedAt || "").slice(5, 16)) + '</span></div>'
-      + '<div class="m">' + t("whPickBy") + "：" + esc(o.orderedBy || "") + "</div>";
+      + '<div class="m">' + t("whPickBy") + "：" + esc(o.orderedBy || "") + (req.length ? " · ✓ " + doneN + " / " + req.length : "") + "</div>";
     h += (o.items || []).map(function(l){
       var it = whPickBook[l.item];
-      return '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">'
-        + '<div>' + esc(l.item) + '<div class="m">' + t("whPickBook") + " " + (it ? esc(it.book) : "—") + " " + esc(l.unit || (it ? it.unit : "")) + "</div></div>"
-        + '<span>' + esc(l.qty) + " " + esc(l.unit || (it ? it.unit : "")) + "</span></div>";
+      var has = Object.prototype.hasOwnProperty.call(picked, l.item);
+      var pq = has ? picked[l.item] : null;
+      var zero = has && (Number(pq) || 0) === 0;
+      return '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;' + (has ? " opacity:.6;" : "") + '">'
+        + '<div>' + (has ? "✓ " : "") + esc(l.item) + '<div class="m">' + t("whPickBook") + " " + (it ? esc(it.book) : "—") + " " + esc(l.unit || (it ? it.unit : "")) + "</div></div>"
+        + '<span>' + (zero ? t("whNotTaken") : (has ? t("whPicked") + " " + esc(pq) : esc(l.qty) + " " + esc(l.unit || (it ? it.unit : "")))) + "</span></div>";
     }).join("");
     return h + "</div>";
   }).join("");
