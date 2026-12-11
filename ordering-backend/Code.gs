@@ -1,5 +1,5 @@
 /**
- * HOJA 叫貨系統 — Google Apps Script 後台（v3.0，含總公司倉庫模組；v3.0：倉庫寫入分權（2026-12-10 Erica 定案）——新增 whRoleAllowed_ 純函式把關：admin／Larry（role=warehouse）全權；店長身分（manager）僅二店店長可 wh_out（二店叫貨頁店長專區「總公司倉庫出貨」，Ike／Elsa 同級同權，by 強制為帳號姓名），wh_in／wh_count 一律 forbidden_role；wh_state 的 pendingOrders 同步限縮為 admin／warehouse／二店店長可見；新增 whRoleSelfTest；v2.9：Larry 倉庫專屬密碼——新增「倉庫密碼」分頁存 SHA-256 雜湊（key=warehouse-larry；雜湊比照結帳後端 hashPin_ convention：pin＋"|warehouse-larry"、UTF-8 bytes、hex 小寫），倉庫驗證改走 verifyWhPin_（verifyPin_ 的管理密碼／店長個人 PIN 照舊優先，Larry 密碼僅限 wh_count／wh_in／wh_out 與帶 pin 的 wh_state，其他功能驗證邏輯不變），新增 whPwSelfTest；v2.8：時間戳一律改 America/Toronto——新增 TZ_TORONTO 常數，所有 formatDate 不再用試算表／指令碼預設時區（叫貨紀錄 submittedAt、點貨紀錄 updatedAt、倉庫異動 time 皆是；先前叫貨資料庫時區為台北，多倫多 19:26 的單顯示成隔日 08:26）；viaSummary 彙總送單 qty 開放小數（拿掉非負整數檢查，蔬果以 LB 計重）；count_summary suggestedQty 僅 perCase>1 才 ceil，perCase=1 回精確差額（2 位小數）；新增 tzSelfTest；v2.7：店長後台改品名／點貨單位——新增「品項覆寫」分頁、GET item_overrides（免 pin）、POST item_edit（驗 pin：店長限自己店、admin 不限；改名＝遷移：par設定／排序設定／點貨紀錄的品名一次改齊並 upsert 品項覆寫一列，改名鏈以最終有效覆寫為準，驗證不過整筆不動），itemEditSelfTest 比照辦理；v2.6：店長自訂清單排序——新增「排序設定」分頁、GET layout（免 pin）、POST layout_save（驗 pin：店長限自己店、admin 不限；整批覆寫該店排序，任一列不合法整批拒絕 bad_row），layoutSelfTest 比照 countSelfTest；v2.5：雙單位設計（一店先行）——par設定新增 orderUnit（叫貨單位）／perCase（每 1 叫貨單位＝幾點貨單位）兩欄（表尾第 6、7 欄，留空＝orderUnit 同 unit、perCase 視為 1）；GET par 與 count_summary 回傳 orderUnit／perCase，count_summary 每品項另附 suggestedQty（叫貨單位，＝ceil(max(0, par−合計現有)/perCase)）；par 更新接受 orderUnit／perCase 並逐列驗證（perCase 須為 ≥1 數字、orderUnit 非空，錯誤列拒絕並於回應 rejected 回報，未帶欄位的列保留原值）；viaSummary 送單驗證 qty 為非負整數；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
+ * HOJA 叫貨系統 — Google Apps Script 後台（v3.2，含總公司倉庫模組；v3.2：東東取貨清單制（2026-12-10 Erica 定案最終版，取代未上線的 v3.1 收貨確認草案）——各店向 Ike 提出需求、系統叫貨單照舊進待取貨清單，清單同時出現在東東與 Ike 的頁面；東東用自己的倉庫密碼（「倉庫密碼」分頁 key=warehouse-dongdong、role=driver）登入倉庫 App 只看「🚚 取貨清單」，照單取貨、取完點「✓ 已取貨」才扣帳面（wh_out，by 強制「東東」，同一 orderRef 重複出貨回 already_confirmed）；貨送到分店後任何人都不用再按確認。店長身分不再有倉庫寫入權（移除 v3.0 的二店店長 wh_out 與 v3.1 草案的 wh_receive），Ike／Elsa 改在二店叫貨頁店長專區看唯讀待取貨清單；admin／warehouse（Larry）全權不變；新增 verifyWhDriver_ 與 whDriverPwSelfTest；v3.0：倉庫寫入分權（2026-12-10 Erica 定案）——新增 whRoleAllowed_ 純函式把關：admin／Larry（role=warehouse）全權；店長身分（manager）僅二店店長可 wh_out（二店叫貨頁店長專區「總公司倉庫出貨」，Ike／Elsa 同級同權，by 強制為帳號姓名），wh_in／wh_count 一律 forbidden_role；wh_state 的 pendingOrders 同步限縮為 admin／warehouse／二店店長可見；新增 whRoleSelfTest；v2.9：Larry 倉庫專屬密碼——新增「倉庫密碼」分頁存 SHA-256 雜湊（key=warehouse-larry；雜湊比照結帳後端 hashPin_ convention：pin＋"|warehouse-larry"、UTF-8 bytes、hex 小寫），倉庫驗證改走 verifyWhPin_（verifyPin_ 的管理密碼／店長個人 PIN 照舊優先，Larry 密碼僅限 wh_count／wh_in／wh_out 與帶 pin 的 wh_state，其他功能驗證邏輯不變），新增 whPwSelfTest；v2.8：時間戳一律改 America/Toronto——新增 TZ_TORONTO 常數，所有 formatDate 不再用試算表／指令碼預設時區（叫貨紀錄 submittedAt、點貨紀錄 updatedAt、倉庫異動 time 皆是；先前叫貨資料庫時區為台北，多倫多 19:26 的單顯示成隔日 08:26）；viaSummary 彙總送單 qty 開放小數（拿掉非負整數檢查，蔬果以 LB 計重）；count_summary suggestedQty 僅 perCase>1 才 ceil，perCase=1 回精確差額（2 位小數）；新增 tzSelfTest；v2.7：店長後台改品名／點貨單位——新增「品項覆寫」分頁、GET item_overrides（免 pin）、POST item_edit（驗 pin：店長限自己店、admin 不限；改名＝遷移：par設定／排序設定／點貨紀錄的品名一次改齊並 upsert 品項覆寫一列，改名鏈以最終有效覆寫為準，驗證不過整筆不動），itemEditSelfTest 比照辦理；v2.6：店長自訂清單排序——新增「排序設定」分頁、GET layout（免 pin）、POST layout_save（驗 pin：店長限自己店、admin 不限；整批覆寫該店排序，任一列不合法整批拒絕 bad_row），layoutSelfTest 比照 countSelfTest；v2.5：雙單位設計（一店先行）——par設定新增 orderUnit（叫貨單位）／perCase（每 1 叫貨單位＝幾點貨單位）兩欄（表尾第 6、7 欄，留空＝orderUnit 同 unit、perCase 視為 1）；GET par 與 count_summary 回傳 orderUnit／perCase，count_summary 每品項另附 suggestedQty（叫貨單位，＝ceil(max(0, par−合計現有)/perCase)）；par 更新接受 orderUnit／perCase 並逐列驗證（perCase 須為 ≥1 數字、orderUnit 非空，錯誤列拒絕並於回應 rejected 回報，未帶欄位的列保留原值）；viaSummary 送單驗證 qty 為非負整數；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
  * 搭配試算表「HOJA 叫貨資料庫」，工作表：
  *   「叫貨紀錄」：每次送出的叫貨單一列（時間戳、店別、廠商、叫貨人、品項 JSON、品項數、預估金額）
  *   「par設定」 ：每店每廠商每品項的基準庫存量（store, vendor, item, unit, par, orderUnit, perCase）；par 以點貨單位記，orderUnit/perCase 為雙單位換算（v2.5，留空＝不換算）
@@ -25,7 +25,7 @@
  *   GET  ?pin=<個人PIN或ORDER_PIN>&store=二店 → { ok:true, auth:true, who, orders:[...最近 200 筆，店長只回自己店...] }
  *   GET  （無 pin）                      → { ok:true, auth:false }
  *   GET  ?type=wh_state                  → { ok:true, auth:false, items:[倉庫帳面狀態...] }（免 pin，只回庫存數字）
- *   GET  ?type=wh_state&pin=<ORDER_PIN 或 Larry 倉庫密碼>  → 同上 ＋ pendingOrders:[待出貨的總公司訂單...]
+ *   GET  ?type=wh_state&pin=<ORDER_PIN 或 Larry 倉庫密碼>  → 同上 ＋ pendingOrders:[待收貨的總公司訂單；v3.1 按身分過濾：admin／warehouse／二店店長看全部，其他店長只看自己店]
  *   POST {type:"order", store, vendor, vendorName, orderedBy, items:[{item,unit,qty,price,onhand}], estTotal}
  *                                        → 免 pin；vendor="HQ" 即向總公司倉庫叫貨，會出現在 Larry 的待出貨清單
  *   POST {type:"par", pin, store, rows:[{vendor,item,unit,par,orderUnit,perCase}]} → 驗 pin（店長限自己店），覆蓋更新 par；orderUnit/perCase 選填（未帶＝保留原值），帶了就驗證（perCase ≥1 數字、orderUnit 非空），錯誤列拒絕並回 rejected
@@ -33,7 +33,8 @@
  *   POST {type:"wh_in",  pin, by, item, qty, note}               → 驗 pin；寫「入庫」異動（台灣貨到倉，單筆）
  *   POST {type:"wh_in",  pin, by, rows:[{item, qty}], note}      → 驗 pin；整批寫「入庫」異動（共用 note；任一列不合格整批拒絕、不部分寫入）
  *   POST {type:"wh_out", pin, by, store, orderRef, items:[{item, qty}], note}
- *                                        → 驗 pin；逐項寫「出貨」異動並以 orderRef 標記該筆總公司訂單已出貨
+ *                                        → 驗 pin（v3.2：admin／Larry／東東 driver）；逐項寫「出貨」異動並以 orderRef 標記該筆總公司訂單已取貨出貨；
+ *                                           同一 orderRef 重複出貨回 already_confirmed；driver（東東）by 強制「東東」
  *   POST {type:"count_save", store, date, zone, by, rows:[{vendor,item,onhand}]}
  *                                        → 免 pin（v2.4 記名制，body 若仍帶 pin 則忽略）；by 必填＝點貨人姓名（空白回 name_required）；逐列驗證後寫入，同店同日同區同品項覆寫
  *   GET  ?type=count_summary&pin=...&store=一店&date=yyyy-MM-dd
@@ -75,7 +76,7 @@ var ITEMOV_SHEET = "品項覆寫";
 var ITEMOV_HEADERS = ["store", "origName", "newName", "newUnit"]; /* v2.7：origName＝目錄原名（key），newName／newUnit＝目前有效顯示名與點貨單位 */
 
 var WH_PW_SHEET = "倉庫密碼";
-var WH_PW_HEADERS = ["key", "pinHash"]; /* v2.9：Larry 倉庫專屬密碼雜湊（key=warehouse-larry） */
+var WH_PW_HEADERS = ["key", "pinHash"]; /* 倉庫專屬密碼雜湊：v2.9 Larry（key=warehouse-larry）、v3.2 東東（key=warehouse-dongdong） */
 
 /* 每日結帳後端：店長個人 PIN 的權威來源（與店長後台共用同一套帳號） */
 var CLOSING_EXEC = "https://script.google.com/macros/s/AKfycbxO6lz_u4VRalfLfmGfIVCT5vTpPTKRIP2QYVaAsqe28KD_0vlWm0C0jO7fS-jrrGOCxQ/exec";
@@ -106,32 +107,35 @@ function verifyPin_(pin) {
   return null;
 }
 
-/**
- * v2.9：Larry 倉庫專屬密碼雜湊——比照結帳後端 hashPin_ convention：
+/** v3.2：倉庫專屬密碼雜湊（通用版）——比照結帳後端 hashPin_ convention：
  * SHA-256、Utilities.newBlob(字串).getBytes()（UTF-8）、hex 小寫。
- * 雜湊輸入＝ pin + "|warehouse-larry"（全 ASCII，避免中文編碼差異）。
- * 雜湊值存「倉庫密碼」分頁 key=warehouse-larry，不存明文。
- */
-function whPinHash_(pin) {
-  var bytes = Utilities.newBlob(String(pin) + "|warehouse-larry").getBytes();
+ * 雜湊輸入＝ pin + "|" + key（key=warehouse-larry 或 warehouse-dongdong，全 ASCII）。
+ * 雜湊值存「倉庫密碼」分頁對應 key 的列，不存明文。 */
+function whPinHashFor_(pin, key) {
+  var bytes = Utilities.newBlob(String(pin) + "|" + key).getBytes();
   var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes);
   return digest.map(function(b) {
     var v = (b < 0) ? b + 256 : b;
-    var s = v.toString(16);
-    return (s.length === 1 ? "0" : "") + s;
+    var hs = v.toString(16);
+    return (hs.length === 1 ? "0" : "") + hs;
   }).join("");
 }
 
-function readWhLarryHash_() {
+/* v2.9 相容包裝：Larry 的雜湊（key=warehouse-larry） */
+function whPinHash_(pin) { return whPinHashFor_(pin, "warehouse-larry"); }
+
+function readWhPwHash_(key) {
   var sh = getSheet_(WH_PW_SHEET, WH_PW_HEADERS);
   var last = sh.getLastRow();
   if (last < 2) return "";
   var rows = sh.getRange(2, 1, last - 1, 2).getValues();
   for (var i = 0; i < rows.length; i++) {
-    if (String(rows[i][0]) === "warehouse-larry") return String(rows[i][1] || "").trim().toLowerCase();
+    if (String(rows[i][0]) === key) return String(rows[i][1] || "").trim().toLowerCase();
   }
   return "";
 }
+
+function readWhLarryHash_() { return readWhPwHash_("warehouse-larry"); }
 
 /* 只認 Larry 倉庫密碼（管理密碼／店長 PIN 走 verifyPin_，不在此重複）；成功回 {role:"warehouse", name:"Larry"} */
 function verifyWhLarry_(pin) {
@@ -141,11 +145,18 @@ function verifyWhLarry_(pin) {
   return (whPinHash_(pin) === stored) ? { role: "warehouse", store: "", name: "Larry" } : null;
 }
 
-/* 倉庫專用驗證：verifyPin_（管理密碼／店長個人 PIN）優先，否則 Larry 倉庫密碼。僅倉庫路徑使用，其他功能不走這支。 */
-function verifyWhPin_(pin) {
-  return verifyPin_(pin) || verifyWhLarry_(pin);
+/* v3.2：只認東東取貨密碼（key=warehouse-dongdong）；成功回 {role:"driver", name:"東東"}——僅取貨清單與 wh_out */
+function verifyWhDriver_(pin) {
+  if (!pin) return null;
+  var stored = readWhPwHash_("warehouse-dongdong");
+  if (!stored) return null;
+  return (whPinHashFor_(pin, "warehouse-dongdong") === stored) ? { role: "driver", store: "", name: "東東" } : null;
 }
 
+/* 倉庫專用驗證：verifyPin_（管理密碼／店長個人 PIN）優先，其次 Larry、東東倉庫密碼。僅倉庫路徑使用，其他功能不走這支。 */
+function verifyWhPin_(pin) {
+  return verifyPin_(pin) || verifyWhLarry_(pin) || verifyWhDriver_(pin);
+}
 function getSheet_(name, headers) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(name);
@@ -896,6 +907,29 @@ function orderRefOf_(o) {
   return String(o.submittedAt) + "|" + String(o.store) + "|" + String(o.orderedBy || "");
 }
 
+/* v3.1：單一 orderRef 是否已有對應出貨異動（出貨或收貨確認皆寫「出貨」列） */
+function whOrderRefDone_(ref) {
+  var msh = getSheet_(WH_MOVE_SHEET, WH_MOVE_HEADERS);
+  if (msh.getLastRow() <= 1) return false;
+  var mv = msh.getRange(2, 1, msh.getLastRow() - 1, WH_MOVE_HEADERS.length).getValues();
+  for (var i = 0; i < mv.length; i++) {
+    if (String(mv[i][1]) !== "出貨") continue;
+    var note = String(mv[i][6] || "");
+    if (note.indexOf("orderRef:") === 0 && note.slice("orderRef:".length).split("；")[0] === String(ref)) return true;
+  }
+  return false;
+}
+
+/* v3.1：待收貨清單按身分過濾——admin／warehouse／二店店長看全部（Ike／Elsa 看他店待收貨為唯讀追蹤），其他店長只看自己店 */
+function pendingWhOrdersFor_(idn, limit) {
+  var all = pendingWhOrders_(limit);
+  if (!idn) return [];
+  if (idn.role === "admin" || idn.role === "warehouse" || idn.role === "driver") return all;
+  if (idn.role === "manager" && String(idn.store) === "二店") return all;
+  if (idn.role === "manager") return all.filter(function(o) { return String(o.store) === String(idn.store); });
+  return [];
+}
+
 /* 待出貨：叫貨紀錄中 vendor=HQ 且尚無對應 orderRef 出貨異動的訂單（最新在前） */
 function pendingWhOrders_(limit) {
   var orders = readOrders_(limit || 300);
@@ -1001,23 +1035,23 @@ function whPwSelfTest() {
   Logger.log(ok ? "WHPW SELFTEST PASS" : "WHPW SELFTEST FAIL");
 }
 
-/* v3.0：倉庫寫入分權（純函式，供 whRoleSelfTest 合成身分測試）：
+/* v3.2：倉庫寫入分權（純函式，供 whRoleSelfTest 合成身分測試）：
    admin／warehouse（Larry 專屬密碼）→ 三種寫入全可；
-   manager → 僅二店店長可 wh_out（出貨），wh_in／wh_count 不可；
-   其他身分（含他店店長）→ 全部不可。 */
+   driver（東東取貨密碼）→ 僅 wh_out（取貨出貨）；
+   manager → 全部不可（店長只看清單，不做倉庫寫入）；
+   其他身分 → 全部不可。 */
 function whRoleAllowed_(idn, type) {
   if (!idn) return false;
   if (idn.role === "admin" || idn.role === "warehouse") return true;
-  if (idn.role === "manager") return type === "wh_out" && String(idn.store) === "二店";
+  if (idn.role === "driver") return type === "wh_out";
   return false;
 }
-
 /* 倉庫寫入（wh_count / wh_in / wh_out 共用）：驗 pin、驗操作者、驗品項，回傳 {ok} 或錯誤物件 */
 function handleWhPost_(rec) {
   var idn = verifyWhPin_(rec.pin); /* v2.9：倉庫寫入同時接受 Larry 倉庫專屬密碼 */
   if (!idn) return { ok: false, error: "auth" };
-  if (!whRoleAllowed_(idn, rec.type)) return { ok: false, error: "forbidden_role" }; /* v3.0 分權 */
-  if (idn.role === "manager") rec.by = idn.name; /* v3.0：店長出貨強制記名（帳號姓名） */
+  if (!whRoleAllowed_(idn, rec.type)) return { ok: false, error: "forbidden_role" }; /* v3.2 分權 */
+  if (idn.role === "driver") rec.by = "東東"; /* v3.2：東東取貨出貨強制記名 */
   var by = String(rec.by || "").trim();
   if (!by) return { ok: false, error: "missing_fields" };
   var names = whItemNames_();
@@ -1042,7 +1076,9 @@ function handleWhPost_(rec) {
     }
   } else if (rec.type === "wh_out") {
     if (!rec.store || !rec.orderRef || !rec.items || !rec.items.length) return { ok: false, error: "missing_fields" };
-    var note = "orderRef:" + String(rec.orderRef) + (rec.note ? "；" + String(rec.note) : "");
+    if (whOrderRefDone_(rec.orderRef)) return { ok: false, error: "already_confirmed" }; /* v3.2：同一單已出貨過，不重複扣帳 */
+    var note = "orderRef:" + String(rec.orderRef);
+    if (rec.note) note += "；" + String(rec.note);
     for (var j = 0; j < rec.items.length; j++) {
       var it = rec.items[j];
       var qo = whNum_(it.qty);
@@ -1056,33 +1092,64 @@ function handleWhPost_(rec) {
   return { ok: true, written: rows.length };
 }
 
-/* v3.0 分權自測：合成身分測 whRoleAllowed_ 純函式，不碰真資料、不需真 PIN */
+/* v3.2 分權自測：合成身分測 whRoleAllowed_ 純函式，不碰真資料、不需真 PIN */
 function whRoleSelfTest() {
   var cases = [
-    [null, "wh_out", false], [null, "wh_in", false],
+    [null, "wh_out", false], [null, "wh_in", false], [null, "wh_count", false],
     [{ role: "admin" }, "wh_count", true], [{ role: "admin" }, "wh_in", true], [{ role: "admin" }, "wh_out", true],
     [{ role: "warehouse", name: "Larry" }, "wh_count", true], [{ role: "warehouse", name: "Larry" }, "wh_in", true], [{ role: "warehouse", name: "Larry" }, "wh_out", true],
-    [{ role: "manager", store: "二店", name: "Ike" }, "wh_out", true],
-    [{ role: "manager", store: "二店", name: "Elsa" }, "wh_out", true],
-    [{ role: "manager", store: "二店", name: "Ike" }, "wh_in", false],
-    [{ role: "manager", store: "二店", name: "Ike" }, "wh_count", false],
+    [{ role: "driver", name: "東東" }, "wh_out", true], [{ role: "driver", name: "東東" }, "wh_in", false], [{ role: "driver", name: "東東" }, "wh_count", false],
+    [{ role: "manager", store: "二店", name: "Ike" }, "wh_out", false],
+    [{ role: "manager", store: "二店", name: "Elsa" }, "wh_in", false],
     [{ role: "manager", store: "一店", name: "Bill" }, "wh_out", false],
-    [{ role: "manager", store: "三店", name: "Kimberly" }, "wh_out", false],
-    [{ role: "manager", store: "一店", name: "Bill" }, "wh_in", false]
+    [{ role: "manager", store: "三店", name: "Kimberly" }, "wh_count", false]
   ];
   var ok = true;
-  cases.forEach(function(c) {
+  cases.forEach(function(c, idx) {
     var got = whRoleAllowed_(c[0], c[1]);
-    if (got !== c[2]) { ok = false; Logger.log("FAIL: " + JSON.stringify(c[0]) + " " + c[1] + " -> " + got + " (expect " + c[2] + ")"); }
+    if (got !== c[2]) { ok = false; Logger.log("case " + idx + " FAIL: " + JSON.stringify(c[0]) + " " + c[1] + " -> " + got + ", want " + c[2]); }
   });
-  Logger.log(ok ? "WHROLE SELFTEST PASS" : "WHROLE SELFTEST FAIL");
+  Logger.log(ok ? "WHROLE SELFTEST PASS (" + cases.length + " cases)" : "WHROLE SELFTEST FAIL");
 }
 
-/**
- * 倉庫模組自測（在 Apps Script 編輯器手動執行）：用第一個有帳面量的品項跑
- * 入庫 +3 → 整批入庫 +2 → 出貨 -1 → 點貨校準回原始帳面量，逐步核對帳面值，最後刪除 by="SELFTEST" 的異動列並還原。
- * 結果看「執行紀錄／Logs」：全部通過會印 WH SELFTEST PASS。
- */
+/* v3.2 東東密碼自測（在 Apps Script 編輯器手動執行）：把測試密碼雜湊暫時寫入「倉庫密碼」
+   分頁 key=warehouse-dongdong，驗證 verifyWhDriver_／verifyWhPin_／whRoleAllowed_ 後還原
+   （原本沒有該列就清掉），不影響 Larry 的列。 */
+function whDriverPwSelfTest() {
+  var ok = true;
+  function check(label, cond) { if (!cond) ok = false; Logger.log(label + ": " + (cond ? "OK" : "FAIL")); }
+  var sh = getSheet_(WH_PW_SHEET, WH_PW_HEADERS);
+  var last = sh.getLastRow();
+  var rowIdx = -1, origHash = "";
+  if (last >= 2) {
+    var rows = sh.getRange(2, 1, last - 1, 2).getValues();
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i][0]) === "warehouse-dongdong") { rowIdx = i + 2; origHash = String(rows[i][1] || ""); break; }
+    }
+  }
+  var testPin = "135790"; /* 自測專用暫時密碼，非東東正式密碼 */
+  try {
+    if (rowIdx < 0) {
+      rowIdx = sh.getLastRow() + 1;
+      sh.getRange(rowIdx, 1, 1, 2).setValues([["warehouse-dongdong", whPinHashFor_(testPin, "warehouse-dongdong")]]);
+    } else {
+      sh.getRange(rowIdx, 2).setValue(whPinHashFor_(testPin, "warehouse-dongdong"));
+    }
+    var idn = verifyWhDriver_(testPin);
+    check("DongDong test pin accepted", !!idn && idn.role === "driver" && idn.name === "東東");
+    check("wrong pin rejected", verifyWhDriver_("000000") === null);
+    var viaWh = verifyWhPin_(testPin);
+    check("DongDong pin accepted via verifyWhPin_", !!viaWh && viaWh.role === "driver");
+    check("driver wh_out allowed", whRoleAllowed_(idn, "wh_out") === true);
+    check("driver wh_in blocked", whRoleAllowed_(idn, "wh_in") === false);
+    check("driver wh_count blocked", whRoleAllowed_(idn, "wh_count") === false);
+  } finally {
+    if (origHash) sh.getRange(rowIdx, 2).setValue(origHash);
+    else if (rowIdx > 0) sh.getRange(rowIdx, 1, 1, 2).clearContent();
+  }
+  check("hash restored", readWhPwHash_("warehouse-dongdong") === origHash.toLowerCase());
+  Logger.log(ok ? "WHDRIVER SELFTEST PASS" : "WHDRIVER SELFTEST FAIL");
+}
 function whSelfTest() {
   var pin = PropertiesService.getScriptProperties().getProperty("ORDER_PIN");
   if (!pin) throw new Error("ORDER_PIN 未設定");
@@ -1173,12 +1240,12 @@ function doGet(e) {
   }
   if (p.type === "wh_state") {
     /* v2.9：Larry 倉庫密碼也可解鎖（僅此分支；idn/authed 原值不動，其他 GET 類型不受影響） */
-    var whIdn = idn || verifyWhLarry_(p.pin);
+    var whIdn = idn || verifyWhLarry_(p.pin) || verifyWhDriver_(p.pin); /* v3.2：東東取貨密碼也可解鎖 wh_state */
     var payload = { ok: true, auth: !!whIdn, items: readWhState_() };
     if (whIdn) {
       payload.who = whIdn;
-      /* v3.0：待出貨清單僅 admin／warehouse／二店店長可見（whRoleAllowed_ 以 wh_out 權限為準） */
-      if (whRoleAllowed_(whIdn, "wh_out")) payload.pendingOrders = pendingWhOrders_(300);
+      /* v3.2：待取貨清單按身分過濾（pendingWhOrdersFor_）：admin／warehouse／driver／二店店長看全部，其他店長只看自己店 */
+      payload.pendingOrders = pendingWhOrdersFor_(whIdn, 300);
     }
     return jsonOut_(payload, e);
   }
