@@ -1,5 +1,5 @@
 /**
- * HOJA 叫貨系統 — Google Apps Script 後台（v3.2，含總公司倉庫模組；v3.2：東東取貨清單制（2026-12-10 Erica 定案最終版，取代未上線的 v3.1 收貨確認草案）——各店向 Ike 提出需求、系統叫貨單照舊進待取貨清單，清單同時出現在東東與 Ike 的頁面；東東用自己的倉庫密碼（「倉庫密碼」分頁 key=warehouse-dongdong、role=driver）登入倉庫 App 只看「🚚 取貨清單」，照單取貨、取完點「✓ 已取貨」才扣帳面（wh_out，by 強制「東東」，同一 orderRef 重複出貨回 already_confirmed）；貨送到分店後任何人都不用再按確認。店長身分不再有倉庫寫入權（移除 v3.0 的二店店長 wh_out 與 v3.1 草案的 wh_receive），Ike／Elsa 改在二店叫貨頁店長專區看唯讀待取貨清單；admin／warehouse（Larry）全權不變；新增 verifyWhDriver_ 與 whDriverPwSelfTest；v3.0：倉庫寫入分權（2026-12-10 Erica 定案）——新增 whRoleAllowed_ 純函式把關：admin／Larry（role=warehouse）全權；店長身分（manager）僅二店店長可 wh_out（二店叫貨頁店長專區「總公司倉庫出貨」，Ike／Elsa 同級同權，by 強制為帳號姓名），wh_in／wh_count 一律 forbidden_role；wh_state 的 pendingOrders 同步限縮為 admin／warehouse／二店店長可見；新增 whRoleSelfTest；v2.9：Larry 倉庫專屬密碼——新增「倉庫密碼」分頁存 SHA-256 雜湊（key=warehouse-larry；雜湊比照結帳後端 hashPin_ convention：pin＋"|warehouse-larry"、UTF-8 bytes、hex 小寫），倉庫驗證改走 verifyWhPin_（verifyPin_ 的管理密碼／店長個人 PIN 照舊優先，Larry 密碼僅限 wh_count／wh_in／wh_out 與帶 pin 的 wh_state，其他功能驗證邏輯不變），新增 whPwSelfTest；v2.8：時間戳一律改 America/Toronto——新增 TZ_TORONTO 常數，所有 formatDate 不再用試算表／指令碼預設時區（叫貨紀錄 submittedAt、點貨紀錄 updatedAt、倉庫異動 time 皆是；先前叫貨資料庫時區為台北，多倫多 19:26 的單顯示成隔日 08:26）；viaSummary 彙總送單 qty 開放小數（拿掉非負整數檢查，蔬果以 LB 計重）；count_summary suggestedQty 僅 perCase>1 才 ceil，perCase=1 回精確差額（2 位小數）；新增 tzSelfTest；v2.7：店長後台改品名／點貨單位——新增「品項覆寫」分頁、GET item_overrides（免 pin）、POST item_edit（驗 pin：店長限自己店、admin 不限；改名＝遷移：par設定／排序設定／點貨紀錄的品名一次改齊並 upsert 品項覆寫一列，改名鏈以最終有效覆寫為準，驗證不過整筆不動），itemEditSelfTest 比照辦理；v2.6：店長自訂清單排序——新增「排序設定」分頁、GET layout（免 pin）、POST layout_save（驗 pin：店長限自己店、admin 不限；整批覆寫該店排序，任一列不合法整批拒絕 bad_row），layoutSelfTest 比照 countSelfTest；v2.5：雙單位設計（一店先行）——par設定新增 orderUnit（叫貨單位）／perCase（每 1 叫貨單位＝幾點貨單位）兩欄（表尾第 6、7 欄，留空＝orderUnit 同 unit、perCase 視為 1）；GET par 與 count_summary 回傳 orderUnit／perCase，count_summary 每品項另附 suggestedQty（叫貨單位，＝ceil(max(0, par−合計現有)/perCase)）；par 更新接受 orderUnit／perCase 並逐列驗證（perCase 須為 ≥1 數字、orderUnit 非空，錯誤列拒絕並於回應 rejected 回報，未帶欄位的列保留原值）；viaSummary 送單驗證 qty 為非負整數；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
+ * HOJA 叫貨系統 — Google Apps Script 後台（v3.3，含總公司倉庫模組；v3.3：品項覆寫加廠商（2026-12-11 Erica 核准；Bill 回報「未指定廠商的品項改不了位置」）——品項覆寫表加第 5 欄 newVendor；item_edit 接受選填 newVendor，與目前廠商不同才遷移（par設定第 2 欄＋點貨紀錄第 4 欄一次改齊、覆寫 upsert 同步，驗證不過整筆不動；newVendor 不可含「|」），item_overrides 回傳 newVendor，itemEditSelfTest 擴充改廠商與 bad_vendor 案例；v3.2：東東取貨清單制（2026-12-10 Erica 定案最終版，取代未上線的 v3.1 收貨確認草案）——各店向 Ike 提出需求、系統叫貨單照舊進待取貨清單，清單同時出現在東東與 Ike 的頁面；東東用自己的倉庫密碼（「倉庫密碼」分頁 key=warehouse-dongdong、role=driver）登入倉庫 App 只看「🚚 取貨清單」，照單取貨、取完點「✓ 已取貨」才扣帳面（wh_out，by 強制「東東」，同一 orderRef 重複出貨回 already_confirmed）；貨送到分店後任何人都不用再按確認。店長身分不再有倉庫寫入權（移除 v3.0 的二店店長 wh_out 與 v3.1 草案的 wh_receive），Ike／Elsa 改在二店叫貨頁店長專區看唯讀待取貨清單；admin／warehouse（Larry）全權不變；新增 verifyWhDriver_ 與 whDriverPwSelfTest；v3.0：倉庫寫入分權（2026-12-10 Erica 定案）——新增 whRoleAllowed_ 純函式把關：admin／Larry（role=warehouse）全權；店長身分（manager）僅二店店長可 wh_out（二店叫貨頁店長專區「總公司倉庫出貨」，Ike／Elsa 同級同權，by 強制為帳號姓名），wh_in／wh_count 一律 forbidden_role；wh_state 的 pendingOrders 同步限縮為 admin／warehouse／二店店長可見；新增 whRoleSelfTest；v2.9：Larry 倉庫專屬密碼——新增「倉庫密碼」分頁存 SHA-256 雜湊（key=warehouse-larry；雜湊比照結帳後端 hashPin_ convention：pin＋"|warehouse-larry"、UTF-8 bytes、hex 小寫），倉庫驗證改走 verifyWhPin_（verifyPin_ 的管理密碼／店長個人 PIN 照舊優先，Larry 密碼僅限 wh_count／wh_in／wh_out 與帶 pin 的 wh_state，其他功能驗證邏輯不變），新增 whPwSelfTest；v2.8：時間戳一律改 America/Toronto——新增 TZ_TORONTO 常數，所有 formatDate 不再用試算表／指令碼預設時區（叫貨紀錄 submittedAt、點貨紀錄 updatedAt、倉庫異動 time 皆是；先前叫貨資料庫時區為台北，多倫多 19:26 的單顯示成隔日 08:26）；viaSummary 彙總送單 qty 開放小數（拿掉非負整數檢查，蔬果以 LB 計重）；count_summary suggestedQty 僅 perCase>1 才 ceil，perCase=1 回精確差額（2 位小數）；新增 tzSelfTest；v2.7：店長後台改品名／點貨單位——新增「品項覆寫」分頁、GET item_overrides（免 pin）、POST item_edit（驗 pin：店長限自己店、admin 不限；改名＝遷移：par設定／排序設定／點貨紀錄的品名一次改齊並 upsert 品項覆寫一列，改名鏈以最終有效覆寫為準，驗證不過整筆不動），itemEditSelfTest 比照辦理；v2.6：店長自訂清單排序——新增「排序設定」分頁、GET layout（免 pin）、POST layout_save（驗 pin：店長限自己店、admin 不限；整批覆寫該店排序，任一列不合法整批拒絕 bad_row），layoutSelfTest 比照 countSelfTest；v2.5：雙單位設計（一店先行）——par設定新增 orderUnit（叫貨單位）／perCase（每 1 叫貨單位＝幾點貨單位）兩欄（表尾第 6、7 欄，留空＝orderUnit 同 unit、perCase 視為 1）；GET par 與 count_summary 回傳 orderUnit／perCase，count_summary 每品項另附 suggestedQty（叫貨單位，＝ceil(max(0, par−合計現有)/perCase)）；par 更新接受 orderUnit／perCase 並逐列驗證（perCase 須為 ≥1 數字、orderUnit 非空，錯誤列拒絕並於回應 rejected 回報，未帶欄位的列保留原值）；viaSummary 送單驗證 qty 為非負整數；v2.4：一店點貨儲存改記名制——count_save 免 PIN、只填姓名（by 必填，空白回 name_required；body 若仍帶 pin 則忽略）；count_summary 讀取與彙總送單的 PIN 驗證不變；v2.3：一店點貨／彙總流程——新增「點貨紀錄」分頁、POST count_save、GET count_summary、order 支援 viaSummary 店長彙總送單（限個人 PIN）；v2.2：店長專區改認店長個人 PIN（與店長後台同一套，向結帳後端驗證），ORDER_PIN 總管理密碼保留為 admin；v2.1：wh_in 支援整批入庫）
  * 搭配試算表「HOJA 叫貨資料庫」，工作表：
  *   「叫貨紀錄」：每次送出的叫貨單一列（時間戳、店別、廠商、叫貨人、品項 JSON、品項數、預估金額）
  *   「par設定」 ：每店每廠商每品項的基準庫存量（store, vendor, item, unit, par, orderUnit, perCase）；par 以點貨單位記，orderUnit/perCase 為雙單位換算（v2.5，留空＝不換算）
@@ -73,7 +73,7 @@ var LAYOUT_HEADERS = ["store", "name", "block", "countSeq", "orderSeq"];
 var LAYOUT_BLOCKS = ["daily", "twice", "single"]; /* block 合法值（v2.6） */
 
 var ITEMOV_SHEET = "品項覆寫";
-var ITEMOV_HEADERS = ["store", "origName", "newName", "newUnit"]; /* v2.7：origName＝目錄原名（key），newName／newUnit＝目前有效顯示名與點貨單位 */
+var ITEMOV_HEADERS = ["store", "origName", "newName", "newUnit", "newVendor"]; /* v2.7：origName＝目錄原名（key），newName／newUnit＝目前有效顯示名與點貨單位；v3.3 加第 5 欄 newVendor＝目前有效廠商代碼（留空＝沿用目錄廠商） */
 
 var WH_PW_SHEET = "倉庫密碼";
 var WH_PW_HEADERS = ["key", "pinHash"]; /* 倉庫專屬密碼雜湊：v2.9 Larry（key=warehouse-larry）、v3.2 東東（key=warehouse-dongdong） */
@@ -623,13 +623,14 @@ function layoutSelfTest() {
 /* 讀品項覆寫（可篩 store） */
 function readItemOverrides_(store) {
   var sh = getSheet_(ITEMOV_SHEET, ITEMOV_HEADERS);
+  if (sh.getRange(1, 5).getValue() === "") sh.getRange(1, 5).setValue("newVendor"); /* v3.3：舊表補第 5 欄表頭 */
   var last = sh.getLastRow();
   var out = [];
   if (last > 1) {
     var vals = sh.getRange(2, 1, last - 1, ITEMOV_HEADERS.length).getValues();
     vals.forEach(function(r) {
       if (store && String(r[0]) !== String(store)) return;
-      out.push({ origName: String(r[1]), newName: String(r[2]), newUnit: String(r[3]) });
+      out.push({ origName: String(r[1]), newName: String(r[2]), newUnit: String(r[3]), newVendor: String(r[4] || "") });
     });
   }
   return out;
@@ -644,7 +645,9 @@ function handleItemEdit_(rec) {
   var origName = String(rec.origName || "").trim();
   var newName = String(rec.newName || "").trim();
   var newUnit = String(rec.newUnit || "").trim();
+  var newVendor = String(rec.newVendor || "").trim(); /* v3.3 選填：留空＝不改廠商 */
   if (!store || !origName || !newName || !newUnit) return { ok: false, error: "missing_fields" };
+  if (newVendor && (newVendor.length > 40 || newVendor.indexOf("|") >= 0)) return { ok: false, error: "bad_vendor" };
   if (idn.role === "manager" && idn.store !== store) return { ok: false, error: "wrong_store" };
 
   /* ---- 驗證階段（只讀不寫）：par設定裡 origName 須存在、newName 不可撞該店其他品項 ---- */
@@ -660,6 +663,8 @@ function handleItemEdit_(rec) {
   });
   if (!parRowIdx.length) return { ok: false, error: "not_found" };
   if (newName !== origName && conflict) return { ok: false, error: "name_conflict" };
+  var curVendor = String(parVals[parRowIdx[0] - 2][1]);
+  var vendorChanged = !!newVendor && newVendor !== curVendor;
 
   var lsh = getSheet_(LAYOUT_SHEET, LAYOUT_HEADERS);
   var layLast = lsh.getLastRow();
@@ -689,19 +694,21 @@ function handleItemEdit_(rec) {
 
   /* ---- 寫入階段（驗證已全過才走到這裡） ---- */
   parRowIdx.forEach(function(idx) {
+    if (vendorChanged) psh.getRange(idx, 2).setValue(newVendor);
     psh.getRange(idx, 3).setValue(newName);
     psh.getRange(idx, 4).setValue(newUnit);
   });
   layRowIdx.forEach(function(idx) { lsh.getRange(idx, 2).setValue(newName); });
-  cntRowIdx.forEach(function(idx) { csh.getRange(idx, 5).setValue(newName); });
+  cntRowIdx.forEach(function(idx) { if (vendorChanged) csh.getRange(idx, 4).setValue(newVendor); csh.getRange(idx, 5).setValue(newName); });
   var ovIdx = ovChainIdx || ovOrigIdx;
   if (ovIdx) {
     osh.getRange(ovIdx, 3).setValue(newName);
     osh.getRange(ovIdx, 4).setValue(newUnit);
-  } else {
-    writeRow_(osh, ovLast + 1, [store, origName, newName, newUnit], []);
+    if (vendorChanged) osh.getRange(ovIdx, 5).setValue(newVendor);
+} else {
+    writeRow_(osh, ovLast + 1, [store, origName, newName, newUnit, vendorChanged ? newVendor : ""], []);
   }
-  return { ok: true, store: store, origName: origName, newName: newName, newUnit: newUnit,
+  return { ok: true, store: store, origName: origName, newName: newName, newUnit: newUnit, newVendor: vendorChanged ? newVendor : curVendor,
            migrated: { par: parRowIdx.length, layout: layRowIdx.length, counts: cntRowIdx.length } };
 }
 
@@ -710,6 +717,7 @@ function handleItemEdit_(rec) {
  * 建 par 兩品項＋排序一列＋點貨一列 → 改名+改單位 → 核對 par／排序／點貨彙總三處已遷移
  * → GET item_overrides 讀回 → 再改名（改名鏈 A→B→C：覆寫仍只一列、origName 不變）
  * → 改名撞另一品項應拒絕（name_conflict）且資料不動 → 不存在品項應拒絕（not_found）
+ * → 改廠商（PM→CL，v3.3）：par／點貨彙總／覆寫 newVendor 三處同步遷移；含「|」的廠商應拒絕（bad_vendor）
  * → 錯誤 pin 應拒絕（auth），最後清除 SELFTEST 列（par／排序／點貨／品項覆寫）。
  * 結果看 Logs：全過印 ITEMEDIT SELFTEST PASS。
  */
@@ -764,6 +772,20 @@ function itemEditSelfTest() {
     && ov2.overrides[0].origName === "SELFTEST甲" && ov2.overrides[0].newName === "SELFTEST甲改二"
     && ov2.overrides[0].newUnit === "盒");
   check("chain par (甲改二/盒)", !!parOf("SELFTEST甲改二") && String(parOf("SELFTEST甲改二").unit) === "盒");
+  var e2b = post({ type: "item_edit", pin: pin, store: "SELFTEST",
+    origName: "SELFTEST甲改二", newName: "SELFTEST甲改二", newUnit: "盒", newVendor: "CL" });
+  Logger.log("item_edit 2b (vendor PM->CL): " + JSON.stringify(e2b));
+  check("edit2b ok (vendor change)", e2b.ok === true);
+  check("par vendor migrated (CL)", !!parOf("SELFTEST甲改二") && String(parOf("SELFTEST甲改二").vendor) === "CL");
+  var sum2 = buildCountSummary_("SELFTEST", today);
+  check("counts vendor migrated (summary vendor CL, total 7)", sum2.counts.length === 1
+    && sum2.counts[0].vendor === "CL" && sum2.counts[0].total === 7);
+  var ov2b = getOv("SELFTEST");
+  check("override newVendor (orig 甲 -> CL)", ov2b.overrides.length === 1 && ov2b.overrides[0].newVendor === "CL");
+  var e2c = post({ type: "item_edit", pin: pin, store: "SELFTEST",
+    origName: "SELFTEST甲改二", newName: "SELFTEST甲改二", newUnit: "盒", newVendor: "PM|bad" });
+  Logger.log("item_edit bad vendor: " + JSON.stringify(e2c));
+  check("bad vendor rejected (bad_vendor)", e2c.ok === false && e2c.error === "bad_vendor");
   var e3 = post({ type: "item_edit", pin: pin, store: "SELFTEST",
     origName: "SELFTEST甲改二", newName: "SELFTEST乙", newUnit: "盒" });
   Logger.log("item_edit conflict: " + JSON.stringify(e3));
