@@ -205,6 +205,8 @@
         <input type="text" id="ieName" autocomplete="off">
         <label class="lbl" data-i18n="newUnitL">新單位（量詞）</label>
         <input type="text" id="ieUnit" autocomplete="off">
+        <label class="lbl" data-i18n="newVendorL">廠商</label>
+        <select id="ieVendor"></select>
         <p class="hint" id="ieWarn" style="display:none; color:#b45309;"></p>
         <button class="btn" id="ieApply" data-i18n="applyEdit" style="margin-top:10px;">確認修改</button>
         <div class="flag" id="ieFlag"></div>
@@ -265,7 +267,7 @@ var I18N = {
     freeNamePh:"品項名稱", qtyPh:"數量", unitPh:"單位", addBtn:"加入", mgrLogin:"店長登入",
     mgrLoginHint:"輸入個人密碼（與店長後台相同）查看叫貨紀錄與調整 par。", pinPh:"個人密碼", unlock:"解鎖",
     recentOrders:"最近叫貨紀錄（本店）", loading:"載入中…", parEdit:"par 設定（本店）",
-    parEditHint:"修改後按儲存，之後叫貨會用新 par。", savePar:"儲存 par", editNameUnit:"✏️ 改名／單位", ieHint:"改品項的名稱或單位（量詞），例如把單位改成包、箱、LB。改完叫貨清單與 par 會一起更新，過去的叫貨紀錄也會跟著改名。", iePickL:"選擇品項", newNameL:"新品名", newUnitL:"新單位（量詞）", unitWarn:"⚠️ 單位改了，基準量與現有數字的意義會跟著變，請確認基準量。", applyEdit:"確認修改", renameOk:"品名／單位已更新 ✓", whRecvTitle:"🏢 總公司倉庫收貨確認", whRecvHint:"東東把貨送到店裡後，在這裡核對數量、按確認收貨，倉庫帳面才會扣。沒送到的品項改成 0，缺少的請重新下單。", whRecvNone:"目前沒有待收貨的總公司訂單。", whRecvBy:"叫貨人", whRecvBook:"帳面", whRecvShip:"✓ 確認收貨", whRecvConfirm:"確定這批貨已收到？倉庫帳面會扣掉確認的數量。", whRecvOk:"收貨確認完成 ✓", whRecvFail:"載入失敗，請重試", whRecvZero:"沒有要確認的品項（數量都為 0）", whRecvSending:"送出中…", whRecvOthers:"其他店待收貨（唯讀）", whRecvAlready:"這筆訂單已經確認過了，帳面已扣過，不會重複扣。", renameFail:"改名失敗，請重試", nameConflict:"已有同名品項，換個名稱再試", notFoundL:"找不到這個品項（可能還不在 par 設定裡），請重新整理後再試",  footer:"叫貨系統",
+    parEditHint:"修改後按儲存，之後叫貨會用新 par。", savePar:"儲存 par", editNameUnit:"✏️ 改名／單位", ieHint:"改品項的名稱或單位（量詞），例如把單位改成包、箱、LB。改完叫貨清單與 par 會一起更新，過去的叫貨紀錄也會跟著改名。", iePickL:"選擇品項", newNameL:"新品名", newUnitL:"新單位（量詞）", newVendorL:"廠商", unitWarn:"⚠️ 單位改了，基準量與現有數字的意義會跟著變，請確認基準量。", applyEdit:"確認修改", renameOk:"品名／單位已更新 ✓", whRecvTitle:"🏢 總公司倉庫收貨確認", whRecvHint:"東東把貨送到店裡後，在這裡核對數量、按確認收貨，倉庫帳面才會扣。沒送到的品項改成 0，缺少的請重新下單。", whRecvNone:"目前沒有待收貨的總公司訂單。", whRecvBy:"叫貨人", whRecvBook:"帳面", whRecvShip:"✓ 確認收貨", whRecvConfirm:"確定這批貨已收到？倉庫帳面會扣掉確認的數量。", whRecvOk:"收貨確認完成 ✓", whRecvFail:"載入失敗，請重試", whRecvZero:"沒有要確認的品項（數量都為 0）", whRecvSending:"送出中…", whRecvOthers:"其他店待收貨（唯讀）", whRecvAlready:"這筆訂單已經確認過了，帳面已扣過，不會重複扣。", renameFail:"改名失敗，請重試", nameConflict:"已有同名品項，換個名稱再試", notFoundL:"找不到這個品項（可能還不在 par 設定裡），請重新整理後再試",  footer:"叫貨系統",
     orderDone:"訂單已送出", orderDoneHint:"複製下面文字，貼給廠商即可。", copy:"複製訂單文字", close:"關閉",
     lines:"項", est:"預估", submit:"產生訂單", submitCount:"更新庫存", modeOrder:"🛒 叫貨", modeCount:"📋 只點貨・修正庫存",
     countDone:"庫存已更新 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量", today:"今日", onhand:"現有", par:"par", qty:"叫量",
@@ -281,7 +283,7 @@ var I18N = {
     freeNamePh:"Item name", qtyPh:"Qty", unitPh:"Unit", addBtn:"Add", mgrLogin:"Manager login",
     mgrLoginHint:"Enter your personal PIN (same as the manager backend) to see orders and edit par levels.", pinPh:"Personal PIN", unlock:"Unlock",
     recentOrders:"Recent orders (this store)", loading:"Loading…", parEdit:"Par settings (this store)",
-    parEditHint:"Tap Save after editing — new pars apply to future orders.", savePar:"Save par", editNameUnit:"✏️ Rename / unit", ieHint:"Rename an item or change its unit (e.g. to LB, bag, case). The order list and par update together, and past order records are renamed too.", iePickL:"Choose item", newNameL:"New name", newUnitL:"New unit", unitWarn:"⚠️ Changing the unit changes what par and on-hand numbers mean — please double-check par.", applyEdit:"Apply change", renameOk:"Name / unit updated ✓", whRecvTitle:"🏢 HQ Warehouse Receipt", whRecvHint:"After DongDong delivers to your store, check the quantities and confirm receipt here — the warehouse book stock is deducted then. Set undelivered items to 0 and re-order anything missing.", whRecvNone:"No pending HQ orders to receive.", whRecvBy:"Ordered by", whRecvBook:"Book", whRecvShip:"✓ Confirm receipt", whRecvConfirm:"Confirm this delivery has been received? Warehouse book stock will be deducted by the confirmed quantities.", whRecvOk:"Receipt confirmed ✓", whRecvFail:"Failed to load, please retry", whRecvZero:"Nothing to confirm (all quantities are 0)", whRecvSending:"Sending…", whRecvOthers:"Other stores' pending receipts (read-only)", whRecvAlready:"This order was already confirmed — book stock already deducted, no double deduction.", renameFail:"Rename failed, please retry", nameConflict:"Another item already uses that name", notFoundL:"Item not found (it may not be in par settings yet) — please reload and retry",  footer:"Ordering system",
+    parEditHint:"Tap Save after editing — new pars apply to future orders.", savePar:"Save par", editNameUnit:"✏️ Rename / unit", ieHint:"Rename an item or change its unit (e.g. to LB, bag, case). The order list and par update together, and past order records are renamed too.", iePickL:"Choose item", newNameL:"New name", newUnitL:"New unit", newVendorL:"Vendor", unitWarn:"⚠️ Changing the unit changes what par and on-hand numbers mean — please double-check par.", applyEdit:"Apply change", renameOk:"Name / unit updated ✓", whRecvTitle:"🏢 HQ Warehouse Receipt", whRecvHint:"After DongDong delivers to your store, check the quantities and confirm receipt here — the warehouse book stock is deducted then. Set undelivered items to 0 and re-order anything missing.", whRecvNone:"No pending HQ orders to receive.", whRecvBy:"Ordered by", whRecvBook:"Book", whRecvShip:"✓ Confirm receipt", whRecvConfirm:"Confirm this delivery has been received? Warehouse book stock will be deducted by the confirmed quantities.", whRecvOk:"Receipt confirmed ✓", whRecvFail:"Failed to load, please retry", whRecvZero:"Nothing to confirm (all quantities are 0)", whRecvSending:"Sending…", whRecvOthers:"Other stores' pending receipts (read-only)", whRecvAlready:"This order was already confirmed — book stock already deducted, no double deduction.", renameFail:"Rename failed, please retry", nameConflict:"Another item already uses that name", notFoundL:"Item not found (it may not be in par settings yet) — please reload and retry",  footer:"Ordering system",
     orderDone:"Order submitted", orderDoneHint:"Copy the text below and paste it to the supplier.", copy:"Copy order text", close:"Close",
     lines:"lines", est:"est.", submit:"Place order", submitCount:"Update stock", modeOrder:"🛒 Order", modeCount:"📋 Count only / Fix stock",
     countDone:"Stock updated ✓", needCount:"No on-hand qty entered yet — enter at least one item first", today:"Today", onhand:"On hand", par:"Par", qty:"Order",
@@ -731,17 +733,52 @@ function renderOrders(orders){
 }
 /* ---------- 品名／單位覆寫（v2.7 後端；二店／三店頁面補上前端，比照一店） ---------- */
 var itemOverrides = [];
+var VENDOR_CHOICES = [["PM","邦記"],["CL","佳利"],["SX","松盛"],["HX","華夏"],["FU","FoodsUp"],["BK","曼谷"],["BM","榮進"],["HT","華泰"],["VL","威力"],["KH","國華"],["CFG","東海"],["HS","海星"],["KW","華隆"],["UO","合一"],["WH","文豪"],["S2","二店"],["HQ","總公司倉庫"],["CHEFCO","CHEFCO"],["Eastfair","Eastfair"],["Freshway","Freshway"],["TBD","待確認"]];
+function vendorNameOf(code){
+  for (var i = 0; i < VENDOR_CHOICES.length; i++) if (VENDOR_CHOICES[i][0] === code) return VENDOR_CHOICES[i][1];
+  return code;
+}
+function vendorOptionsHtml(cur){
+  var seen = {}, html = "";
+  (STORE_DATA.vendors || []).forEach(function(v){
+    var c = vkey(v); if (!c || seen[c]) return; seen[c] = 1;
+    html += '<option value="' + esc(c) + '"' + (c === cur ? " selected" : "") + ">" + esc(v.name || c) + "</option>";
+  });
+  VENDOR_CHOICES.forEach(function(p){
+    if (seen[p[0]]) return; seen[p[0]] = 1;
+    html += '<option value="' + esc(p[0]) + '"' + (p[0] === cur ? " selected" : "") + ">" + esc(p[1]) + "</option>";
+  });
+  return html;
+}
 function applyItemOverrides(rows){
   var map = {};
   (rows || []).forEach(function(r){ if (r && r.origName) map[String(r.origName)] = r; });
+  var moved = [];
   (STORE_DATA.vendors || []).forEach(function(v){
+    var keep = [];
     v.items.forEach(function(it){
-      if (it._catName === undefined){ it._catName = it.item; it._catUnit = it.unit || ""; }
+      if (it._catName === undefined){ it._catName = it.item; it._catUnit = it.unit || ""; it._catVendor = vkey(v); }
       it.item = it._catName; it.unit = it._catUnit;
-      var ov = map[it._catName]; if (!ov) return;
-      if (ov.newName) it.item = String(ov.newName);
-      if (ov.newUnit) it.unit = String(ov.newUnit);
+      var ov = map[it._catName];
+      if (ov){
+        if (ov.newName) it.item = String(ov.newName);
+        if (ov.newUnit) it.unit = String(ov.newUnit);
+        if (ov.newVendor && String(ov.newVendor) !== String(it._catVendor)){ moved.push(it); return; }
+      }
+      keep.push(it);
     });
+    v.items = keep;
+  });
+  /* v3.3：被改廠商的品項移到目標廠商群組（群組不存在就新建） */
+  moved.forEach(function(it){
+    var ov = map[it._catName];
+    var target = null;
+    (STORE_DATA.vendors || []).forEach(function(v){ if (String(vkey(v)) === String(ov.newVendor)) target = v; });
+    if (!target){
+      target = { code: String(ov.newVendor), name: vendorNameOf(String(ov.newVendor)), items: [] };
+      STORE_DATA.vendors.push(target);
+    }
+    target.items.push(it);
   });
 }
 function loadItemOverrides(){
@@ -784,6 +821,7 @@ function ieFillFromSelect(){
   var cur = ieCurrent(); if (!cur) return;
   $("ieName").value = cur.item;
   $("ieUnit").value = cur.unit;
+  var vs = $("ieVendor"); if (vs) vs.innerHTML = vendorOptionsHtml(cur.vendor);
   $("ieWarn").style.display = "none";
 }
 $("ieSelect").addEventListener("change", ieFillFromSelect);
@@ -797,10 +835,11 @@ $("ieApply").addEventListener("click", function(){
   var cur = ieCurrent(); if (!cur){ flag("ieFlag", t("notFoundL"), "bad"); return; }
   var newName = $("ieName").value.trim(), newUnit = $("ieUnit").value.trim();
   if (!newName || !newUnit){ flag("ieFlag", t("renameFail"), "bad"); return; }
-  if (newName === cur.item && newUnit === cur.unit){ flag("ieFlag", t("renameOk"), "ok"); return; }
+  var newVendor = ($("ieVendor") && $("ieVendor").value) || cur.vendor;
+  if (newName === cur.item && newUnit === cur.unit && newVendor === cur.vendor){ flag("ieFlag", t("renameOk"), "ok"); return; }
   var btn = this;
   btn.disabled = true; flag("ieFlag", t("saving"), "warn");
-  postJSON({ type: "item_edit", pin: mgrPin, store: STORE, origName: cur.item, newName: newName, newUnit: newUnit }).then(function(j){
+  postJSON({ type: "item_edit", pin: mgrPin, store: STORE, origName: cur.item, newName: newName, newUnit: newUnit, newVendor: newVendor }).then(function(j){
     btn.disabled = false;
     if (!j || !j.ok){
       var e = (j && j.error) || "";
@@ -808,11 +847,11 @@ $("ieApply").addEventListener("click", function(){
       return;
     }
     var found = false;
-    itemOverrides.forEach(function(r){ if (String(r.origName) === String(cur.catName)){ r.newName = newName; r.newUnit = newUnit; found = true; } });
-    if (!found) itemOverrides.push({ origName: cur.catName, newName: newName, newUnit: newUnit });
+    itemOverrides.forEach(function(r){ if (String(r.origName) === String(cur.catName)){ r.newName = newName; r.newUnit = newUnit; if (newVendor) r.newVendor = newVendor; found = true; } });
+    if (!found) itemOverrides.push({ origName: cur.catName, newName: newName, newUnit: newUnit, newVendor: newVendor });
     applyItemOverrides(itemOverrides);
-    if (newName !== cur.item){
-      var oldK = cur.vendor + "|" + cur.item, newK = cur.vendor + "|" + newName;
+    if (newName !== cur.item || newVendor !== cur.vendor){
+      var oldK = cur.vendor + "|" + cur.item, newK = newVendor + "|" + newName;
       if (state.onhand && state.onhand[oldK] !== undefined){ state.onhand[newK] = state.onhand[oldK]; delete state.onhand[oldK]; saveDraft(); }
     }
     renderAll(); renderParEdit(); buildIeSelect();
