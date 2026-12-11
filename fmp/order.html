@@ -296,7 +296,7 @@ var I18N = {
     toDaily:"移到每天", toTwice:"移到一週兩次",
     editNameUnit:"✏️ 改名/單位", newNameL:"新品名", newUnitL:"新單位（點貨單位）",
     unitWarn:"⚠️ 單位改了，基準量與現有數字的意義會跟著變，請確認基準量。",
-    applyEdit:"確認修改", cancelL:"取消", renameOk:"品名／單位已更新 ✓", renameFail:"改名失敗，請重試",
+    applyEdit:"確認修改", cancelL:"取消", renameOk:"品名／單位已更新 ✓", whRecvTitle:"🏢 總公司倉庫收貨確認", whRecvHint:"東東把貨送到店裡後，在這裡核對數量、按確認收貨，倉庫帳面才會扣。沒送到的品項改成 0，缺少的請重新下單。", whRecvNone:"目前沒有待收貨的總公司訂單。", whRecvBy:"叫貨人", whRecvBook:"帳面", whRecvShip:"✓ 確認收貨", whRecvConfirm:"確定這批貨已收到？倉庫帳面會扣掉確認的數量。", whRecvOk:"收貨確認完成 ✓", whRecvFail:"載入失敗，請重試", whRecvZero:"沒有要確認的品項（數量都為 0）", whRecvSending:"送出中…", whRecvOthers:"其他店待收貨（唯讀）", whRecvAlready:"這筆訂單已經確認過了，帳面已扣過，不會重複扣。", renameFail:"改名失敗，請重試",
     nameConflict:"已有同名品項，換個名稱再試", notFoundL:"找不到這個品項，請重新整理後再試", },
   en: { pageName:"Hoja FMP Ordering System", title:"Stock Count", subtitle:"Each station counts first — the manager places one combined order", tabCount:"📋 Count", tabMgrFull:"🔐 Manager",
     whoCount:"Counted by", whoPh:"Your name (required)", pinPh:"PIN",
@@ -324,7 +324,7 @@ var I18N = {
     toDaily:"Move to Daily", toTwice:"Move to Twice Weekly",
     editNameUnit:"✏️ Rename / unit", newNameL:"New name", newUnitL:"New unit (count unit)",
     unitWarn:"⚠️ Changing the unit changes what par and on-hand numbers mean — please double-check par.",
-    applyEdit:"Apply", cancelL:"Cancel", renameOk:"Name / unit updated ✓", renameFail:"Rename failed — please retry",
+    applyEdit:"Apply", cancelL:"Cancel", renameOk:"Name / unit updated ✓", whRecvTitle:"🏢 HQ Warehouse Receipt", whRecvHint:"After DongDong delivers to your store, check the quantities and confirm receipt here — the warehouse book stock is deducted then. Set undelivered items to 0 and re-order anything missing.", whRecvNone:"No pending HQ orders to receive.", whRecvBy:"Ordered by", whRecvBook:"Book", whRecvShip:"✓ Confirm receipt", whRecvConfirm:"Confirm this delivery has been received? Warehouse book stock will be deducted by the confirmed quantities.", whRecvOk:"Receipt confirmed ✓", whRecvFail:"Failed to load, please retry", whRecvZero:"Nothing to confirm (all quantities are 0)", whRecvSending:"Sending…", whRecvOthers:"Other stores' pending receipts (read-only)", whRecvAlready:"This order was already confirmed — book stock already deducted, no double deduction.", renameFail:"Rename failed — please retry",
     nameConflict:"Another item already uses that name", notFoundL:"Item not found — please reload and retry", }
 };
 var lang = lsGet("hoja-order-lang") || "zh";
@@ -591,6 +591,7 @@ $("tabMgr").addEventListener("click", function(){ showView(true); });
 /* ---------- 店長專區 ---------- */
 var mgrPin = "";
 var mgrRole = "";
+var mgrWho = null;
 var lastSummary = null;
 $("pinBtn").addEventListener("click", function(){
   var pin = $("pinInput").value.trim(); if (!pin) return;
@@ -599,6 +600,7 @@ $("pinBtn").addEventListener("click", function(){
     if (!j || !j.auth){ flag("pinFlag", t("pinBad"), "bad"); return; }
     flag("pinFlag", ""); mgrPin = pin;
     mgrRole = (j.who && j.who.role) || "";
+    mgrWho = j.who || null;
     $("pinCard").style.display = "none"; $("mgrArea").style.display = "block";
     /* v2.6：清單排序店長個人 PIN 與 admin（管理密碼）皆可見可改；未登入不顯示 */
     $("layoutCard").style.display = (mgrRole === "manager" || mgrRole === "admin") ? "" : "none";
