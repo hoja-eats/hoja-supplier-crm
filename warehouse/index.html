@@ -110,6 +110,17 @@
   .view{display:none;} .view.on{display:block;}
   .pinwrap{max-width:260px; margin:10px auto 0;}
   footer{text-align:center; color:var(--muted); font-size:12px; margin-top:26px;}
+
+  /* ── v3.4 逐項勾選 ── */
+  .ord .irow{grid-template-columns:44px minmax(0,1fr) 84px;}
+  .pick{width:40px; height:40px; border-radius:10px; border:2px solid var(--line); background:#fff; font-size:20px; font-weight:800; color:transparent; cursor:pointer; padding:0; line-height:1;}
+  .pick.on{background:#1e7a46; border-color:#1e7a46; color:#fff;}
+  .pick.zero{background:#e8e2d6; border-color:#c9bfa8; color:#8a7f63;}
+  .pick:disabled{opacity:.55; cursor:default;}
+  .ord .irow.done .nm{color:var(--muted);}
+  .ord .irow.done .iname{text-decoration:line-through;}
+  .prog{font-size:13px; font-weight:800; color:var(--accent-dark); background:#fdf3e3; border-radius:999px; padding:2px 10px;}
+  .tag.zero{background:#e8e2d6; color:#8a7f63;}
 </style>
 </head>
 <body>
@@ -204,7 +215,7 @@
     <div class="view" id="paneOut">
       <div class="card">
         <h2>🧺 本次到倉清單</h2>
-        <p class="hint">所有待出貨訂單彙總：這次去倉庫要拿的東西和數量。出貨後剩餘低於 0 表示庫存不夠。</p>
+        <p class="hint">還沒拿的品項彙總：這次去倉庫要拿的東西和數量，勾掉的會自動從這裡扣除。剩餘低於 0 表示庫存不夠。</p>
         <div id="aggList"><p class="hint">目前沒有待取貨訂單。</p></div>
       </div>
       <div id="orderCards"></div>
@@ -475,23 +486,27 @@ $("inSubmit").addEventListener("click", function(){
   }).catch(function(){ flag("inFlag", "送出失敗，請檢查網路後再試一次。", "bad"); });
 });
 
-/* ---------- 渲染：出貨 ---------- */
+/* ---------- 渲染：出貨／取貨（v3.4 逐項勾選） ---------- */
 function renderOut(){
+  /* agg 只彙總還沒勾的品項（這趟還要拿的）；訂單卡逐項可勾，勾一項扣一項帳面，
+     全部勾完（含數量 0＝未取）這張單才離開清單。進度存在後端，重開 App 不會掉。 */
   var agg = {};
   pending.forEach(function(o){
+    var picked = o.picked || {};
     (o.items || []).forEach(function(l){
+      if (Object.prototype.hasOwnProperty.call(picked, l.item)) return;
       var q = Number(l.qty) || 0;
       if (q <= 0) return;
       agg[l.item] = (agg[l.item] || 0) + q;
     });
   });
   var names = Object.keys(agg);
-  if (!names.length){
+  if (!pending.length){
     $("aggList").innerHTML = '<p class="hint">目前沒有待取貨訂單。</p>';
     $("orderCards").innerHTML = "";
     return;
   }
-  $("aggList").innerHTML = names.map(function(name){
+  $("aggList").innerHTML = names.length ? names.map(function(name){
     var it = itemByName[name];
     var book = it ? it.book : null;
     var remain = (book === null) ? null : Math.round((book - agg[name]) * 100) / 100;
@@ -500,20 +515,33 @@ function renderOut(){
       + ' <span style="color:var(--muted); font-weight:600;">（帳面 ' + fmtQty(book)
       + (remain !== null ? " → 剩 " + fmtQty(remain) : "") + "）</span>"
       + (remain !== null && remain < 0 ? ' <span class="tag bad">庫存不足</span>' : "") + "</span></div>";
-  }).join("");
+  }).join("") : '<p class="hint">這次的東西都拿好了 ✓</p>';
   $("orderCards").innerHTML = pending.map(function(o, oi){
-    var h = '<div class="ord"><div class="h"><span>' + esc(o.store) + '</span><span>' + esc(String(o.submittedAt || "").slice(5, 16)) + '</span></div>'
-      + '<div class="m">叫貨人：' + esc(o.orderedBy || "") + "</div>";
+    var picked = o.picked || {};
+    var req = (o.items || []).filter(function(l){ return (Number(l.qty) || 0) > 0; });
+    var doneN = req.filter(function(l){ return Object.prototype.hasOwnProperty.call(picked, l.item); }).length;
+    var h = '<div class="ord"><div class="h"><span>' + esc(o.store) + '</span><span class="prog">已取 ' + doneN + " / " + req.length + '</span><span>' + esc(String(o.submittedAt || "").slice(5, 16)) + '</span></div>'
+      + '<div class="m">叫貨人：' + esc(o.orderedBy || "") + " · 拿一項、勾一項，全部勾完這張單才會消失</div>";
     h += (o.items || []).map(function(l, li){
       var it = itemByName[l.item];
-      return '<div class="irow"><div class="nm">' + esc(it ? (it.short || l.item) : l.item)
-        + "<small>帳面 " + (it ? fmtQty(it.book) : "—") + " " + esc(l.unit || (it ? it.unit : "")) + " · " + esc(l.item) + "</small></div>"
-        + '<input type="number" min="0" step="any" inputmode="decimal" data-out="' + oi + ":" + li + '" value="' + esc(l.qty) + '"></div>';
+      var has = Object.prototype.hasOwnProperty.call(picked, l.item);
+      var pq = has ? picked[l.item] : null;
+      var zero = has && (Number(pq) || 0) === 0;
+      return '<div class="irow' + (has ? " done" : "") + '"><button class="pick' + (has ? (zero ? " zero" : " on") : "") + '" data-pick="' + oi + ":" + li + '">' + (has ? "✓" : "") + "</button>"
+        + '<div class="nm"><span class="iname">' + esc(it ? (it.short || l.item) : l.item) + "</span>"
+        + (zero ? ' <span class="tag zero">未取</span>' : "")
+        + "<small>帳面 " + (it ? fmtQty(it.book) : "—") + " " + esc(l.unit || (it ? it.unit : "")) + " · " + esc(l.item) + (has && !zero ? " · 已取 " + fmtQty(pq) : "") + "</small></div>"
+        + '<input type="number" min="0" step="any" inputmode="decimal" data-out="' + oi + ":" + li + '" value="' + esc(has ? pq : l.qty) + '"' + (has ? " disabled" : "") + "></div>";
     }).join("");
-    h += '<button class="btn ok" data-ship="' + oi + '">' + (whRole === "driver" ? "✓ 已取貨（" : "✓ 確認出貨（") + esc(o.store) + '）</button>'
-      + '<div class="flag" id="shipFlag' + oi + '"></div></div>';
+    if (whRole !== "driver" && doneN === 0){
+      h += '<button class="btn ok" data-ship="' + oi + '">✓ 確認出貨（' + esc(o.store) + "）</button>";
+    }
+    h += '<div class="flag" id="shipFlag' + oi + '"></div></div>';
     return h;
   }).join("");
+  document.querySelectorAll("[data-pick]").forEach(function(btn){
+    btn.addEventListener("click", function(){ togglePick(btn); });
+  });
   document.querySelectorAll("[data-ship]").forEach(function(btn){
     btn.addEventListener("click", function(){
       var oi = parseInt(btn.getAttribute("data-ship"), 10);
@@ -525,15 +553,44 @@ function renderOut(){
         if (!isNaN(q) && q > 0) lines.push({ item: l.item, qty: q });
       });
       if (!lines.length){ flag("shipFlag" + oi, "沒有要出貨的品項（數量都為 0）。", "warn"); return; }
-      if (!window.confirm("確定 " + o.store + (whRole === "driver" ? " 這張單已取貨？帳面庫存會扣掉取貨量。" : " 這張單已出貨？帳面庫存會扣掉出貨量。"))) return;
+      if (!window.confirm("確定 " + o.store + " 這張單已出貨？帳面庫存會扣掉出貨量。")) return;
       flag("shipFlag" + oi, "送出中…", "warn");
       postJSON({ type: "wh_out", pin: pin, by: byName, store: o.store, orderRef: o.ref, items: lines }).then(function(j){
         if (!j || !j.ok) throw new Error("bad");
-        toast(o.store + (whRole === "driver" ? " 取貨完成 ✓" : " 出貨完成 ✓"));
+        toast(o.store + " 出貨完成 ✓");
         loadState();
       }).catch(function(){ flag("shipFlag" + oi, "送出失敗，請檢查網路後再試一次。", "bad"); });
     });
   });
+}
+
+function togglePick(btn){
+  if (btn.disabled) return;
+  var parts = btn.getAttribute("data-pick").split(":");
+  var oi = parseInt(parts[0], 10), li = parseInt(parts[1], 10);
+  var o = pending[oi]; if (!o) return;
+  var l = (o.items || [])[li]; if (!l) return;
+  var picked = o.picked || {};
+  var has = Object.prototype.hasOwnProperty.call(picked, l.item);
+  btn.disabled = true;
+  if (has){
+    postJSON({ type: "wh_pick", pin: pin, by: byName, store: o.store, orderRef: o.ref, item: l.item, picked: false }).then(function(j){
+      if (!j || !j.ok) throw new Error("bad");
+      loadState();
+    }).catch(function(){ btn.disabled = false; flag("shipFlag" + oi, "取消失敗，請檢查網路後再試一次。", "bad"); });
+    return;
+  }
+  var inp = document.querySelector('[data-out="' + oi + ":" + li + '"]');
+  var q = inp ? parseFloat(inp.value) : NaN;
+  if (isNaN(q) || q < 0){ flag("shipFlag" + oi, "數量不對，請先改好數量再勾。", "warn"); btn.disabled = false; return; }
+  var wasLast = (o.items || []).every(function(x){
+    return (Number(x.qty) || 0) <= 0 || x === l || Object.prototype.hasOwnProperty.call(picked, x.item);
+  });
+  postJSON({ type: "wh_pick", pin: pin, by: byName, store: o.store, orderRef: o.ref, item: l.item, qty: q, picked: true }).then(function(j){
+    if (!j || !j.ok) throw new Error("bad");
+    if (wasLast) toast(o.store + " 取貨完成 ✓");
+    loadState();
+  }).catch(function(){ btn.disabled = false; flag("shipFlag" + oi, "送出失敗，請檢查網路後再試一次。", "bad"); });
 }
 
 function renderAll(){ renderStock(); renderCount(); renderIn(); renderOut(); }
