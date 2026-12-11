@@ -357,7 +357,22 @@
         .date-sub { display: block; color: var(--ink-3); font-size: 11.5px; font-weight: 400; font-variant-numeric: tabular-nums; }
       }
       @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-    </style>
+    
+      /* ── 兩層導覽（2026-12-11 比照一店）：目錄首頁＋各區返回 ── */
+      [hidden] { display: none !important; }
+      .quick-actions { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 4px; }
+      .qa { display: block; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); }
+      .qa .qa-title { display: block; font-weight: 800; font-size: 1.12rem; }
+      .qa .qa-sub { display: block; color: var(--ink-2); font-size: .92rem; margin-top: 2px; }
+      .qa-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .qa-primary .qa-sub { color: #fff; opacity: .85; }
+      .sec-nav { display: flex; flex-direction: column; gap: 10px; margin: 18px 0 6px; }
+      .sec-nav a { display: flex; align-items: center; min-height: 3.2rem; padding: 12px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 1.08rem; text-decoration: none; box-shadow: var(--shadow); }
+      .sec-nav a::after { content: "\203A"; margin-left: auto; color: var(--ink-3); font-weight: 400; font-size: 1.3rem; }
+      .page-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+      .back-btn { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 8px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 1rem; text-decoration: none; box-shadow: var(--shadow); }
+      .page-bar-title { font-size: 1.25rem; font-weight: 700; }
+</style>
   <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HOJA DownTown">
@@ -367,20 +382,42 @@
 </head>
   <body>
     <div class="wrap">
-      <nav class="topnav" aria-label="區塊導覽">
-        <a class="new" href="#secInventory">店內庫存看板</a>
-        <a href="#secOrder">叫貨單</a>
-        <a class="new" href="#secOrdRec">叫貨紀錄</a>
-        <a href="#secSuppliers">供應商</a>
-        <a href="#secLatest">最新價格總表</a>
-        <a href="#secPrices">價格查找</a>
-      </nav>
+            <div id="homeView">
       <header class="top">
         <h1>HOJA 供應商資料庫（店長版・三店）</h1>
         <p class="sub">三店往來供應商主檔、收據紀錄與品項價格，並整合叫貨系統的點貨庫存狀態，供店長查閱與比價。</p>
       </header>
 
+      <div class="quick-actions" aria-label="員工常用功能">
+        <a class="qa qa-primary" href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html" target="_blank" rel="noopener">
+          <span class="qa-title">填寫叫貨單</span>
+          <span class="qa-sub">開啟三店叫貨表，填完直接送出</span>
+        </a>
+        <a class="qa" href="#/secInventory" data-open-target="secInventory">
+          <span class="qa-title">店內庫存看板</span>
+          <span class="qa-sub">查各區現在還剩多少</span>
+        </a>
+        <a class="qa" href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html" target="_blank" rel="noopener">
+          <span class="qa-title">叫貨紀錄</span>
+          <span class="qa-sub">在叫貨系統的店長專區查看</span>
+        </a>
+      </div>
+
+      <nav class="sec-nav" aria-label="區塊導覽">
+        <a href="#/secInventory" data-open-target="secInventory">店內庫存看板</a>
+        <a href="#/secOrder" data-open-target="secOrder">叫貨單</a>
+        <a href="#/secOrdRec" data-open-target="secOrdRec">叫貨紀錄</a>
+        <a href="#/secSuppliers" data-open-target="secSuppliers">供應商主檔</a>
+        <a href="#/secLatest" data-open-target="secLatest">最新價格總表</a>
+        <a href="#/secPrices" data-open-target="secPrices">價格查找</a>
+      </nav>
+      </div><!-- /#homeView -->
+
       <section id="secInventory">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">店內庫存看板</span>
+        </div>
         <h2>店內庫存看板 <span class="cnt">三店</span></h2>
         <p class="hint">各店點貨表的庫存快照，與叫貨連動：庫存（點貨）→ 叫量（基準量 − 現有）。</p>
         <p class="hint">這裡看最近一次點貨快照；要點貨或修正數字，請到叫貨系統填寫。</p>
@@ -397,6 +434,10 @@
       </section>
 
       <section id="secOrder">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">叫貨單</span>
+        </div>
         <h2>叫貨單 <span class="cnt" id="orderCount"></span></h2>
         <p class="hint">各供應商叫貨單的牌價，叫貨時對照用。</p>
         <div class="toolbar">
@@ -411,6 +452,10 @@
       </section>
 
       <section id="secOrdRec">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">叫貨紀錄</span>
+        </div>
         <h2>叫貨紀錄</h2>
         <p class="hint">叫貨紀錄在叫貨系統的店長專區查看：送出的叫貨單、品項明細都在那裡（店長輸入管理密碼後開啟「🔐 店長專區」）。本頁不再重複顯示。</p>
         <div class="cta-card">
@@ -420,6 +465,10 @@
       </section>
 
       <section id="secSuppliers">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">供應商</span>
+        </div>
         <h2>供應商 <span class="cnt" id="supplierCount"></span></h2>
         <p class="hint">點卡片展開主檔資料、收據紀錄與該廠商的品項價格。</p>
         <div class="toolbar">
@@ -434,6 +483,10 @@
       </section>
 
       <section id="secLatest">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">最新價格總表</span>
+        </div>
         <h2>最新價格總表 <span class="cnt" id="latestCount"></span></h2>
         <p class="hint">三店每個品項的最新一筆價格，叫貨查價用。</p>
         <div class="toolbar">
@@ -452,6 +505,10 @@
       </section>
 
       <section id="secPrices">
+        <div class="page-bar">
+          <a class="back-btn" href="#/home">← 返回</a>
+          <span class="page-bar-title">價格查找</span>
+        </div>
         <h2>價格查找 <span class="cnt" id="priceCount"></span></h2>
         <p class="hint">價格異動以同廠商、同品項、同規格、同單位比對最近兩次價格。</p>
 
@@ -1016,5 +1073,31 @@
               })();
     </script>
 
-  </body>
+  
+    <script>
+      /* ── 兩層導覽路由：#/home 為目錄首頁，#/<區塊id> 為單一區塊頁 ── */
+      (function () {
+        'use strict';
+        var SECTION_IDS = ['secInventory', 'secOrder', 'secOrdRec', 'secSuppliers', 'secLatest', 'secPrices'];
+        var homeView = document.getElementById('homeView');
+        function parseRoute() {
+          var h = String(location.hash || '').replace(/^#\/?/, '');
+          if (!h || h === 'home') return 'home';
+          return SECTION_IDS.indexOf(h) !== -1 ? h : 'home';
+        }
+        function applyRoute() {
+          var route = parseRoute();
+          var isHome = route === 'home';
+          if (homeView) homeView.hidden = !isHome;
+          SECTION_IDS.forEach(function (id) {
+            var sec = document.getElementById(id);
+            if (sec) sec.hidden = isHome || id !== route;
+          });
+          window.scrollTo(0, 0);
+        }
+        window.addEventListener('hashchange', applyRoute);
+        applyRoute();
+      })();
+    </script>
+</body>
 </html>
