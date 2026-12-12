@@ -73,7 +73,7 @@ var LAYOUT_HEADERS = ["store", "name", "block", "countSeq", "orderSeq"];
 var LAYOUT_BLOCKS = ["daily", "twice", "single"]; /* block 合法值（v2.6） */
 
 var ITEMOV_SHEET = "品項覆寫";
-var ITEMOV_HEADERS = ["store", "origName", "newName", "newUnit", "newVendor"]; /* v2.7：origName＝目錄原名（key），newName／newUnit＝目前有效顯示名與點貨單位；v3.3 加第 5 欄 newVendor＝目前有效廠商代碼（留空＝沿用目錄廠商） */
+var ITEMOV_HEADERS = ["store", "origName", "newName", "newUnit", "newVendor", "deleted"]; /* v2.7：origName＝目錄原名（key），newName／newUnit＝目前有效顯示名與點貨單位；v3.3 加第 5 欄 newVendor＝目前有效廠商代碼（留空＝沿用目錄廠商） */
 
 var WH_PW_SHEET = "倉庫密碼";
 var WH_PW_HEADERS = ["key", "pinHash"]; /* 倉庫專屬密碼雜湊：v2.9 Larry（key=warehouse-larry）、v3.2 東東（key=warehouse-dongdong） */
@@ -622,15 +622,17 @@ function layoutSelfTest() {
 
 /* 讀品項覆寫（可篩 store） */
 function readItemOverrides_(store) {
+  var shH = getSheet_(ITEMOV_SHEET, ITEMOV_HEADERS); /* 線上編輯器版以 shH 做表頭補欄（與本機舊版的 sh 寫法不同，2026-12-11 v3.6 部署時對齊） */
+  if (shH.getRange(1, 5).getValue() === "") shH.getRange(1, 5).setValue("newVendor"); /* v3.3：舊表補第 5 欄表頭 */
+  if (shH.getRange(1, 6).getValue() === "") shH.getRange(1, 6).setValue("deleted"); /* v3.6：舊表補第 6 欄表頭 */
   var sh = getSheet_(ITEMOV_SHEET, ITEMOV_HEADERS);
-  if (sh.getRange(1, 5).getValue() === "") sh.getRange(1, 5).setValue("newVendor"); /* v3.3：舊表補第 5 欄表頭 */
   var last = sh.getLastRow();
   var out = [];
   if (last > 1) {
     var vals = sh.getRange(2, 1, last - 1, ITEMOV_HEADERS.length).getValues();
     vals.forEach(function(r) {
       if (store && String(r[0]) !== String(store)) return;
-      out.push({ origName: String(r[1]), newName: String(r[2]), newUnit: String(r[3]), newVendor: String(r[4] || "") });
+      out.push({ origName: String(r[1]), newName: String(r[2]), newUnit: String(r[3]), newVendor: String(r[4] || ""), deleted: String(r[5] || "") === "1" });
     });
   }
   return out;
@@ -710,6 +712,94 @@ function handleItemEdit_(rec) {
   }
   return { ok: true, store: store, origName: origName, newName: newName, newUnit: newUnit, newVendor: vendorChanged ? newVendor : curVendor,
            migrated: { par: parRowIdx.length, layout: layRowIdx.length, counts: cntRowIdx.length } };
+}
+
+
+/* v3.6：店長刪除品項（2026-12-11 Erica 核准）——品項覆寫加第 6 欄 deleted 旗標。
+   POST {type:"item_delete", pin, store, item, deleted} —— item 為品項現行名；
+   deleted 缺省 true（刪除），false＝復原。驗 pin（店長限自己店、admin 不限）；
+   par設定裡要有此品項（現行名）否則 not_found。刪除不動 par／叫貨紀錄，
+   只是覆寫旗標讓前端目錄不再顯示；復原清除旗標即回來。 */
+function handleItemDelete_(rec) {
+  var idn = verifyPin_(rec.pin);
+  if (!idn) return { ok: false, error: "auth" };
+  var store = String(rec.store || "");
+  var item = String(rec.item || "").trim();
+  var deleted = rec.deleted !== false;
+  if (!store || !item) return { ok: false, error: "missing_fields" };
+  if (idn.role === "manager" && idn.store !== store) return { ok: false, error: "wrong_store" };
+  var psh = getSheet_(PAR_SHEET, PAR_HEADERS);
+  var pLast = psh.getLastRow();
+  var pVals = pLast > 1 ? psh.getRange(2, 1, pLast - 1, PAR_HEADERS.length).getValues() : [];
+  var found = false;
+  pVals.forEach(function(r) {
+    if (String(r[0]) === store && String(r[2]) === item) found = true;
+  });
+  if (!found) return { ok: false, error: "not_found" };
+  var osh = getSheet_(ITEMOV_SHEET, ITEMOV_HEADERS);
+  if (osh.getRange(1, 6).getValue() === "") osh.getRange(1, 6).setValue("deleted");
+  var ovLast = osh.getLastRow();
+  var ovVals = ovLast > 1 ? osh.getRange(2, 1, ovLast - 1, ITEMOV_HEADERS.length).getValues() : [];
+  var ovIdx = 0;
+  ovVals.forEach(function(r, i) {
+    if (String(r[0]) !== store) return;
+    if (String(r[2]) === item || String(r[1]) === item) ovIdx = i + 2;
+  });
+  if (ovIdx) {
+    osh.getRange(ovIdx, 6).setValue(deleted ? "1" : "");
+  } else {
+    if (!deleted) return { ok: true, store: store, item: item, deleted: false, noop: true };
+    writeRow_(osh, ovLast + 1, [store, item, item, "", "", "1"], []);
+  }
+  return { ok: true, store: store, item: item, deleted: deleted };
+}
+
+/**
+ * 刪除品項自測（編輯器手動執行）：SELFTEST 建 par 一品項 → item_delete 刪除
+ * → item_overrides 讀回 deleted=true → deleted:false 復原 → 讀回旗標清除
+ * → 不存在品項 not_found、錯誤 pin auth → 清除 SELFTEST 列。全過印 ITEMDELETE SELFTEST PASS。
+ */
+function itemDeleteSelfTest() {
+  var pin = PropertiesService.getScriptProperties().getProperty("ORDER_PIN");
+  if (!pin) throw new Error("ORDER_PIN 未設定");
+  function post(obj) {
+    var out = doPost({ postData: { contents: JSON.stringify(obj) } });
+    return JSON.parse(out.getContent());
+  }
+  function getOv(store) {
+    var out = doGet({ parameter: { type: "item_overrides", store: store } });
+    return JSON.parse(out.getContent());
+  }
+  var ok = true;
+  function check(label, cond) { if (!cond) ok = false; Logger.log(label + ": " + (cond ? "OK" : "FAIL")); }
+  Logger.log("par setup: " + JSON.stringify(post({ type: "par", pin: pin, store: "SELFTEST", rows: [
+    { vendor: "PM", item: "SELFTEST刪除", unit: "包", par: 3 } ] })));
+  var d1 = post({ type: "item_delete", pin: pin, store: "SELFTEST", item: "SELFTEST刪除", deleted: true });
+  Logger.log("item_delete: " + JSON.stringify(d1));
+  check("delete ok", d1.ok === true && d1.deleted === true);
+  var ov1 = getOv("SELFTEST");
+  check("override shows deleted", ov1.overrides.length === 1 && ov1.overrides[0].deleted === true);
+  var d2 = post({ type: "item_delete", pin: pin, store: "SELFTEST", item: "SELFTEST刪除", deleted: false });
+  Logger.log("item_restore: " + JSON.stringify(d2));
+  check("restore ok", d2.ok === true && d2.deleted === false);
+  var ov2 = getOv("SELFTEST");
+  check("override restored (deleted falsy)", ov2.overrides.length === 1 && !ov2.overrides[0].deleted);
+  var d3 = post({ type: "item_delete", pin: pin, store: "SELFTEST", item: "SELFTEST不存在", deleted: true });
+  check("not_found rejected", d3.ok === false && d3.error === "not_found");
+  var d4 = post({ type: "item_delete", pin: "wrong-pin", store: "SELFTEST", item: "SELFTEST刪除", deleted: true });
+  check("auth rejected", d4.ok === false && d4.error === "auth");
+  [[PAR_SHEET, PAR_HEADERS], [ITEMOV_SHEET, ITEMOV_HEADERS]].forEach(function(cfg) {
+    var sh = getSheet_(cfg[0], cfg[1]);
+    var last = sh.getLastRow();
+    if (last < 2) return;
+    var col = sh.getRange(2, 1, last - 1, 1).getValues();
+    for (var r = col.length - 1; r >= 0; r--) {
+      if (String(col[r][0]) === "SELFTEST") sh.deleteRow(r + 2);
+    }
+  });
+  var ov3 = getOv("SELFTEST");
+  check("cleanup empty", ov3.ok === true && ov3.overrides.length === 0);
+  Logger.log(ok ? "ITEMDELETE SELFTEST PASS" : "ITEMDELETE SELFTEST FAIL");
 }
 
 /**
@@ -1459,6 +1549,9 @@ if (rec.type === "wh_count" || rec.type === "wh_in" || rec.type === "wh_out" || 
   }
   if (rec.type === "item_edit") {
     return jsonOut_(handleItemEdit_(rec), e);
+  }
+  if (rec.type === "item_delete") {
+    return jsonOut_(handleItemDelete_(rec), e);
   }
   return jsonOut_({ ok: false, error: "unknown_type" }, e);
 }
