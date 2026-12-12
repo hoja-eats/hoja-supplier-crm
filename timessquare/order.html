@@ -508,7 +508,20 @@ function renderItems(){
       var it = v.items[parseInt(inp.getAttribute("data-oh"), 10)];
       var k = key(vkey(v), it.item);
       if (inp.value === "") delete state.onhand[k]; else state.onhand[k] = inp.value;
-      saveDraft(); renderItems(); renderExtras(); updateSummary();
+      saveDraft();
+      /* 逐字輸入不重繪整表：只更新本列叫貨量與摘要（重繪會銷毀輸入框，iOS 鍵盤會收起） */
+      var row = inp.parentElement;
+      var q = effQty(it);
+      if (row) {
+        var cell = row.querySelector("[data-qty]");
+        if (cell) {
+          var pc = parseFloat(it.perCase) || 1;
+          var du = pc > 1 ? (it.orderUnit || it.unit || "") : (it.unit || "");
+          cell.textContent = (q === null ? "—" : q + (pc > 1 ? " " + du : ""));
+        }
+        if (q !== null && q > 0) row.classList.add("included"); else row.classList.remove("included");
+      }
+      updateSummary();
     });
   });
   document.querySelectorAll("[data-qty]").forEach(function(cell){
