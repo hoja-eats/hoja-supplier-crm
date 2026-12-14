@@ -286,7 +286,7 @@ var I18N = {
     draftRestored:"已恢復上次未送出的草稿", ordersUnit:"項",
     orderTitle:"叫貨單", vendorL:"廠商", estL:"預估金額",
     sumTitle:"🧮 彙總叫貨", sumHint:"彙總各崗位今日點貨量，確認叫量後逐廠商送出（一家廠商一張單）。",
-    reload:"重新整理", orderedBadge:"已叫貨", enough:"已足量", tbdNote:"廠商待確認（待 Erica／Bill 確認），可看點貨量、不可送單",
+    reload:"重新整理", orderedBadge:"已叫貨", mgrOnly:"店長叫貨 · 不經點貨", enough:"已足量", tbdNote:"廠商待確認（待 Erica／Bill 確認），可看點貨量、不可送單",
     sendOrder:"送出訂單", noCounts:"這天還沒有任何點貨紀錄", sumFail:"彙總載入失敗，請重試", adminViewOnly:"管理密碼僅供檢視；彙總送單請用店長個人密碼登入",
     ouL:"叫貨單位", pcL:"每箱數量", shortL:"缺", afterL:"叫後約", parRejL:"項換算設定被拒絕",
     sending:"送出中…", needLines:"沒有叫量大於 0 的品項",
@@ -314,7 +314,7 @@ var I18N = {
     draftRestored:"Restored your unsent draft", ordersUnit:"items",
     orderTitle:"Order", vendorL:"Vendor", estL:"Estimated total",
     sumTitle:"🧮 Combined ordering", sumHint:"Combines today's counts from all stations — confirm quantities and submit one order per vendor.",
-    reload:"Reload", orderedBadge:"Ordered", enough:"Enough in stock", tbdNote:"Vendor to be confirmed (pending Erica / Bill) — counts visible, ordering disabled",
+    reload:"Reload", orderedBadge:"Ordered", mgrOnly:"Manager order · not counted", enough:"Enough in stock", tbdNote:"Vendor to be confirmed (pending Erica / Bill) — counts visible, ordering disabled",
     sendOrder:"Submit order", noCounts:"No counts recorded for this date yet", sumFail:"Failed to load the summary — please retry", adminViewOnly:"The shared password is view-only here — sign in with a manager personal PIN to submit combined orders",
     ouL:"Order unit", pcL:"Per case", shortL:"Short", afterL:"After order ≈", parRejL:"conversion setting(s) rejected",
     sending:"Sending…", needLines:"No items with order qty above 0",
@@ -708,9 +708,21 @@ $("sumDate").addEventListener("change", loadSummary);
 function renderSummary(j){
   var box = $("sumList"); if (!box) return;
   var counts = j.counts || [], ordered = j.ordered || {};
-  if (!counts.length){ box.innerHTML = '<p class="muted">' + t("noCounts") + "</p>"; return; }
   var byVendor = {};
   counts.forEach(function(c){ (byVendor[c.vendor] = byVendor[c.vendor] || []).push(c); });
+  /* 店長叫貨品項（2026-12-14 Erica 定案）：鹹酥雞原料不經員工點貨，彙總時固定出現在店長畫面，
+     數量預設空白、店長要叫才填（送出邏輯略過空白，不會誤下單） */
+  [["BM", "雞脾肉粒"], ["HT", "雞丁"]].forEach(function(pair){
+    var vc = pair[0], nm = pair[1];
+    var has = (byVendor[vc] || []).some(function(c){ return c.item === nm; });
+    if (has) return;
+    var it = itemOf(vc, nm); if (!it) return;
+    (byVendor[vc] = byVendor[vc] || []).push({ vendor: vc, item: nm, unit: it.unit || "",
+      par: parseFloat(it.par) || 0, orderUnit: it.orderUnit || it.unit || "",
+      perCase: parseFloat(it.perCase) || 1, total: 0, zones: {}, suggestedQty: 0, _mgrOnly: true });
+  });
+  var anyRows = Object.keys(byVendor).some(function(k){ return byVendor[k].length; });
+  if (!anyRows){ box.innerHTML = '<p class="muted">' + t("noCounts") + "</p>"; return; }
   var html = "";
   (STORE_DATA.vendors || []).forEach(function(v){
     var vc = vkey(v);
@@ -732,6 +744,16 @@ function renderSummary(j){
       + (isTbd ? ' <span class="badge tbd">' + t("tbdNote") + "</span>" : "") + "</div>";
     if (ord) html += '<div class="muted">' + esc(ord.submittedAt) + " · " + esc(ord.orderedBy) + "</div>";
     list.forEach(function(c){
+      if (c._mgrOnly){
+        var mu = c.unit || "";
+        html += '<div class="srow"><div class="nm">' + esc(c.item) + "<small>" + t("mgrOnly")
+          + (mu ? " · " + esc(mu) : "") + "</small></div>"
+          + '<div class="hd">' + t("par") + " " + esc(c.par) + (mu ? " " + esc(mu) : "") + "</div>"
+          + '<input type="text" min="0" step="any" inputmode="decimal" data-sq="' + esc(vc + "|" + c.item)
+          + '" value=""' + ((ord || mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
+          + "</div>";
+        return;
+      }
       var it = itemOf(vc, c.item);
       /* v2.5 雙單位：優先用後端 count_summary 回傳的 unit/par/orderUnit/perCase/suggestedQty，缺值才退回頁面目錄 */
       var unit = (c.unit != null && c.unit !== "") ? String(c.unit) : (it ? (it.unit || "") : "");
