@@ -143,6 +143,10 @@
   .editbtn{margin-top:5px; border:1.5px solid var(--line); background:#fff; color:var(--accent-dark);
     border-radius:8px; font-size:12.5px; font-weight:700; padding:5px 10px; cursor:pointer;}
   .editbtn:active{background:var(--accent-soft);}
+  /* par 設定緊湊列（2026-12-14）：單位移到品名右邊同行 */
+  .parow .nm{display:flex; flex-wrap:wrap; align-items:center; column-gap:5px; row-gap:3px;}
+  .parow .nm .pu{color:var(--muted); font-weight:500; font-size:12.5px;}
+  .parow .editbtn{margin-top:0; padding:3px 8px; font-size:12px;}
   .ieform{grid-column:1 / -1; background:var(--accent-soft); border-radius:10px; padding:10px 12px; margin:2px 0 8px;}
   .ieform .warnline{display:none; color:var(--warn); font-size:13px; font-weight:700; margin:0 0 8px;}
   .ieform .warnline.on{display:block;}
@@ -906,8 +910,8 @@ function renderParEdit(){
     v.items.forEach(function(it){
       var k = vkey(v) + "|" + it.item;
       /* v2.5：每列多兩欄——叫貨單位（文字）、每箱數量 perCase（數字）；標題/placeholder 走 i18n */
-      html += '<div class="irow" style="grid-template-columns:minmax(0,1fr) 74px 84px 70px;">'
-        + '<div class="nm">' + esc(it.item) + "<small>" + esc(it.unit || "") + "</small>"
+      html += '<div class="irow parow" style="grid-template-columns:minmax(0,1fr) 74px 84px 70px;">'
+        + '<div class="nm"><span class="pname">' + esc(it.item) + '</span><span class="pu">' + esc(it.unit || "") + "</span>"
         + ((mgrRole === "manager" || mgrRole === "admin")
             ? '<button type="button" class="editbtn" data-edititem="' + esc(k) + '" data-vendor="' + esc(v.code || "")
               + '" data-item="' + esc(it.item) + '" data-unit="' + esc(it.unit || "") + '">' + t("editNameUnit") + "</button>"
