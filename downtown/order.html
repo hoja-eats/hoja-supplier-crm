@@ -712,8 +712,7 @@ $("submitBtn").addEventListener("click", function(){
       if (!j || !j.ok) throw new Error((j && j.error) || "bad");
       flag("sendFlag", t("countDone"), "ok");
       toast(t("countDone"));
-      var cvk = vkey(r.vendor);
-      r.vendor.items.forEach(function(it){ delete state.onhand[key(cvk, it.item)]; delete state.ovr[key(cvk, it.item)]; });
+      /* 2026-12-14 Erica 指示：點貨送出後不清除數字，可直接改數字再送一次修正（後端同日覆寫）；下單模式送出後清除不變 */
       saveDraft(); renderAll();
     }).catch(function(){ flag("sendFlag", t("sendFail"), "bad"); });
     return;
