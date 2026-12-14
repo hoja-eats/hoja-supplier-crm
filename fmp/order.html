@@ -625,7 +625,7 @@ $("saveCountBtn").addEventListener("click", function(){
     if (!j || !j.ok) throw new Error((j && j.error) || "bad");
     flag("saveFlag", t("savedCount") + "（" + rows.length + "）", "ok");
     toast(t("savedCount"));
-    rows.forEach(function(r){ delete state.onhand[key(r.vendor, r.item)]; });
+    /* 2026-12-14 Erica 指示：送出後不清除數字，員工可直接改數字再按一次儲存修正（後端同日同區覆寫） */
     saveDraft(); renderCount();
   }).catch(function(e){
     flag("saveFlag", t("sendFail"), "bad");
