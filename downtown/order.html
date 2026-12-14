@@ -140,6 +140,9 @@
   .srow{display:grid; grid-template-columns:minmax(0,1fr) 86px 84px; gap:8px; align-items:center; padding:8px 0; border-bottom:1px dashed var(--line);}
   .srow .nm{font-size:15px; font-weight:600; min-width:0;}
   .srow .nm small{display:block; color:var(--muted); font-weight:500; font-size:12px;}
+  /* par 設定緊湊列（比照一店 2026-12-14）：單位移到品名右邊同行 */
+  .parow .nm{display:flex; flex-wrap:wrap; align-items:center; column-gap:5px; row-gap:3px;}
+  .parow .nm .pu{color:var(--muted); font-weight:500; font-size:12.5px;}
   .srow .hd{font-size:12.5px; color:var(--muted); text-align:center; line-height:1.45;}
   .srow input{padding:9px 4px; font-size:16px;}
   .badge{display:inline-block; background:var(--ok, #1e7a46); color:#fff; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align:middle;}
@@ -310,7 +313,7 @@ var I18N = {
     orderDone:"訂單已送出", orderDoneHint:"複製下面文字，貼給廠商即可。", copy:"複製訂單文字", close:"關閉",
     lines:"項", est:"預估", submit:"產生訂單", submitCount:"更新庫存", modeOrder:"🛒 叫貨", modeCount:"📋 只點貨・修正庫存",
     countDone:"庫存已更新 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量", today:"今日", onhand:"現有", par:"par", qty:"叫量",
-    needWho:"請先填寫叫貨人姓名", needLines:"還沒有要叫的品項：先填現有量或加臨時品項",
+    needWho:"請先填寫叫貨人姓名", needLines:"還沒有要叫的品項：先填現有量或加臨時品項", noQtyLines:"沒有需要叫貨的品項：填了現有量的品項庫存都已達基準量。若只是更新庫存，請切到『只點貨』模式送出。",
     sending:"送出中…", sendFail:"送出失敗，請檢查網路後再試一次（草稿已保留）",
     copied:"已複製", copyFail:"複製失敗，請長按文字手動複製", pinBad:"密碼錯誤", noOrders:"尚無叫貨紀錄",
     parSaved:"par 已儲存", parSaveFail:"par 儲存失敗，請重試", unit:"單位", priceNA:"無牌價",
@@ -326,7 +329,7 @@ var I18N = {
     orderDone:"Order submitted", orderDoneHint:"Copy the text below and paste it to the supplier.", copy:"Copy order text", close:"Close",
     lines:"lines", est:"est.", submit:"Place order", submitCount:"Update stock", modeOrder:"🛒 Order", modeCount:"📋 Count only / Fix stock",
     countDone:"Stock updated ✓", needCount:"No on-hand qty entered yet — enter at least one item first", today:"Today", onhand:"On hand", par:"Par", qty:"Order",
-    needWho:"Please enter your name first", needLines:"Nothing to order yet — enter on-hand qty or add an ad-hoc item",
+    needWho:"Please enter your name first", needLines:"Nothing to order yet — enter on-hand qty or add an ad-hoc item", noQtyLines:"Nothing to order: every counted item is already at or above par. To just update stock, switch to Count-only mode and submit.",
     sending:"Sending…", sendFail:"Send failed — check the connection and retry (draft kept)",
     copied:"Copied", copyFail:"Copy failed — long-press the text to copy manually", pinBad:"Wrong PIN", noOrders:"No orders yet",
     parSaved:"Par saved", parSaveFail:"Par save failed — please retry", unit:"Unit", priceNA:"no list price",
@@ -717,6 +720,7 @@ $("submitBtn").addEventListener("click", function(){
     }).catch(function(){ flag("sendFlag", t("sendFail"), "bad"); });
     return;
   }
+  if (!r.lines.length){ flag("sendFlag", t("noQtyLines"), "warn"); return; }
   var sendItems = payloadItems(r);
   var sendTotal = r.total;
   if (!sendItems.length){ flag("sendFlag", t("needLines"), "warn"); return; }
@@ -1257,8 +1261,8 @@ function renderParEdit(){
     html += '<div class="parvend' + (pOpen ? "" : " closed") + '"><div class="parvhead" data-parvhead="' + esc(vk) + '"><span class="chev">\u25be</span><span class="parvname">' + esc(v.name) + '</span><span class="parvcnt">' + v.items.length + ' \u9805</span><span class="parvedit" data-parvedit="' + esc(vk) + '"></span></div><div class="parvbody">';
     v.items.forEach(function(it){
       var k = vkey(v) + "|" + it.item;
-      html += '<div class="irow" style="grid-template-columns:minmax(0,1fr) 90px;">'
-        + '<div class="nm">' + esc(it.item) + "<small>" + esc(it.unit || "") + "</small></div>"
+      html += '<div class="irow parow" style="grid-template-columns:minmax(0,1fr) 90px;">'
+        + '<div class="nm"><span class="pname">' + esc(it.item) + '</span><span class="pu">' + esc(it.unit || "") + "</span></div>"
         + '<input type="text" min="0" step="any" inputmode="decimal" data-par="' + esc(k)
         + '" data-vendor="' + esc(v.code || "") + '" data-item="' + esc(it.item) + '" data-unit="' + esc(it.unit || "")
         + '" value="' + esc(it.par) + '"></div>';
