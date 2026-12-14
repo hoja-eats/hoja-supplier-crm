@@ -301,7 +301,7 @@ var I18N = {
     orderDone:"訂單已送出", orderDoneHint:"複製下面文字，貼給廠商即可。", copy:"複製訂單文字", close:"關閉",
     lines:"項", est:"預估", submit:"產生訂單", submitCount:"更新庫存", modeOrder:"🛒 叫貨", modeCount:"📋 只點貨・修正庫存",
     countDone:"庫存已更新 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量", today:"今日", onhand:"現有", par:"par", qty:"叫量",
-    needWho:"請先填寫叫貨人姓名", needLines:"還沒有要叫的品項：先填現有量或加臨時品項",
+    needWho:"請先填寫叫貨人姓名", needLines:"還沒有要叫的品項：先填現有量或加臨時品項", noQtyLines:"沒有需要叫貨的品項：填了現有量的品項庫存都已達基準量。若只是更新庫存，請切到『只點貨』模式送出。",
     sending:"送出中…", sendFail:"送出失敗，請檢查網路後再試一次（草稿已保留）",
     copied:"已複製", copyFail:"複製失敗，請長按文字手動複製", pinBad:"密碼錯誤", noOrders:"尚無叫貨紀錄",
     parSaved:"par 已儲存", parSaveFail:"par 儲存失敗，請重試", ouL:"叫貨單位", pcL:"每箱數量", parRejL:"項換算設定被拒絕", unit:"單位", priceNA:"無牌價",
@@ -317,7 +317,7 @@ var I18N = {
     orderDone:"Order submitted", orderDoneHint:"Copy the text below and paste it to the supplier.", copy:"Copy order text", close:"Close",
     lines:"lines", est:"est.", submit:"Place order", submitCount:"Update stock", modeOrder:"🛒 Order", modeCount:"📋 Count only / Fix stock",
     countDone:"Stock updated ✓", needCount:"No on-hand qty entered yet — enter at least one item first", today:"Today", onhand:"On hand", par:"Par", qty:"Order",
-    needWho:"Please enter your name first", needLines:"Nothing to order yet — enter on-hand qty or add an ad-hoc item",
+    needWho:"Please enter your name first", needLines:"Nothing to order yet — enter on-hand qty or add an ad-hoc item", noQtyLines:"Nothing to order: every counted item is already at or above par. To just update stock, switch to Count-only mode and submit.",
     sending:"Sending…", sendFail:"Send failed — check the connection and retry (draft kept)",
     copied:"Copied", copyFail:"Copy failed — long-press the text to copy manually", pinBad:"Wrong PIN", noOrders:"No orders yet",
     parSaved:"Par saved", parSaveFail:"Par save failed — please retry", ouL:"Order unit", pcL:"Per case", parRejL:"conversion setting(s) rejected", unit:"Unit", priceNA:"no list price",
@@ -714,6 +714,7 @@ $("submitBtn").addEventListener("click", function(){
     sendTotal = 0;
     if (!sendItems.length){ flag("sendFlag", t("needCount"), "warn"); return; }
   } else {
+    if (!r.lines.length){ flag("sendFlag", t("noQtyLines"), "warn"); return; }
     sendItems = payloadItems(r);
     sendTotal = r.total;
     if (!sendItems.length){ flag("sendFlag", t("needLines"), "warn"); return; }
