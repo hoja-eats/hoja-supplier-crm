@@ -668,9 +668,31 @@ $("modeCountBtn").addEventListener("click", function(){ setMode("count"); });
 
 /* ---------- 送出 ---------- */
 $("orderedBy").addEventListener("input", function(){ state.orderedBy = this.value; saveDraft(); });
+var _orderInFlight = {};
+function _setSendBtnsDisabled(dis){
+  ["submitBtn", "hqSubmit"].forEach(function(id){
+    var b = document.getElementById(id); if (b) b.disabled = dis;
+  });
+  document.querySelectorAll("[data-send]").forEach(function(b){ b.disabled = dis; });
+}
 function postJSON(obj){
-  return fetch(EXEC_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(obj) }).then(function(r){ return r.json(); });
+  var body = JSON.stringify(obj);
+  /* 防連按（2026-12-14）：同一筆訂單還在送出中時，相同請求共用同一個 Promise，
+     不再發第二次；送出期間停用送單按鈕。只對 type==="order" 生效。 */
+  var isOrder = obj && obj.type === "order";
+  if (isOrder && _orderInFlight[body]) return _orderInFlight[body];
+  var p = fetch(EXEC_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: body }).then(function(r){ return r.json(); });
+  if (isOrder){
+    _orderInFlight[body] = p;
+    _setSendBtnsDisabled(true);
+    var done = function(){
+      delete _orderInFlight[body];
+      if (!Object.keys(_orderInFlight).length) _setSendBtnsDisabled(false);
+    };
+    p.then(done, done);
+  }
+  return p;
 }
 $("submitBtn").addEventListener("click", function(){
   var r = orderLines();
