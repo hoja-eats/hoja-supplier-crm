@@ -712,12 +712,12 @@ $("submitBtn").addEventListener("click", function(){
       return { item: c.item, unit: c.unit, qty: 0, price: c.price, onhand: c.onhand };
     });
     sendTotal = 0;
-    if (!sendItems.length){ flag("sendFlag", t("needCount"), "warn"); return; }
+    if (!sendItems.length){ flag("sendFlag", t("needCount"), "warn"); toast(t("needCount")); return; }
   } else {
-    if (!r.lines.length){ flag("sendFlag", t("noQtyLines"), "warn"); return; }
+    if (!r.lines.length){ flag("sendFlag", t("noQtyLines"), "warn"); toast(t("noQtyLines")); return; }
     sendItems = payloadItems(r);
     sendTotal = r.total;
-    if (!sendItems.length){ flag("sendFlag", t("needLines"), "warn"); return; }
+    if (!sendItems.length){ flag("sendFlag", t("needLines"), "warn"); toast(t("needLines")); return; }
   }
   flag("sendFlag", t("sending"), "warn");
   var rec = { type: "order", store: STORE, vendor: r.vendor.code || "", vendorName: r.vendor.name,
@@ -746,7 +746,7 @@ $("submitBtn").addEventListener("click", function(){
     r.vendor.items.forEach(function(it){ delete state.onhand[key(vk, it.item)]; delete state.ovr[key(vk, it.item)]; });
     state.extras[vk] = [];
     saveDraft(); renderAll();
-  }).catch(function(){ flag("sendFlag", t("sendFail"), "bad"); });
+  }).catch(function(){ flag("sendFlag", t("sendFail"), "bad"); toast(t("sendFail")); });
 });
 $("copyBtn").addEventListener("click", function(){
   var ta = $("summaryText"); ta.select();
