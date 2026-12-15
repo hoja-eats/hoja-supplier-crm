@@ -708,7 +708,7 @@ $("submitBtn").addEventListener("click", function(){
     var crows = (r.counted || []).map(function(c){
       return { vendor: vkey(r.vendor), item: c.item, onhand: c.onhand };
     });
-    if (!crows.length){ flag("sendFlag", t("needCount"), "warn"); return; }
+    if (!crows.length){ flag("sendFlag", t("needCount"), "warn"); toast(t("needCount")); return; }
     flag("sendFlag", t("sending"), "warn");
     postJSON({ type: "count_save", store: STORE, date: torontoToday(), zone: "全店",
       by: state.orderedBy.trim(), rows: crows }).then(function(j){
@@ -717,13 +717,13 @@ $("submitBtn").addEventListener("click", function(){
       toast(t("countDone"));
       /* 2026-12-14 Erica 指示：點貨送出後不清除數字，可直接改數字再送一次修正（後端同日覆寫）；下單模式送出後清除不變 */
       saveDraft(); renderAll();
-    }).catch(function(){ flag("sendFlag", t("sendFail"), "bad"); });
+    }).catch(function(){ flag("sendFlag", t("sendFail"), "bad"); toast(t("sendFail")); });
     return;
   }
-  if (!r.lines.length){ flag("sendFlag", t("noQtyLines"), "warn"); return; }
+  if (!r.lines.length){ flag("sendFlag", t("noQtyLines"), "warn"); toast(t("noQtyLines")); return; }
   var sendItems = payloadItems(r);
   var sendTotal = r.total;
-  if (!sendItems.length){ flag("sendFlag", t("needLines"), "warn"); return; }
+  if (!sendItems.length){ flag("sendFlag", t("needLines"), "warn"); toast(t("needLines")); return; }
   flag("sendFlag", t("sending"), "warn");
   var rec = { type: "order", store: STORE, vendor: r.vendor.code || "", vendorName: r.vendor.name,
     orderedBy: state.orderedBy.trim(), items: sendItems, estTotal: Math.round(sendTotal * 100) / 100 };
@@ -744,7 +744,7 @@ $("submitBtn").addEventListener("click", function(){
     r.vendor.items.forEach(function(it){ delete state.onhand[key(vk, it.item)]; delete state.ovr[key(vk, it.item)]; });
     state.extras[vk] = [];
     saveDraft(); renderAll();
-  }).catch(function(){ flag("sendFlag", t("sendFail"), "bad"); });
+  }).catch(function(){ flag("sendFlag", t("sendFail"), "bad"); toast(t("sendFail")); });
 });
 $("copyBtn").addEventListener("click", function(){
   var ta = $("summaryText"); ta.select();
