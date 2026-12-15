@@ -632,7 +632,7 @@ $("saveCountBtn").addEventListener("click", function(){
   if (!by){ flag("whoFlag", t("needWho"), "bad"); $("countBy").focus(); window.scrollTo(0, 0); return; }
   flag("whoFlag", "");
   var rows = filledRows();
-  if (!rows.length){ flag("saveFlag", t("needCount"), "warn"); return; }
+  if (!rows.length){ flag("saveFlag", t("needCount"), "warn"); toast(t("needCount")); return; }
   flag("saveFlag", t("saving"), "warn");
   postJSON({ type: "count_save", store: STORE, date: torontoToday(), zone: state.zone, by: by,
     rows: rows.map(function(r){ return { vendor: r.vendor, item: r.item, onhand: r.onhand }; }) }).then(function(j){
@@ -642,7 +642,7 @@ $("saveCountBtn").addEventListener("click", function(){
     /* 2026-12-14 Erica 指示：送出後不清除數字，員工可直接改數字再按一次儲存修正（後端同日同區覆寫） */
     saveDraft(); renderCount();
   }).catch(function(e){
-    flag("saveFlag", t("sendFail"), "bad");
+    flag("saveFlag", t("sendFail"), "bad"); toast(t("sendFail"));
   });
 });
 
@@ -844,7 +844,7 @@ function sendSummaryOrder(vc, j){
     items.push(line);
     if (it && it.price != null) total += it.price * q * pc2;
   });
-  if (!items.length){ flag("sumFlag", t("needLines"), "warn"); return; }
+  if (!items.length){ flag("sumFlag", t("needLines"), "warn"); toast(t("needLines")); return; }
   flag("sumFlag", t("sending"), "warn");
   postJSON({ type: "order", viaSummary: true, pin: mgrPin, store: STORE, vendor: vc, vendorName: v.name,
     orderedBy: "", items: items, estTotal: Math.round(total * 100) / 100 }).then(function(res){
@@ -862,7 +862,7 @@ function sendSummaryOrder(vc, j){
       if (j2 && j2.orders) renderOrders(j2.orders);
     }).catch(function(){});
   }).catch(function(e){
-    flag("sumFlag", (e && e.message === "manager_only") ? t("pinBad") : t("sendFail"), "bad");
+    var _m=(e && e.message === "manager_only") ? t("pinBad") : t("sendFail"); flag("sumFlag", _m, "bad"); toast(_m);
   });
 }
 $("copyBtn").addEventListener("click", function(){
