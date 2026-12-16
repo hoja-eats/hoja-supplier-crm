@@ -372,6 +372,16 @@
       .page-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
       .back-btn { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 8px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 1rem; text-decoration: none; box-shadow: var(--shadow); }
       .page-bar-title { font-size: 1.25rem; font-weight: 700; }
+
+      /* ── 店內庫存（點貨） ─────────────── */
+      .inv-zone { font-size: 1.08rem; margin: 22px 2px 8px; }
+      .inv-group-title { font-size: .95rem; color: var(--ink-2); margin: 14px 2px 6px; }
+      .inv-meta { color: var(--ink-2); font-size: .92rem; margin: 0 2px 10px; }
+      table.inv-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+      table.inv-table th, table.inv-table td { padding: 7px 10px; border-top: 1px solid var(--line); text-align: left; }
+      table.inv-table th { color: var(--ink-2); font-weight: 700; }
+      table.inv-table td.n, table.inv-table th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      table.inv-table td.zero { color: var(--up); font-weight: 700; }
 </style>
   <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -421,16 +431,97 @@
         <h2>店內庫存看板 <span class="cnt">三店</span></h2>
         <p class="hint">各店點貨表的庫存快照，與叫貨連動：庫存（點貨）→ 叫量（基準量 − 現有）。</p>
         <p class="hint">這裡看最近一次點貨快照；要點貨或修正數字，請到叫貨系統填寫。</p>
-        <div class="status-card">
-          <b>三店點貨表尚未接入。</b>整合框架已完成：一店點貨總表已先接入 CEO 主版（2026-12-02 快照，後廚／中場／外場共 167 項），同一個接法套到三店即可。三店點貨表的分享連結給到之後，這裡會顯示：
-          <ul>
-            <li>後廚／中場／外場分區的逐項庫存，品項可搜尋</li>
-            <li>長備庫存、週一／週四兩次盤點與每週用量，照點貨表原文呈現</li>
-            <li>庫存為 0 的品項以紅字標示，方便叫貨前先檢查</li>
-            <li>每週二、週五自動抓最新一版留快照，之後可回看用量變化</li>
-          </ul>
-        </div>
-        <p class="src-note">在點貨表接入前，三店叫貨請照下方的叫貨單牌價與叫貨表單操作；庫存數字不會在本頁出現推測值。</p>
+                <p class="inv-meta">點貨／叫貨時點快照・2026-12-16・共 65 項（來源：HOJA 叫貨資料庫「點貨紀錄＋叫貨紀錄」推導；庫存＝最近一次點貨或叫貨時填的現有量）。目前 21 項有庫存數字，其餘尚未點過、標示「—」，不會出現推測值。</p>
+        <h3 class="inv-zone">全店</h3>
+        <h4 class="inv-group-title">邦記</h4>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <tr><td>油菜苗</td><td class="n">20 LB</td><td class="n zero">0 LB</td></tr>
+        <tr><td>芫茜</td><td class="n">3 LB</td><td class="n">2 LB</td></tr>
+        <tr><td>黃蘿蔔 1KG</td><td class="n">4 PK</td><td class="n">3 PK</td></tr>
+        <tr><td>九層塔</td><td class="n">3 LB</td><td class="n">4 LB</td></tr>
+        <tr><td>蔥</td><td class="n">10 BD</td><td class="n">8 BD</td></tr>
+        <tr><td>無糖豆漿</td><td class="n">24 BT</td><td class="n">—</td></tr>
+        <tr><td>番薯粉 454g</td><td class="n">10 PK</td><td class="n">6 PK</td></tr>
+        <tr><td>蒜子肉</td><td class="n">3 LB</td><td class="n">2 LB</td></tr>
+        <tr><td>白砂糖 20KG</td><td class="n">1 BG</td><td class="n">1 BG</td></tr>
+        <tr><td>白蘿蔔</td><td class="n">10 LB</td><td class="n">2 LB</td></tr>
+        <tr><td>傳統鮮板豆腐皇 12x700g</td><td class="n">3 CS</td><td class="n">2 CS</td></tr>
+        <tr><td>藍蓋豆腐 12x300g</td><td class="n">2 CS</td><td class="n">2 CS</td></tr>
+        <tr><td>鹽 5lb</td><td class="n">1 BG</td><td class="n">1 BG</td></tr>
+        <tr><td>蜂蜜柚子茶 1000G</td><td class="n">1 CN</td><td class="n">1 CN</td></tr>
+        <tr><td>有機薑</td><td class="n">2 LB</td><td class="n zero">0 LB</td></tr>
+        <tr><td>大薑</td><td class="n">2 LB</td><td class="n">1 LB</td></tr>
+        <tr><td>白蘿蔔（箱）</td><td class="n">1 CS</td><td class="n">1 CS</td></tr>
+        <tr><td>豬骨（切）</td><td class="n">15 LB</td><td class="n">6 LB</td></tr>
+        <tr><td>洋蔥</td><td class="n">2 LB</td><td class="n zero">0 LB</td></tr>
+        <tr><td>麻油 1.65L</td><td class="n">1 CN</td><td class="n">1 CN</td></tr>
+        <tr><td>蝦片（彩色）</td><td class="n">8 PK</td><td class="n">5 PK</td></tr>
+        </tbody></table></div>
+        <h4 class="inv-group-title">佳利</h4>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <tr><td>台灣香腸(切) 20LB</td><td class="n">10 包</td><td class="n">—</td></tr>
+        <tr><td>肉羹 5Lb</td><td class="n">28 包</td><td class="n">—</td></tr>
+        <tr><td>花枝丸 300g</td><td class="n">80 包</td><td class="n">—</td></tr>
+        <tr><td>奶精</td><td class="n">2 箱</td><td class="n">—</td></tr>
+        <tr><td>冷凍地瓜圓 整箱</td><td class="n">2 箱</td><td class="n">—</td></tr>
+        <tr><td>冷凍芋圓 整箱</td><td class="n">2 箱</td><td class="n">—</td></tr>
+        <tr><td>調和白胡椒粉</td><td class="n">1 包</td><td class="n">—</td></tr>
+        <tr><td>大骨粉 1kg</td><td class="n">1 包</td><td class="n">—</td></tr>
+        <tr><td>紅茶 3kg</td><td class="n">1.5 包</td><td class="n">—</td></tr>
+        <tr><td>大麥紅茶 60g*10</td><td class="n">3.5 包</td><td class="n">—</td></tr>
+        <tr><td>黃金薯條 整箱</td><td class="n">2 箱</td><td class="n">—</td></tr>
+        <tr><td>鱈魚甜不辣 3kg</td><td class="n">6 包</td><td class="n">—</td></tr>
+        <tr><td>五香粉 1kg</td><td class="n">1 包</td><td class="n">—</td></tr>
+        <tr><td>胡椒鹽</td><td class="n">2 盒</td><td class="n">—</td></tr>
+        <tr><td>梅子粉</td><td class="n">3</td><td class="n">—</td></tr>
+        <tr><td>蒟蒻果凍粉</td><td class="n">1 包</td><td class="n">—</td></tr>
+        <tr><td>原味蒟蒻Q果 2kg</td><td class="n">6 包</td><td class="n">—</td></tr>
+        <tr><td>珍珠粉圓 3kg 整箱6包</td><td class="n">1 箱</td><td class="n">—</td></tr>
+        </tbody></table></div>
+        <h4 class="inv-group-title">松盛</h4>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <tr><td>白餐巾 2ply</td><td class="n">1 CS</td><td class="n">—</td></tr>
+        <tr><td>黑色丁腈手套 L</td><td class="n">2 BOX</td><td class="n">—</td></tr>
+        <tr><td>黑色丁腈手套 M</td><td class="n">2 BOX</td><td class="n">—</td></tr>
+        <tr><td>紙湯碗 750ml</td><td class="n">2 CS</td><td class="n">—</td></tr>
+        <tr><td>紙湯碗蓋 150mm</td><td class="n">2 CS</td><td class="n">—</td></tr>
+        <tr><td>中式匙</td><td class="n">2 CS</td><td class="n">—</td></tr>
+        <tr><td>冰杯 16oz</td><td class="n">1 CS</td><td class="n">—</td></tr>
+        <tr><td>平蓋 98mm</td><td class="n">1 CS</td><td class="n">—</td></tr>
+        <tr><td>黑色丁腈手套 S</td><td class="n">2 BOX</td><td class="n">—</td></tr>
+        <tr><td>Hoja 紙盒 #1</td><td class="n">1.5 CS</td><td class="n">—</td></tr>
+        <tr><td>背心袋 S1</td><td class="n">1 CS</td><td class="n">—</td></tr>
+        <tr><td>垃圾袋 30x38</td><td class="n">1 CS</td><td class="n">—</td></tr>
+        <tr><td>紙湯碗 500ml</td><td class="n">2 CS</td><td class="n">—</td></tr>
+        </tbody></table></div>
+        <h4 class="inv-group-title">華隆</h4>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <tr><td>奇珍无糖</td><td class="n">24</td><td class="n">—</td></tr>
+        <tr><td>日升板豆腐</td><td class="n">3 件</td><td class="n">—</td></tr>
+        <tr><td>蒜肉</td><td class="n">2 BAG</td><td class="n">—</td></tr>
+        <tr><td>醃黃蘿蔔</td><td class="n">4 BAG</td><td class="n">—</td></tr>
+        <tr><td>馬玉山蕎麥粉</td><td class="n">1 CS</td><td class="n">—</td></tr>
+        </tbody></table></div>
+        <h4 class="inv-group-title">FoodsUp</h4>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <tr><td>Calrose壽司米 40LB</td><td class="n">4 箱</td><td class="n">—</td></tr>
+        <tr><td>雞蛋 特大號 180CT</td><td class="n">3 箱</td><td class="n">—</td></tr>
+        <tr><td>芥花油 16L</td><td class="n">3 箱</td><td class="n">—</td></tr>
+        </tbody></table></div>
+        <h4 class="inv-group-title">Dollarama</h4>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <tr><td>麥克筆</td><td class="n">1 個</td><td class="n">—</td></tr>
+        <tr><td>長尾夾</td><td class="n">1 個</td><td class="n">—</td></tr>
+        </tbody></table></div>
+        <h4 class="inv-group-title">威力</h4>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <tr><td>威力梘油</td><td class="n">3</td><td class="n">—</td></tr>
+        <tr><td>一號洗碗水</td><td class="n">1 箱</td><td class="n">—</td></tr>
+        </tbody></table></div>
+        <h4 class="inv-group-title">華泰</h4>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <tr><td>雞丁</td><td class="n">80 LBS</td><td class="n">60 LBS</td></tr>
+        </tbody></table></div>
       </section>
 
       <section id="secOrder">
