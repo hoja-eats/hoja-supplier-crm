@@ -536,6 +536,7 @@
         <div class="sec-body" id="invBody">
         <p class="latest-note">這裡看最近一次點貨快照；要點貨或修正數字，請到叫貨系統填寫。</p>
         <p class="latest-note" id="invMeta"></p>
+        <p class="latest-note" id="invLiveBar" hidden><button id="invRefresh" type="button" style="padding:5px 14px; border:1px solid #bbb; border-radius:999px; background:#fff; font-size:14px; cursor:pointer;">↻ 重新整理</button> <span id="invLiveNote" style="font-size:13px; color:#888;"></span></p>
         <div class="chips" id="invChips" role="group" aria-label="點貨區域篩選" style="margin:0 0 12px;"></div>
         <div class="search-box" style="margin-bottom:14px;">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
@@ -1561,5 +1562,123 @@
         applyRoute();
       })();
     </script>
-  </body>
+  <script>
+/* ── 店內庫存即時版（2026-12-17）：開頁向叫貨後端抓 par＋最新點貨合併顯示；失敗保留下方快照 ── */
+var INV_EXEC = "https://script.google.com/macros/s/AKfycbxCz9IhN7iF26NuFToZo6-8r2AI0IwHrUeXxadAuL3yYZBDB8pT7oUgRZZCZH5uKCah/exec";
+var INV_STORE = "一店";
+var INV_VENDOR_NAMES = [["PM", "邦記"], ["CL", "佳利"], ["SX", "松盛"], ["HX", "華夏"], ["FU", "FoodsUp"], ["BK", "曼谷"], ["BM", "榮進"], ["HT", "華泰"], ["VL", "威力"], ["S2", "二店"], ["Freshway", "Freshway"], ["Eastfair", "Eastfair"], ["TBD", "待確認"]];
+
+/* 純函式：par 列（骨架）＋latest_counts 合併 → 廠商分組清單（可本機 Node 測試）。
+   counts 鍵為 "vendor|item"，值 {onhand, by, at}。low＝有點過且（庫存 0 或低於 par）。 */
+function invMergeRows(parRows, counts, vendorNames) {
+  var nameOf = {}, order = [];
+  (vendorNames || []).forEach(function (p) { nameOf[p[0]] = p[1]; order.push(p[0]); });
+  var groups = {}, gorder = [];
+  function groupOf(code) {
+    if (!groups[code]) {
+      groups[code] = { code: code, name: nameOf[code] || code, items: [] };
+      gorder.push(code);
+    }
+    return groups[code];
+  }
+  var total = 0, counted = 0, latestAt = "";
+  (parRows || []).forEach(function (r) {
+    var g = groupOf(String(r.vendor || ""));
+    var c = counts ? counts[String(r.vendor || "") + "|" + String(r.item || "")] : null;
+    var parNum = (r.par === "" || r.par === null || r.par === undefined) ? null : Number(r.par);
+    if (parNum !== null && !isFinite(parNum)) parNum = null;
+    var onhand = c ? Number(c.onhand) : null;
+    if (onhand !== null && !isFinite(onhand)) onhand = null;
+    var low = onhand !== null && (onhand === 0 || (parNum !== null && onhand < parNum));
+    if (c) {
+      counted++;
+      if (String(c.at || "") > latestAt) latestAt = String(c.at || "");
+    }
+    g.items.push({ item: String(r.item || ""), unit: String(r.unit || ""), par: parNum,
+                   parRaw: (r.par === null || r.par === undefined) ? "" : String(r.par),
+                   onhand: onhand, by: c ? String(c.by || "") : "", at: c ? String(c.at || "") : "", low: low });
+    total++;
+  });
+  var list = gorder.map(function (code) { return groups[code]; });
+  list.sort(function (a, b) {
+    var ia = order.indexOf(a.code), ib = order.indexOf(b.code);
+    if (ia === -1) ia = 999; if (ib === -1) ib = 999;
+    return ia - ib;
+  });
+  return { groups: list, total: total, counted: counted, latestAt: latestAt };
+}
+function invEsc(s) {
+  return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function invNum(x) { return x === null || x === undefined || x === "" ? "—" : String(Number(x)); }
+function invFetchJson(url, ms) {
+  return new Promise(function (resolve, reject) {
+    var done = false;
+    var to = setTimeout(function () { if (!done) { done = true; reject(new Error("timeout")); } }, ms || 15000);
+    fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+      if (!done) { done = true; clearTimeout(to); resolve(j); }
+    }).catch(function (e) { if (!done) { done = true; clearTimeout(to); reject(e); } });
+  });
+}
+function invLoadBoth(store) {
+  var q = "?store=" + encodeURIComponent(store);
+  return Promise.all([
+    invFetchJson(INV_EXEC + "?type=par" + q.replace("?", "&"), 15000),
+    invFetchJson(INV_EXEC + "?type=latest_counts" + q.replace("?", "&"), 15000)
+  ]).then(function (res) {
+    var pj = res[0], cj = res[1];
+    if (!pj || !pj.ok || !pj.par || !cj || !cj.ok || !cj.counts) throw new Error("bad");
+    return invMergeRows(pj.par, cj.counts, INV_VENDOR_NAMES);
+  });
+}
+
+(function () {
+  var btn = document.getElementById("invRefresh");
+  function renderLive(m) {
+    var html = "";
+    m.groups.forEach(function (g) {
+      html += '<h4 class="inv-group-title">' + invEsc(g.name) + '</h4>';
+      html += '<div class="inv-card"><table class="rows inv-table"><thead><tr><th>品項</th><th>單位</th><th>基準量</th><th>目前庫存</th><th>最後點貨</th></tr></thead><tbody>';
+      g.items.forEach(function (it) {
+        var low = it.low ? ' style="color:#c0392b; font-weight:700;"' : "";
+        html += "<tr>"
+          + '<td data-l="品項" class="inv-name">' + invEsc(it.item) + "</td>"
+          + '<td data-l="單位">' + invEsc(it.unit) + "</td>"
+          + '<td data-l="基準量">' + (it.par === null ? invEsc(it.parRaw || "—") : invNum(it.par)) + "</td>"
+          + '<td data-l="目前庫存"' + low + ">" + invNum(it.onhand) + "</td>"
+          + '<td data-l="最後點貨">' + (it.at ? invEsc(it.at.slice(5, 16)) + " · " + invEsc(it.by) : "—") + "</td>"
+          + "</tr>";
+      });
+      html += "</tbody></table></div>";
+    });
+    document.getElementById("invGroups").innerHTML = html;
+    document.getElementById("invEmpty").hidden = true;
+    document.getElementById("invResult").textContent = "顯示 " + m.total + " 項 / 共 " + m.total + " 項（即時庫存）";
+    document.getElementById("invMeta").innerHTML = m.latestAt
+      ? "即時庫存・最新點貨：<b>" + invEsc(m.latestAt.slice(0, 16)) + "</b>・紅字＝庫存低於基準量或為 0"
+      : "即時庫存・尚無點貨紀錄";
+    document.getElementById("invSecMeta").textContent = m.total + " 項・即時";
+    var chips = document.getElementById("invChips"); if (chips) chips.style.display = "none";
+    var sb = document.querySelector("#storeInventory .search-box"); if (sb) sb.style.display = "none";
+    document.getElementById("invLiveNote").textContent = "";
+  }
+  function load() {
+    var bar = document.getElementById("invLiveBar"); if (bar) bar.hidden = false;
+    btn.disabled = true; btn.textContent = "載入中…";
+    invLoadBoth(INV_STORE).then(function (m) {
+      btn.disabled = false; btn.textContent = "↻ 重新整理";
+      renderLive(m);
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = "↻ 重新整理";
+      document.getElementById("invLiveNote").textContent = "即時載入失敗，目前顯示快照資料。";
+    });
+  }
+  btn.addEventListener("click", load);
+  load();
+})();
+
+</script>
+</body>
 </html>
