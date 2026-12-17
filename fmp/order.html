@@ -183,6 +183,19 @@
       <div id="countList"></div>
       <div class="flag" id="saveFlag"></div>
     </div>
+    <div class="card" id="wasteCard">
+      <h2 data-i18n="wasteTitle">🗑️ 損耗登記</h2>
+      <p class="hint" data-i18n="wasteHint">打破碗盤、杯子等器具破損時寫一筆，店長後台會統計。</p>
+      <label class="lbl" data-i18n="wasteByL">登記人</label>
+      <input type="text" id="wasteBy" data-i18n-ph="whoPh" placeholder="請輸入姓名（必填）" autocomplete="off">
+      <label class="lbl" data-i18n="dateL">日期</label>
+      <input type="date" id="wasteDate">
+      <div id="wasteRows"></div>
+      <button class="btn ghost" id="wasteAddBtn" data-i18n="wasteAdd" style="margin-top:10px;">＋ 加一筆</button>
+      <button class="btn" id="wasteSubmitBtn" data-i18n="wasteSubmit" style="margin-top:10px;">送出損耗登記</button>
+      <div class="flag" id="wasteFlag"></div>
+    </div>
+
 
   </div>
 
@@ -214,6 +227,22 @@
         <div id="parList"></div>
         <button class="btn" id="parSaveBtn" data-i18n="savePar">儲存 par</button>
         <div class="flag" id="parFlag"></div>
+      </div>
+      <div class="card" id="wasteStatsCard">
+        <h2 data-i18n="wstTitle">🗑️ 損耗統計</h2>
+        <div class="seg" style="margin-top:4px;">
+          <button id="wstModeDay" class="on" data-i18n="wstDay">日</button>
+          <button id="wstModeWeek" data-i18n="wstWeek">週</button>
+          <button id="wstModeMonth" data-i18n="wstMonth">月</button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin:10px 0 2px;">
+          <button class="btn ghost" id="wstPrev" style="width:auto; padding:6px 18px;">‹</button>
+          <span id="wstLabel" style="font-weight:600;">—</span>
+          <button class="btn ghost" id="wstNext" style="width:auto; padding:6px 18px;">›</button>
+        </div>
+        <div class="flag" id="wstFlag"></div>
+        <div id="wstBody"></div>
+        <p class="hint" data-i18n="wstHint">員工送出「損耗登記」後，這裡即時統計本店紀錄。</p>
       </div>
       <div class="card" id="layoutCard">
         <h2 data-i18n="layoutTitle">🗂️ 清單排序</h2>
@@ -275,7 +304,7 @@ function lsDel(k){ if (storageOK()){ try{ localStorage.removeItem(k); }catch(e){
 
 /* ---------- i18n ---------- */
 var I18N = {
-  zh: { pageName:"Hoja FMP叫貨系統", title:"點貨", subtitle:"各崗位先點貨，店長彙總叫貨", tabCount:"📋 點貨", latestCountL:"最新點貨", tabMgrFull:"🔐 店長專區",
+  zh: { pageName:"Hoja FMP叫貨系統", title:"點貨", subtitle:"各崗位先點貨，店長彙總叫貨", tabCount:"📋 點貨", latestCountL:"最新點貨", wasteTitle:"🗑️ 損耗登記", wasteHint:"打破碗盤、杯子等器具破損時寫一筆，店長後台會統計。", wasteByL:"登記人", wasteTextPh:"損耗內容，例：打破碗 2 個", wasteAdd:"＋ 加一筆", wasteSubmit:"送出損耗登記", wasteNeedText:"請先填損耗內容", wasteSending:"傳送中…", wasteSaved:"損耗已登記", wstTitle:"🗑️ 損耗統計", wstDay:"日", wstWeek:"週", wstMonth:"月", wstNone:"本期無損耗紀錄", wstTotal:"本期共 {n} 筆", wstByPre:"登記人：", wstUnit:"筆", wstFail:"損耗資料載入失敗，請稍後重試。", wstHint:"員工送出「損耗登記」後，這裡即時統計本店紀錄。",   tabMgrFull:"🔐 店長專區",
     whoCount:"點貨人", whoPh:"請輸入姓名（必填）", pinPh:"密碼",
     pickZone:"選擇崗位", pickZoneHint:"只填你負責崗位的現有量，按「儲存點貨」存檔；店長會彙總各崗位數量後統一叫貨。",
     saveCount:"儲存點貨", filledL:"項已填", savedCount:"點貨已儲存 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量",
@@ -303,7 +332,7 @@ var I18N = {
     unitWarn:"⚠️ 單位改了，基準量與現有數字的意義會跟著變，請確認基準量。",
     applyEdit:"確認修改", cancelL:"取消", renameOk:"品名／單位已更新 ✓", ieDelL:"🗑️ 刪除此品項", ieDelConfirm:"確定要刪除這個品項嗎？刪除後本店清單就看不到它（過去的叫貨紀錄不受影響）。刪錯了可以請 Erica 復原。", ieDelOk:"品項已刪除 ✓", ieDelFail:"刪除失敗，請重試", whRecvTitle:"🏢 總公司倉庫收貨確認", whRecvHint:"東東把貨送到店裡後，在這裡核對數量、按確認收貨，倉庫帳面才會扣。沒送到的品項改成 0，缺少的請重新下單。", whRecvNone:"目前沒有待收貨的總公司訂單。", whRecvBy:"叫貨人", whRecvBook:"帳面", whRecvShip:"✓ 確認收貨", whRecvConfirm:"確定這批貨已收到？倉庫帳面會扣掉確認的數量。", whRecvOk:"收貨確認完成 ✓", whRecvFail:"載入失敗，請重試", whRecvZero:"沒有要確認的品項（數量都為 0）", whRecvSending:"送出中…", whRecvOthers:"其他店待收貨（唯讀）", whRecvAlready:"這筆訂單已經確認過了，帳面已扣過，不會重複扣。", renameFail:"改名失敗，請重試",
     nameConflict:"已有同名品項，換個名稱再試", notFoundL:"找不到這個品項，請重新整理後再試", },
-  en: { pageName:"Hoja FMP Ordering System", title:"Stock Count", subtitle:"Each station counts first — the manager places one combined order", tabCount:"📋 Count", latestCountL:"Latest count", tabMgrFull:"🔐 Manager",
+  en: { pageName:"Hoja FMP Ordering System", title:"Stock Count", subtitle:"Each station counts first — the manager places one combined order", tabCount:"📋 Count", latestCountL:"Latest count", wasteTitle:"🗑️ Waste Log", wasteHint:"Log broken dishes, bowls or utensils; managers see the stats.", wasteByL:"Logged by", wasteTextPh:"What broke? e.g. Broke 2 bowls", wasteAdd:"＋ Add one", wasteSubmit:"Submit waste log", wasteNeedText:"Enter what broke first", wasteSending:"Sending…", wasteSaved:"Waste logged", wstTitle:"🗑️ Waste Stats", wstDay:"Day", wstWeek:"Week", wstMonth:"Month", wstNone:"No waste records in this period", wstTotal:"{n} records this period", wstByPre:"By: ", wstUnit:"", wstFail:"Could not load waste stats. Please try again later.", wstHint:"Waste log entries submitted by staff show up here right away.",   tabMgrFull:"🔐 Manager",
     whoCount:"Counted by", whoPh:"Your name (required)", pinPh:"PIN",
     pickZone:"Choose your station", pickZoneHint:"Enter on-hand qty for your station only and tap Save Count — the manager combines all stations into one order per vendor.",
     saveCount:"Save count", filledL:"items entered", savedCount:"Count saved ✓", needCount:"No on-hand qty entered yet — enter at least one item first",
@@ -680,9 +709,91 @@ $("pinBtn").addEventListener("click", function(){
     $("layoutCard").style.display = (mgrRole === "manager" || mgrRole === "admin") ? "" : "none";
     if (mgrRole === "manager" || mgrRole === "admin") buildLayoutEditor();
     $("sumDate").value = torontoToday();
-    renderOrders(j.orders || []); renderParEdit(); loadSummary();
+    renderOrders(j.orders || []); renderParEdit(); loadSummary(); loadWasteStats();
   }).catch(function(){ flag("pinFlag", t("pinBad"), "bad"); });
 });
+
+/* ---------- 損耗統計（店長專區；叫貨後端 waste_log，須 PIN；2026-12-17） ----------
+   唯讀、只看本店：日／週（週日–週六）／月切換＋前後翻期；本期筆數＋依登記人小結＋明細（新到舊）。
+   PIN 用登入後的 mgrPin（與店長後台同一套個人 PIN）；後端未上線時只顯示一行提示。 */
+var wstMode = "day";
+var wstAnchor = ""; /* yyyy-MM-dd，第一次載入時設為多倫多今天 */
+function wstParseDay(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null; }
+function wstFmtDay(ms){ var d = new Date(ms); function p2(n){ return (n < 10 ? "0" : "") + n; } return d.getUTCFullYear() + "-" + p2(d.getUTCMonth() + 1) + "-" + p2(d.getUTCDate()); }
+/* 純函式：mode＋anchor → {from, to, label}（週＝週日–週六；月＝當月 1 日–月底） */
+function wstPeriod(mode, anchor){
+  var ms = wstParseDay(anchor); if (ms === null) return null;
+  var DAY = 86400000;
+  if (mode === "week"){
+    var sun = ms - new Date(ms).getUTCDay() * DAY, sat = sun + 6 * DAY;
+    return { from: wstFmtDay(sun), to: wstFmtDay(sat),
+             label: wstFmtDay(sun).slice(5).replace("-", "/") + " – " + wstFmtDay(sat).slice(5).replace("-", "/") + "（週日–週六）" };
+  }
+  if (mode === "month"){
+    var d = new Date(ms);
+    var first = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+    var last = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0);
+    var f = wstFmtDay(first);
+    return { from: f, to: wstFmtDay(last), label: f.slice(0, 7) };
+  }
+  return { from: anchor, to: anchor, label: anchor };
+}
+/* 純函式：翻期（日 ±1 天、週 ±7 天、月 ±1 月） */
+function wstShiftAnchor(mode, anchor, dir){
+  var ms = wstParseDay(anchor); if (ms === null) return anchor;
+  var DAY = 86400000;
+  if (mode === "week") return wstFmtDay(ms + dir * 7 * DAY);
+  if (mode === "month"){ var d = new Date(ms); return wstFmtDay(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + dir, 1)); }
+  return wstFmtDay(ms + dir * DAY);
+}
+/* 純函式：明細列 → 依登記人筆數小結（筆數多到少） */
+function wstBySummary(rows){
+  var map = {}, list = [];
+  (rows || []).forEach(function(r){
+    var b = r.by || "—";
+    if (!map[b]){ map[b] = { by: b, n: 0 }; list.push(map[b]); }
+    map[b].n += 1;
+  });
+  list.sort(function(a, b){ return b.n - a.n; });
+  return list;
+}
+function wstFmtAt(at){ at = String(at || ""); return at.length >= 16 ? at.slice(5, 16) : at; }
+function renderWasteStats(rows){
+  var body = $("wstBody"); if (!body) return;
+  if (!rows.length){ body.innerHTML = '<p class="muted">' + t("wstNone") + "</p>"; return; }
+  var html = '<p style="margin:8px 0 2px;"><b>' + t("wstTotal").replace("{n}", rows.length) + "</b></p>";
+  html += '<p class="hint" style="margin:2px 0 8px;">' + esc(t("wstByPre")) + wstBySummary(rows).map(function(x){
+    return esc(x.by) + " " + x.n + (t("wstUnit") ? " " + esc(t("wstUnit")) : "");
+  }).join(" · ") + "</p>";
+  rows.slice().reverse().forEach(function(r){ /* 後端依 submittedAt 升冪回傳，畫面新到舊 */
+    html += '<div class="ord"><div class="h"><span>' + esc(r.text) + '</span></div><div class="m">'
+      + esc(wstFmtAt(r.submittedAt) || r.date || "") + " · " + esc(r.by || "") + "</div></div>";
+  });
+  body.innerHTML = html;
+}
+function loadWasteStats(){
+  var body = $("wstBody"); if (!body || !mgrPin) return;
+  if (!wstAnchor) wstAnchor = torontoToday();
+  var per = wstPeriod(wstMode, wstAnchor); if (!per) return;
+  $("wstLabel").textContent = per.label;
+  $("wstModeDay").classList.toggle("on", wstMode === "day");
+  $("wstModeWeek").classList.toggle("on", wstMode === "week");
+  $("wstModeMonth").classList.toggle("on", wstMode === "month");
+  flag("wstFlag", t("loading"), "warn");
+  getJSON(EXEC_URL + "?type=waste_log&pin=" + encodeURIComponent(mgrPin)
+    + "&store=" + encodeURIComponent(STORE)
+    + "&from=" + encodeURIComponent(per.from) + "&to=" + encodeURIComponent(per.to)).then(function(j){
+    if (!j || !j.ok || !j.rows){ flag("wstFlag", t("wstFail"), "bad"); body.innerHTML = ""; return; }
+    flag("wstFlag", "");
+    renderWasteStats(j.rows);
+  }).catch(function(){ flag("wstFlag", t("wstFail"), "bad"); body.innerHTML = ""; });
+}
+$("wstModeDay").addEventListener("click", function(){ wstMode = "day"; loadWasteStats(); });
+$("wstModeWeek").addEventListener("click", function(){ wstMode = "week"; loadWasteStats(); });
+$("wstModeMonth").addEventListener("click", function(){ wstMode = "month"; loadWasteStats(); });
+$("wstPrev").addEventListener("click", function(){ if (!wstAnchor) wstAnchor = torontoToday(); wstAnchor = wstShiftAnchor(wstMode, wstAnchor, -1); loadWasteStats(); });
+$("wstNext").addEventListener("click", function(){ if (!wstAnchor) wstAnchor = torontoToday(); wstAnchor = wstShiftAnchor(wstMode, wstAnchor, 1); loadWasteStats(); });
+
 function renderOrders(orders){
   var mine = orders.filter(function(o){ return String(o.store) === STORE; });
   if (!mine.length){ $("ordersList").innerHTML = '<p class="muted">' + t("noOrders") + "</p>"; return; }
@@ -1318,9 +1429,60 @@ function renderLatestCountInfo(){
   el.style.display = "";
 }
 
+
+/* ---------- v3.8 損耗登記（器具破損文字紀錄，waste_save 記名制免 PIN） ---------- */
+function addWasteRow(){
+  var box = $("wasteRows"); if (!box) return;
+  var row = document.createElement("div");
+  row.className = "wrow";
+  row.style.cssText = "display:flex; gap:8px; margin-top:8px;";
+  var inp = document.createElement("input");
+  inp.type = "text"; inp.className = "w-text"; inp.autocomplete = "off";
+  inp.placeholder = t("wasteTextPh");
+  inp.style.cssText = "flex:1; min-width:0;";
+  var del = document.createElement("button");
+  del.type = "button"; del.className = "btn ghost"; del.textContent = "✕";
+  del.style.cssText = "flex:none; padding:8px 12px;";
+  del.addEventListener("click", function(){
+    if (box.querySelectorAll(".wrow").length > 1) box.removeChild(row);
+    else inp.value = "";
+  });
+  row.appendChild(inp); row.appendChild(del);
+  box.appendChild(row);
+}
+function initWaste(){
+  if (!$("wasteCard")) return;
+  $("wasteDate").value = torontoToday();
+  var nm = lsGet("hoja-waste-by-" + STORE_KEY) || state.countBy || state.orderedBy || "";
+  if (nm) $("wasteBy").value = nm;
+  addWasteRow();
+  $("wasteAddBtn").addEventListener("click", addWasteRow);
+  $("wasteSubmitBtn").addEventListener("click", submitWaste);
+}
+function submitWaste(){
+  var by = $("wasteBy").value.trim();
+  if (!by){ flag("wasteFlag", t("needWho"), "bad"); toast(t("needWho")); $("wasteBy").focus(); return; }
+  var texts = [];
+  document.querySelectorAll("#wasteRows .w-text").forEach(function(inp){
+    var s = inp.value.trim(); if (s) texts.push(s);
+  });
+  if (!texts.length){ flag("wasteFlag", t("wasteNeedText"), "bad"); toast(t("wasteNeedText")); return; }
+  flag("wasteFlag", t("wasteSending"), "warn");
+  postJSON({ type: "waste_save", store: STORE, date: $("wasteDate").value || torontoToday(), by: by, texts: texts }).then(function(j){
+    if (!j || !j.ok) throw new Error((j && j.error) || "bad");
+    flag("wasteFlag", t("wasteSaved") + "（" + texts.length + "）", "ok");
+    toast(t("wasteSaved"));
+    lsSet("hoja-waste-by-" + STORE_KEY, by);
+    $("wasteRows").innerHTML = ""; addWasteRow();
+  }).catch(function(e){
+    flag("wasteFlag", t("sendFail"), "bad"); toast(t("sendFail"));
+  });
+}
+
 (function init(){
   var had = loadDraft();
   if (state.countBy) $("countBy").value = state.countBy;
+  initWaste();
   var now = new Date();
   var wk = ["日","一","二","三","四","五","六"][now.getDay()];
   $("todayLine").textContent = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0")
