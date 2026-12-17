@@ -179,6 +179,7 @@
       <h2 data-i18n="pickZone">選擇崗位</h2>
       <p class="hint" data-i18n="pickZoneHint">只填你負責崗位的現有量，按「儲存點貨」存檔；店長會彙總各崗位數量後統一叫貨。</p>
       <div class="chips" id="zoneChips"></div>
+      <div id="latestCountInfo" class="hint" style="display:none; margin:2px 0 8px;"></div>
       <div id="countList"></div>
       <div class="flag" id="saveFlag"></div>
     </div>
@@ -274,7 +275,7 @@ function lsDel(k){ if (storageOK()){ try{ localStorage.removeItem(k); }catch(e){
 
 /* ---------- i18n ---------- */
 var I18N = {
-  zh: { pageName:"Hoja FMP叫貨系統", title:"點貨", subtitle:"各崗位先點貨，店長彙總叫貨", tabCount:"📋 點貨", tabMgrFull:"🔐 店長專區",
+  zh: { pageName:"Hoja FMP叫貨系統", title:"點貨", subtitle:"各崗位先點貨，店長彙總叫貨", tabCount:"📋 點貨", latestCountL:"最新點貨", tabMgrFull:"🔐 店長專區",
     whoCount:"點貨人", whoPh:"請輸入姓名（必填）", pinPh:"密碼",
     pickZone:"選擇崗位", pickZoneHint:"只填你負責崗位的現有量，按「儲存點貨」存檔；店長會彙總各崗位數量後統一叫貨。",
     saveCount:"儲存點貨", filledL:"項已填", savedCount:"點貨已儲存 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量",
@@ -302,7 +303,7 @@ var I18N = {
     unitWarn:"⚠️ 單位改了，基準量與現有數字的意義會跟著變，請確認基準量。",
     applyEdit:"確認修改", cancelL:"取消", renameOk:"品名／單位已更新 ✓", ieDelL:"🗑️ 刪除此品項", ieDelConfirm:"確定要刪除這個品項嗎？刪除後本店清單就看不到它（過去的叫貨紀錄不受影響）。刪錯了可以請 Erica 復原。", ieDelOk:"品項已刪除 ✓", ieDelFail:"刪除失敗，請重試", whRecvTitle:"🏢 總公司倉庫收貨確認", whRecvHint:"東東把貨送到店裡後，在這裡核對數量、按確認收貨，倉庫帳面才會扣。沒送到的品項改成 0，缺少的請重新下單。", whRecvNone:"目前沒有待收貨的總公司訂單。", whRecvBy:"叫貨人", whRecvBook:"帳面", whRecvShip:"✓ 確認收貨", whRecvConfirm:"確定這批貨已收到？倉庫帳面會扣掉確認的數量。", whRecvOk:"收貨確認完成 ✓", whRecvFail:"載入失敗，請重試", whRecvZero:"沒有要確認的品項（數量都為 0）", whRecvSending:"送出中…", whRecvOthers:"其他店待收貨（唯讀）", whRecvAlready:"這筆訂單已經確認過了，帳面已扣過，不會重複扣。", renameFail:"改名失敗，請重試",
     nameConflict:"已有同名品項，換個名稱再試", notFoundL:"找不到這個品項，請重新整理後再試", },
-  en: { pageName:"Hoja FMP Ordering System", title:"Stock Count", subtitle:"Each station counts first — the manager places one combined order", tabCount:"📋 Count", tabMgrFull:"🔐 Manager",
+  en: { pageName:"Hoja FMP Ordering System", title:"Stock Count", subtitle:"Each station counts first — the manager places one combined order", tabCount:"📋 Count", latestCountL:"Latest count", tabMgrFull:"🔐 Manager",
     whoCount:"Counted by", whoPh:"Your name (required)", pinPh:"PIN",
     pickZone:"Choose your station", pickZoneHint:"Enter on-hand qty for your station only and tap Save Count — the manager combines all stations into one order per vendor.",
     saveCount:"Save count", filledL:"items entered", savedCount:"Count saved ✓", needCount:"No on-hand qty entered yet — enter at least one item first",
@@ -575,6 +576,7 @@ function renderCount(){
       var id = c.getAttribute("data-block");
       BLOCKS.forEach(function(b){ if (b.id === id){ state.block = b.id; state.zone = b.zone; } });
       saveDraft(); renderCount();
+      syncLatestCounts(); /* v3.7：切換崗位重抓最新點貨 */
     });
   });
   /* 2026-12-07 前端修正：雲端排序／品項覆寫載入前不先畫內建順序，
@@ -1268,6 +1270,54 @@ function loadLayout(){
     if (mgrPin && (mgrRole === "manager" || mgrRole === "admin") && !layDirty) buildLayoutEditor();
   }).catch(function(){});
 }
+
+/* ---------- v3.7 跨裝置點貨聯動：讀回後端最新點貨（PIN-free latest_counts） ---------- */
+var latestCountMeta = { at: "", by: "" };
+function torontoStamp_(d){
+  try{
+    var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).formatToParts(d);
+    var m = {}; parts.forEach(function(p){ m[p.type] = p.value; });
+    return m.year + "-" + m.month + "-" + m.day + " " + (m.hour === "24" ? "00" : m.hour) + ":" + m.minute + ":" + m.second;
+  }catch(e){ return ""; }
+}
+function draftSavedAtToronto_(){
+  try{
+    var cur = JSON.parse(lsGet(DRAFT_KEY) || "null");
+    if (cur && cur.savedAt){ var dd = new Date(cur.savedAt); if (!isNaN(dd)) return torontoStamp_(dd); }
+  }catch(e){}
+  return "";
+}
+function syncLatestCounts(){
+  if (!EXEC_URL || EXEC_URL.indexOf("%%") === 0) return Promise.resolve();
+  return getJSON(EXEC_URL + "?type=latest_counts&store=" + encodeURIComponent(STORE)).then(function(j){
+    if (!j || !j.ok || !j.counts) return;
+    applyLatestCounts(j.counts);
+  }).catch(function(){});
+}
+function applyLatestCounts(counts){
+  var curT = draftSavedAtToronto_();
+  var changed = false;
+  Object.keys(counts).forEach(function(k){
+    var c = counts[k]; if (!c) return;
+    var at = String(c.at || "");
+    if (at > latestCountMeta.at) latestCountMeta = { at: at, by: c.by || "" };
+    /* 本機有未送出的輸入且草稿時間較新 → 保留本機值，不覆蓋 */
+    if (Object.prototype.hasOwnProperty.call(state.onhand, k) && curT && at <= curT) return;
+    var v = (c.onhand === null || c.onhand === undefined) ? "" : String(c.onhand);
+    if (state.onhand[k] !== v){ state.onhand[k] = v; changed = true; }
+  });
+  renderLatestCountInfo();
+  if (changed) renderCount();
+}
+function renderLatestCountInfo(){
+  var el = $("latestCountInfo"); if (!el) return;
+  if (!latestCountMeta.at){ el.style.display = "none"; return; }
+  var a = latestCountMeta.at;
+  el.textContent = t("latestCountL") + " " + a.slice(5, 7) + "/" + a.slice(8, 10) + " " + a.slice(11, 16)
+    + (latestCountMeta.by ? " · " + latestCountMeta.by : "");
+  el.style.display = "";
+}
+
 (function init(){
   var had = loadDraft();
   if (state.countBy) $("countBy").value = state.countBy;
@@ -1280,7 +1330,7 @@ function loadLayout(){
   /* v2.7：先套品項覆寫（新名／新單位），再做 par 同步與排序覆寫——兩者都以新名對應後端資料
      2026-12-07：等三組雲端資料都到齊才第一次畫清單，畫面不再先閃內建順序；
      任一步失敗也不卡住（各載入函式失敗時都 resolve），最後仍畫出清單。 */
-  loadItemOverrides().then(function(){ return syncPar(); }).then(function(){ return loadLayout(); }).then(function(){
+  loadItemOverrides().then(function(){ return syncPar(); }).then(function(){ return loadLayout(); }).then(function(){ return syncLatestCounts(); }).then(function(){
     cloudReady = true;
     renderCount();
     if (lastSummary) renderSummary(lastSummary);
