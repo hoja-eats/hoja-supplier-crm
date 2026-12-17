@@ -1484,10 +1484,10 @@ function addWasteRow(){
   var inp = document.createElement("input");
   inp.type = "text"; inp.className = "w-text"; inp.autocomplete = "off";
   inp.placeholder = t("wasteTextPh");
-  inp.style.cssText = "flex:1; min-width:0;";
+  inp.style.cssText = "flex:1 1 auto; min-width:0; width:auto;";
   var del = document.createElement("button");
   del.type = "button"; del.className = "btn ghost"; del.textContent = "✕";
-  del.style.cssText = "flex:none; padding:8px 12px;";
+  del.style.cssText = "flex:none; width:auto; margin:0; padding:8px 14px;";
   del.addEventListener("click", function(){
     if (box.querySelectorAll(".wrow").length > 1) box.removeChild(row);
     else inp.value = "";
