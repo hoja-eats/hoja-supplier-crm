@@ -402,7 +402,7 @@
       <div class="quick-actions" aria-label="員工常用功能">
         <a class="qa qa-primary" href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html?mode=count">
           <span class="qa-title">📋 點貨</span>
-          <span class="qa-sub">數店裡還剩多少，填完按「更新庫存」</span>
+          <span class="qa-sub" id="qaCountSub">數店裡還剩多少，填完按「更新庫存」</span>
         </a>
         <a class="qa" href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html?mode=order">
           <span class="qa-title">🛒 叫貨</span>
@@ -410,7 +410,7 @@
         </a>
         <a class="qa" href="#/secInventory" data-open-target="secInventory">
           <span class="qa-title">📦 店內庫存看板</span>
-          <span class="qa-sub">查各品項現在還剩多少</span>
+          <span class="qa-sub" id="qaInvSub">查各品項現在還剩多少</span>
         </a>
       </div>
 
@@ -1258,6 +1258,20 @@ function invLoadBoth(store) {
   while (sib) { move.push(sib); sib = sib.nextSibling; }
   sec.appendChild(snap);
   move.forEach(function (n) { snap.appendChild(n); });
+  function updateQaStatus(m){
+    try{
+      var counted = 0, low = 0, latestAt = "", latestBy = "";
+      (m.groups || []).forEach(function(g){ (g.items || []).forEach(function(it){
+        if (it.onhand !== null && it.onhand !== undefined && it.onhand !== "") counted++;
+        if (it.low) low++;
+        if (it.at && it.at > latestAt){ latestAt = it.at; latestBy = it.by || ""; }
+      }); });
+      var qc = document.getElementById("qaCountSub");
+      if (qc) qc.textContent = latestAt ? ("最近點貨 " + latestAt.slice(5, 16) + (latestBy ? " · " + latestBy : "") + " · " + counted + " 項有數字") : "今天還沒有點貨紀錄";
+      var qi = document.getElementById("qaInvSub");
+      if (qi) qi.textContent = low ? (low + " 項低於基準量") : "沒有低於基準量的品項";
+    }catch(e){}
+  }
   function renderLive(m) {
     var html = "";
     m.groups.forEach(function (g) {
@@ -1284,7 +1298,7 @@ function invLoadBoth(store) {
     btn.disabled = true; btn.textContent = "載入中…";
     invLoadBoth(INV_STORE).then(function (m) {
       btn.disabled = false; btn.textContent = "↻ 重新整理";
-      renderLive(m);
+      renderLive(m); updateQaStatus(m);
     }).catch(function () {
       btn.disabled = false; btn.textContent = "↻ 重新整理";
       document.getElementById("invLiveNote").textContent = "即時載入失敗，目前顯示快照資料。";
