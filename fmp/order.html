@@ -569,12 +569,14 @@ function loadDraft(){
   try{
     var d = JSON.parse(lsGet(DRAFT_KEY) || "null");
     if (!d) return false;
+    var staleDraft = false;
+    if (d.savedAt){ var sdd = new Date(d.savedAt); if (!isNaN(sdd)) staleDraft = torontoStamp_(sdd).slice(0, 10) !== torontoToday(); }
     var blk = null;
     BLOCKS.forEach(function(b){ if (b.id === d.block) blk = b; });
     if (!blk && ZONES.indexOf(d.zone) >= 0)
       BLOCKS.forEach(function(b){ if (!blk && b.zone === d.zone) blk = b; });
     if (blk){ state.block = blk.id; state.zone = blk.zone; }
-    state.onhand = d.onhand || {}; state.countBy = d.countBy || "";
+    state.onhand = staleDraft ? {} : (d.onhand || {}); state.countBy = d.countBy || "";
     return true;
   }catch(e){ return false; }
 }
@@ -1412,6 +1414,7 @@ function applyLatestCounts(counts){
     var c = counts[k]; if (!c) return;
     var at = String(c.at || "");
     if (at > latestCountMeta.at) latestCountMeta = { at: at, by: c.by || "" };
+    if (at.slice(0, 10) !== torontoToday()) return; /* v3.9 只帶入今天（多倫多）的點貨，跨日不帶入表單 */
     /* 本機有未送出的輸入且草稿時間較新 → 保留本機值，不覆蓋 */
     if (Object.prototype.hasOwnProperty.call(state.onhand, k) && curT && at <= curT) return;
     var v = (c.onhand === null || c.onhand === undefined) ? "" : String(c.onhand);
