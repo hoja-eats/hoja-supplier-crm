@@ -382,6 +382,7 @@
       table.inv-table th { color: var(--ink-2); font-weight: 700; }
       table.inv-table td.n, table.inv-table th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
       table.inv-table td.zero { color: var(--up); font-weight: 700; }
+.sec-nav-label{margin:18px 0 6px;font-size:13px;font-weight:700;color:#8a8f98;}
 </style>
   <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -399,25 +400,25 @@
       </header>
 
       <div class="quick-actions" aria-label="員工常用功能">
-        <a class="qa qa-primary" href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html" target="_blank" rel="noopener">
-          <span class="qa-title">填寫叫貨單</span>
-          <span class="qa-sub">開啟三店叫貨表，填完直接送出</span>
+        <a class="qa qa-primary" href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html?mode=count">
+          <span class="qa-title">📋 點貨</span>
+          <span class="qa-sub">數店裡還剩多少，填完按「更新庫存」</span>
+        </a>
+        <a class="qa" href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html?mode=order">
+          <span class="qa-title">🛒 叫貨</span>
+          <span class="qa-sub">填現有量，系統自動算叫量</span>
         </a>
         <a class="qa" href="#/secInventory" data-open-target="secInventory">
-          <span class="qa-title">店內庫存看板</span>
-          <span class="qa-sub">查各區現在還剩多少</span>
-        </a>
-        <a class="qa" href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html" target="_blank" rel="noopener">
-          <span class="qa-title">叫貨紀錄</span>
-          <span class="qa-sub">在叫貨系統的店長專區查看</span>
+          <span class="qa-title">📦 店內庫存看板</span>
+          <span class="qa-sub">查各品項現在還剩多少</span>
         </a>
       </div>
 
-      <nav class="sec-nav" aria-label="區塊導覽">
-        <a href="#/secInventory" data-open-target="secInventory">店內庫存看板</a>
-        <a href="#/secOrder" data-open-target="secOrder">叫貨單</a>
-        <a href="#/secOrdRec" data-open-target="secOrdRec">叫貨紀錄</a>
-        <a href="#/secSuppliers" data-open-target="secSuppliers">供應商主檔</a>
+      <p class="sec-nav-label">查詢資料</p>
+      <nav class="sec-nav" aria-label="查詢資料">
+        <a href="#/secOrder" data-open-target="secOrder">供應商牌價</a>
+        <a href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html?tab=manager">叫貨紀錄</a>
+        <a href="#/secSuppliers" data-open-target="secSuppliers">供應商資料</a>
         <a href="#/secPrices" data-open-target="secPrices">價格查找</a>
       </nav>
       </div><!-- /#homeView -->
@@ -428,13 +429,14 @@
           <span class="page-bar-title">店內庫存看板</span>
         </div>
         <h2>店內庫存看板 <span class="cnt">三店</span></h2>
-        <p class="hint">最近一次點貨快照・修正請到叫貨系統</p>
-                <p class="inv-meta">快照・2026-12-18・96 項・21 項有數字</p>
+        <p class="hint">點貨後自動更新；要點貨請回首頁按「📋 點貨」</p>
+                <p class="inv-meta">快照・2026-12-18・94 項・21 項有數字</p>
         <div id="invLiveBar" style="margin:8px 0; display:none;"><button id="invRefresh" type="button" style="padding:5px 14px; border:1px solid #bbb; border-radius:999px; background:#fff; font-size:14px; cursor:pointer;">↻ 重新整理</button> <span id="invLiveNote" style="font-size:13px; color:#888;"></span></div>
+        <div style="margin:8px 0;"><input type="search" id="invSearch" placeholder="🔍 搜尋品項…" style="width:100%; padding:10px 12px; font-size:16px; border:1px solid #bbb; border-radius:10px; box-sizing:border-box;"></div>
         <div id="invLive"></div>
         <h3 class="inv-zone">全店</h3>
         <h4 class="inv-group-title">中央廚房</h4>
-        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">基準量</th><th class="n">目前庫存</th></tr></thead><tbody>
         <tr><td>台式泡菜60份</td><td class="n">圓鐵盆</td><td class="n">—</td></tr>
         <tr><td>酸菜6kg/盆/400份</td><td class="n">盆</td><td class="n">—</td></tr>
         <tr><td>滷肉 50份/盆</td><td class="n">盆</td><td class="n">—</td></tr>
@@ -468,7 +470,7 @@
         <tr><td>牛奶糖</td><td class="n">箱</td><td class="n">—</td></tr>
         </tbody></table></div>
         <h4 class="inv-group-title">邦記</h4>
-        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">基準量</th><th class="n">目前庫存</th></tr></thead><tbody>
         <tr><td>油菜苗</td><td class="n">20 LB</td><td class="n">30 LB</td></tr>
         <tr><td>芫茜</td><td class="n">3 LB</td><td class="n">1 LB</td></tr>
         <tr><td>黃蘿蔔 1KG</td><td class="n">4 PK</td><td class="n">1 PK</td></tr>
@@ -492,7 +494,7 @@
         <tr><td>蝦片（彩色）</td><td class="n">8 PK</td><td class="n">5 PK</td></tr>
         </tbody></table></div>
         <h4 class="inv-group-title">佳利</h4>
-        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">基準量</th><th class="n">目前庫存</th></tr></thead><tbody>
         <tr><td>台灣香腸(切) 20LB</td><td class="n">10 包</td><td class="n">—</td></tr>
         <tr><td>肉羹 5Lb</td><td class="n">28 包</td><td class="n">—</td></tr>
         <tr><td>花枝丸 300g</td><td class="n">80 包</td><td class="n">—</td></tr>
@@ -513,7 +515,7 @@
         <tr><td>珍珠粉圓 3kg 整箱6包</td><td class="n">1 箱</td><td class="n">—</td></tr>
         </tbody></table></div>
         <h4 class="inv-group-title">松盛</h4>
-        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">基準量</th><th class="n">目前庫存</th></tr></thead><tbody>
         <tr><td>白餐巾 2ply</td><td class="n">1 CS</td><td class="n">—</td></tr>
         <tr><td>黑色丁腈手套 L</td><td class="n">2 BOX</td><td class="n">—</td></tr>
         <tr><td>黑色丁腈手套 M</td><td class="n">2 BOX</td><td class="n">—</td></tr>
@@ -529,7 +531,7 @@
         <tr><td>紙湯碗 500ml</td><td class="n">2 CS</td><td class="n">—</td></tr>
         </tbody></table></div>
         <h4 class="inv-group-title">華隆</h4>
-        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">基準量</th><th class="n">目前庫存</th></tr></thead><tbody>
         <tr><td>奇珍无糖</td><td class="n">24</td><td class="n">—</td></tr>
         <tr><td>日升板豆腐</td><td class="n">3 件</td><td class="n">—</td></tr>
         <tr><td>蒜肉</td><td class="n">2 BAG</td><td class="n">—</td></tr>
@@ -537,19 +539,19 @@
         <tr><td>馬玉山蕎麥粉</td><td class="n">1 CS</td><td class="n">—</td></tr>
         </tbody></table></div>
         <h4 class="inv-group-title">FoodsUp</h4>
-        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">基準量</th><th class="n">目前庫存</th></tr></thead><tbody>
         <tr><td>Calrose壽司米 40LB</td><td class="n">4 箱</td><td class="n">—</td></tr>
         <tr><td>雞蛋 特大號 180CT</td><td class="n">3 箱</td><td class="n">—</td></tr>
         <tr><td>芥花油 16L</td><td class="n">3 箱</td><td class="n">—</td></tr>
         </tbody></table></div>
         
         <h4 class="inv-group-title">威力</h4>
-        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">基準量</th><th class="n">目前庫存</th></tr></thead><tbody>
         <tr><td>威力梘油</td><td class="n">3</td><td class="n">—</td></tr>
         <tr><td>一號洗碗水</td><td class="n">1 箱</td><td class="n">—</td></tr>
         </tbody></table></div>
         <h4 class="inv-group-title">華泰</h4>
-        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
+        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">基準量</th><th class="n">目前庫存</th></tr></thead><tbody>
         <tr><td>雞丁</td><td class="n">80 LBS</td><td class="n">60 LBS</td></tr>
         </tbody></table></div>
       </section>
@@ -557,10 +559,10 @@
       <section id="secOrder">
         <div class="page-bar">
           <a class="back-btn" href="#/home">← 返回</a>
-          <span class="page-bar-title">叫貨單</span>
+          <span class="page-bar-title">供應商牌價</span>
         </div>
-        <h2>叫貨單 <span class="cnt" id="orderCount"></span></h2>
-        <p class="hint">各供應商叫貨單的牌價，叫貨時對照用。</p>
+        <h2>供應商牌價 <span class="cnt" id="orderCount"></span></h2>
+        <p class="hint">各供應商的牌價，只供查價，不能在這裡叫貨。</p>
         <div class="toolbar">
           <label class="search">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -572,18 +574,7 @@
         <p class="no-result" id="orderNoResult" hidden>沒有符合的品項</p>
       </section>
 
-      <section id="secOrdRec">
-        <div class="page-bar">
-          <a class="back-btn" href="#/home">← 返回</a>
-          <span class="page-bar-title">叫貨紀錄</span>
-        </div>
-        <h2>叫貨紀錄</h2>
-        <p class="hint">店長輸入密碼開啟「🔐 店長專區」查看。</p>
-        <div class="cta-card">
-          <span class="cta-text">叫貨與紀錄都在<b>叫貨系統</b>。</span>
-          <a class="cta-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html" target="_blank" rel="noopener">開啟三店叫貨系統 ↗</a>
-        </div>
-      </section>
+      
 
       <section id="secSuppliers">
         <div class="page-bar">
@@ -591,7 +582,7 @@
           <span class="page-bar-title">供應商</span>
         </div>
         <h2>供應商 <span class="cnt" id="supplierCount"></span></h2>
-        <p class="hint">點卡片展開主檔資料、收據紀錄與該廠商的品項價格。</p>
+        <p class="hint">點卡片展開供應商資料、收據紀錄與該廠商的品項價格。</p>
         <div class="toolbar">
           <label class="search">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -1165,7 +1156,7 @@
       /* ── 兩層導覽路由：#/home 為目錄首頁，#/<區塊id> 為單一區塊頁 ── */
       (function () {
         'use strict';
-        var SECTION_IDS = ['secInventory', 'secOrder', 'secOrdRec', 'secSuppliers', 'secPrices'];
+        var SECTION_IDS = ['secInventory', 'secOrder', 'secSuppliers', 'secPrices'];
         var homeView = document.getElementById('homeView');
         function parseRoute() {
           var h = String(location.hash || '').replace(/^#\/?/, '');
@@ -1303,6 +1294,21 @@ function invLoadBoth(store) {
   load();
 })();
 
+</script>
+<script>
+(function(){
+  var inp = document.getElementById("invSearch"); if (!inp) return;
+  inp.addEventListener("input", function(){
+    var q = inp.value.trim();
+    ["invLive", "invSnap"].forEach(function(id){
+      var box = document.getElementById(id); if (!box) return;
+      box.querySelectorAll("tbody tr").forEach(function(tr){
+        var td = tr.querySelector("td");
+        tr.style.display = (!q || (td && td.textContent.indexOf(q) !== -1)) ? "" : "none";
+      });
+    });
+  });
+})();
 </script>
 </body>
 </html>
