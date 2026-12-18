@@ -518,7 +518,6 @@
         <a href="https://hoja-eats.github.io/hoja-supplier-crm/fmp/order.html" target="_blank" rel="noopener">叫貨紀錄</a>
         <a href="#/suppliersSection" data-open-target="suppliersSection">供應商主檔</a>
         <a href="#/priceLookup" data-open-target="priceLookup">價格查找</a>
-        <a href="#/latestPrices" data-open-target="latestPrices">最新價格總表</a>
         <a href="#/otherSection" data-open-target="otherSection" id="catalogOther">其他收據</a>
       </nav>
       </div><!-- /#homeView -->
@@ -647,29 +646,7 @@
         </div>
       </section>
 
-      <section class="lookup" id="latestPrices" aria-labelledby="latestTitle">
-        <div class="page-bar">
-          <a class="back-btn" href="#/home">← 返回</a>
-          <span class="page-bar-title">最新價格總表</span>
-        </div>
-        <button class="sec-head" data-sec-toggle aria-expanded="false" aria-controls="latestBody">
-          <span class="sec-title" id="latestTitle">最新價格總表</span>
-          <span class="sec-meta">共 <span id="latestCount"></span> 項</span>
-          <span class="chev" aria-hidden="true">▾</span>
-        </button>
-        <div class="sec-body" id="latestBody" hidden>
-        <p class="latest-note">每項最新價格・預設前 15 項</p>
-        <div class="search-box" style="margin-bottom:14px;">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
-          <input id="latestSearch" type="search" placeholder="搜尋品項或廠商…" aria-label="搜尋最新價格" />
-        </div>
-        <div class="latest-card">
-          <table class="rows"><tbody id="latestBodyRows"></tbody></table>
-        </div>
-        <button class="more-btn" id="latestMore" hidden></button>
-        <div class="no-result" id="latestNoResult" hidden>找不到符合的品項</div>
-        </div>
-      </section>
+      
 
       <section class="lookup" id="otherSection" aria-label="其他收據">
         <div class="page-bar">
@@ -1206,51 +1183,6 @@
           renderVendorView();
         });
 
-        /* ── 最新價格總表（每組最新一筆） ── */
-        var latestRows = [];
-        Object.keys(groups).forEach(function (k) {
-          var arr = groups[k];
-          latestRows.push(arr[arr.length - 1]);
-        });
-        latestRows.sort(function (a, b) {
-          if (a.item !== b.item) return a.item < b.item ? -1 : 1;
-          if (a.vendor !== b.vendor) return a.vendor < b.vendor ? -1 : 1;
-          return 0;
-        });
-        var latestExpanded = false;
-        function renderLatest() {
-          var q = document.getElementById('latestSearch').value.trim().toLowerCase();
-          var tokens = priceTokens(q);
-          var list = latestRows.filter(function (p) {
-            return priceMatch(p, tokens);
-          });
-          var show = latestExpanded ? list : list.slice(0, 15);
-          var html = '';
-          show.forEach(function (p) {
-            html += '<tr><td><div class="price-line"><span class="latest-item">' + esc(p.item) + '</span>' +
-              chgText(p) + '</div>' +
-              '<div class="price-meta">' + [esc(p.vendor), specUnitText(p)].filter(Boolean).join('・') + '</div></td>' +
-              '<td class="num"><span class="price-val">' + priceText(p) + '</span><br>' +
-              '<span class="price-meta">' + esc(p.date) + '</span></td></tr>';
-          });
-          document.getElementById('latestBodyRows').innerHTML = html;
-          document.getElementById('latestCount').textContent = latestRows.length;
-          document.getElementById('latestNoResult').hidden = list.length > 0;
-          var more = document.getElementById('latestMore');
-          if (list.length > 15) {
-            more.hidden = false;
-            more.textContent = latestExpanded ? '收合（只顯示前 15 項）'
-              : '展開全部 ' + list.length + ' 項';
-          } else {
-            more.hidden = true;
-          }
-        }
-        document.getElementById('latestSearch').addEventListener('input', renderLatest);
-        document.getElementById('latestMore').addEventListener('click', function () {
-          latestExpanded = !latestExpanded;
-          renderLatest();
-        });
-
         /* ── 叫貨單 ── */
         var orderVendors = [];
         ORDER_ITEMS.forEach(function (r) {
@@ -1391,7 +1323,6 @@
         renderItemView();
         renderVendorTabs();
         renderVendorView();
-        renderLatest();
         renderOrderChips();
         renderOrder();
         renderOther();
@@ -1523,7 +1454,7 @@
       /* ── 兩層導覽路由：#/home 為目錄首頁，#/<區塊id> 為單一區塊頁 ── */
       (function () {
         'use strict';
-        var SECTION_IDS = ['storeInventory', 'orderSheet', 'orderRecords', 'suppliersSection', 'priceLookup', 'latestPrices', 'otherSection'];
+        var SECTION_IDS = ['storeInventory', 'orderSheet', 'orderRecords', 'suppliersSection', 'priceLookup', 'otherSection'];
         var homeView = document.getElementById('homeView');
         function parseRoute() {
           var h = String(location.hash || '').replace(/^#\/?/, '');
