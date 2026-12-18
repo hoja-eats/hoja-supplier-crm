@@ -1264,7 +1264,7 @@ function invLoadBoth(store) {
   ]).then(function (res) {
     var pj = res[0], cj = res[1];
     if (!pj || !pj.ok || !pj.par || !cj || !cj.ok || !cj.counts) throw new Error("bad");
-    return invMergeRows(pj.par, cj.counts, INV_VENDOR_NAMES);
+    return invMergeRows((pj.par || []).filter(function(r){ return String(r.vendor) !== "HQ"; }), cj.counts, INV_VENDOR_NAMES);
   });
 }
 
