@@ -543,11 +543,7 @@
         <tr><td>雞蛋 特大號 180CT</td><td class="n">3 箱</td><td class="n">—</td></tr>
         <tr><td>芥花油 16L</td><td class="n">3 箱</td><td class="n">—</td></tr>
         </tbody></table></div>
-        <h4 class="inv-group-title">Dollarama</h4>
-        <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
-        <tr><td>麥克筆</td><td class="n">1 個</td><td class="n">—</td></tr>
-        <tr><td>長尾夾</td><td class="n">1 個</td><td class="n">—</td></tr>
-        </tbody></table></div>
+        
         <h4 class="inv-group-title">威力</h4>
         <div class="table-card"><table class="inv-table"><thead><tr><th>品項</th><th class="n">長備庫存</th><th class="n">店內庫存</th></tr></thead><tbody>
         <tr><td>威力梘油</td><td class="n">3</td><td class="n">—</td></tr>
@@ -1244,7 +1240,7 @@
 /* ── 店內庫存即時版（2026-12-17）：開頁向叫貨後端抓 par＋最新點貨合併顯示；失敗保留下方快照 ── */
 var INV_EXEC = "https://script.google.com/macros/s/AKfycbxCz9IhN7iF26NuFToZo6-8r2AI0IwHrUeXxadAuL3yYZBDB8pT7oUgRZZCZH5uKCah/exec";
 var INV_STORE = "三店";
-var INV_VENDOR_NAMES = [["S2", "中央廚房"], ["PM", "邦記"], ["CL", "佳利"], ["SX", "松盛"], ["KW", "華隆"], ["FU", "FoodsUp"], ["Dollarama", "Dollarama"], ["VL", "威力"], ["HT", "華泰"]];
+var INV_VENDOR_NAMES = [["S2", "中央廚房"], ["PM", "邦記"], ["CL", "佳利"], ["SX", "松盛"], ["KW", "華隆"], ["FU", "FoodsUp"], ["VL", "威力"], ["HT", "華泰"]];
 
 /* 純函式：par 列（骨架）＋latest_counts 合併 → 廠商分組清單（可本機 Node 測試）。
    counts 鍵為 "vendor|item"，值 {onhand, by, at}。low＝有點過且（庫存 0 或低於 par）。 */
