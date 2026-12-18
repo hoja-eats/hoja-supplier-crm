@@ -383,6 +383,11 @@
       table.inv-table td.n, table.inv-table th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
       table.inv-table td.zero { color: var(--up); font-weight: 700; }
 .sec-nav-label{margin:18px 0 6px;font-size:13px;font-weight:700;color:#8a8f98;}
+.crm-tabs{position:sticky; top:0; z-index:60; display:flex; gap:8px; padding:10px 0; background:var(--bg);}
+.crm-tabs a{flex:1; text-align:center; padding:11px 4px; border-radius:999px; border:1.5px solid var(--accent); color:var(--accent); font-weight:700; font-size:15px; text-decoration:none;}
+.crm-tabs a.on{background:var(--accent); color:#fff;}
+@media (prefers-reduced-motion: no-preference){ .tab-fade{animation:crmFadeIn .35s ease both;} }
+@keyframes crmFadeIn{from{opacity:0;} to{opacity:1;}}
 </style>
   <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -393,7 +398,12 @@
 </head>
   <body>
     <div class="wrap">
-            <div id="homeView">
+<nav class="crm-tabs" id="crmTabs" aria-label="資料分頁">
+        <a href="#/secInventory" data-tab="inv">庫存</a>
+        <a href="#/secSuppliers" data-tab="sup">供應商</a>
+        <a href="#/secOrder" data-tab="price">價格</a>
+      </nav>
+      <div id="homeView">
       <header class="top">
         <h1>HOJA 供應商資料庫（店長版・三店）</h1>
         <p class="sub">三店供應商、價格與庫存</p>
@@ -416,10 +426,7 @@
 
       <p class="sec-nav-label">查詢資料</p>
       <nav class="sec-nav" aria-label="查詢資料">
-        <a href="#/secOrder" data-open-target="secOrder">供應商牌價</a>
         <a href="https://hoja-eats.github.io/hoja-supplier-crm/downtown/order.html?tab=manager">叫貨紀錄</a>
-        <a href="#/secSuppliers" data-open-target="secSuppliers">供應商資料</a>
-        <a href="#/secPrices" data-open-target="secPrices">價格查找</a>
       </nav>
       </div><!-- /#homeView -->
 
@@ -1163,14 +1170,26 @@
           if (!h || h === 'home') return 'home';
           return SECTION_IDS.indexOf(h) !== -1 ? h : 'home';
         }
+        var TAB_OF = { 'secInventory': 'inv', 'secSuppliers': 'sup', 'secOrder': 'price', 'secPrices': 'price' };
+        var TAB_SECTIONS = { inv: ['secInventory'], sup: ['secSuppliers'], price: ['secOrder', 'secPrices'] };
+        var lastRoute = null;
         function applyRoute() {
           var route = parseRoute();
           var isHome = route === 'home';
+          var tab = isHome ? null : (TAB_OF[route] || null);
+          var visible = isHome ? [] : (tab ? TAB_SECTIONS[tab] : [route]);
           if (homeView) homeView.hidden = !isHome;
           SECTION_IDS.forEach(function (id) {
             var sec = document.getElementById(id);
-            if (sec) sec.hidden = isHome || id !== route;
+            if (sec) sec.hidden = isHome || visible.indexOf(id) === -1;
           });
+          var tabsEl = document.getElementById('crmTabs');
+          if (tabsEl) tabsEl.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-tab') === tab); });
+          if (route !== lastRoute) {
+            lastRoute = route;
+            var targets = isHome ? (homeView ? [homeView] : []) : visible.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+            targets.forEach(function (el) { el.classList.remove('tab-fade'); void el.offsetWidth; el.classList.add('tab-fade'); });
+          }
           window.scrollTo(0, 0);
         }
         window.addEventListener('hashchange', applyRoute);
