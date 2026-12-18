@@ -150,6 +150,11 @@
 .mode-banner{margin:10px 0 0;padding:9px 12px;border-radius:10px;font-size:14px;font-weight:700;}
 .mb-count{background:rgba(46,160,90,.20);color:#7fd79a;}
 .mb-order{background:rgba(240,160,60,.18);color:#f2b25c;}
+.mgr-tabs{display:flex; gap:8px; margin:0 0 12px;}
+.mgr-tabs button{flex:1; padding:10px 4px; border-radius:10px; border:1.5px solid var(--line); background:#fff; color:var(--ink); font-size:15px; font-weight:700; cursor:pointer;}
+.mgr-tabs button.on{border-color:var(--accent); color:var(--accent-dark); background:var(--accent-soft);}
+.mgr-tab-hide{display:none !important;}
+.qtycol{cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px;}
 </style>
 </head>
 <body>
@@ -311,6 +316,14 @@
     <button class="btn" id="copyBtn" data-i18n="copy">複製訂單文字</button>
     <button class="btn" id="shareBtn" style="display:none;">📤 傳給廠商</button>
     <button class="btn ghost" id="closeModalBtn" data-i18n="close">關閉</button>
+  </div>
+</div>
+<div class="modal" id="checkModal">
+  <div class="box">
+    <h2 style="margin:0 0 6px;">送出前檢查</h2>
+    <div id="checkBody"></div>
+    <button class="btn" id="checkGoBtn">確認送出 ✓</button>
+    <button class="btn ghost" id="checkBackBtn">← 返回修改</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -565,11 +578,32 @@ function renderItems(){
     cell.addEventListener("click", function(){
       var it = v.items[parseInt(cell.getAttribute("data-qty"), 10)];
       var k = key(vkey(v), it.item);
+      if (cell.querySelector("input")) return;
+      var savedOvr = state.ovr[k]; delete state.ovr[k];
+      var auto = effQty(it);
+      if (savedOvr !== undefined) state.ovr[k] = savedOvr;
       var cur = effQty(it);
-      var ans = window.prompt(t("qty") + " — " + it.item, cur === null ? "" : cur);
-      if (ans === null) return;
-      if (ans === "") delete state.ovr[k]; else state.ovr[k] = ans;
-      saveDraft(); renderItems(); updateSummary();
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.inputMode = "decimal"; inp.value = (cur === null ? "" : cur);
+      inp.style.cssText = "width:62px; padding:6px 2px; font-size:16px; text-align:center;";
+      cell.textContent = ""; cell.appendChild(inp); inp.focus(); inp.select();
+      var doneEdit = false;
+      function commitEdit(save){
+        if (doneEdit) return; doneEdit = true;
+        if (save){
+          var val = inp.value.trim();
+          if (val === "" || (auto !== null && parseFloat(val) === auto)) delete state.ovr[k];
+          else state.ovr[k] = val;
+          saveDraft();
+        }
+        renderItems(); updateSummary();
+      }
+      inp.addEventListener("blur", function(){ commitEdit(true); });
+      inp.addEventListener("keydown", function(e){
+        if (e.key === "Enter"){ e.preventDefault(); commitEdit(true); }
+        if (e.key === "Escape"){ commitEdit(false); }
+      });
+      inp.addEventListener("click", function(e){ e.stopPropagation(); });
     });
   });
 }
@@ -742,6 +776,28 @@ function postJSON(obj){
   }
   return p;
 }
+var _checkOk = false;
+function showOrderCheck(r){
+  var noPrice = r.lines.filter(function(l){ return l.price == null; }).map(function(l){ return l.item; });
+  var ovrNames = [];
+  r.vendor.items.forEach(function(it){ var k = key(vkey(r.vendor), it.item); if (state.ovr[k] !== undefined && state.ovr[k] !== null && state.ovr[k] !== "") ovrNames.push(it.item); });
+  var others = [];
+  (STORE_DATA.vendors || []).forEach(function(v2){
+    if (vkey(v2) === vkey(r.vendor)) return;
+    var n = 0;
+    v2.items.forEach(function(it){ var raw = state.onhand[key(vkey(v2), it.item)]; if (raw !== undefined && raw !== "" && raw !== null) n++; });
+    if (n) others.push(v2.name + " " + n + " 項");
+  });
+  var html = "<p><b>" + esc(r.vendor.name) + "</b> 將送出 " + r.lines.length + " 項，預估 $" + fmt(r.total) + "</p>";
+  html += '<div style="max-height:180px; overflow:auto; font-size:14px; line-height:1.7;">' + r.lines.map(function(l){ return esc(l.item) + " × " + l.qty + (l.unit ? " " + esc(l.unit) : ""); }).join("<br>") + "</div>";
+  if (noPrice.length) html += '<p style="color:#e8a33d;">⚠️ 無牌價（金額未計入）：' + noPrice.map(esc).join("、") + "</p>";
+  if (ovrNames.length) html += "<p>✏️ 手動改過叫量：" + ovrNames.map(esc).join("、") + "</p>";
+  if (others.length) html += '<p style="color:#e8a33d;">⚠️ 其他廠商還有未送出的填寫：' + others.map(esc).join("、") + "（送完這家記得回去送）</p>";
+  $("checkBody").innerHTML = html;
+  $("checkModal").classList.add("on");
+}
+$("checkGoBtn").addEventListener("click", function(){ $("checkModal").classList.remove("on"); _checkOk = true; $("submitBtn").click(); });
+$("checkBackBtn").addEventListener("click", function(){ $("checkModal").classList.remove("on"); });
 $("submitBtn").addEventListener("click", function(){
   var r = orderLines();
   if (!state.orderedBy.trim()){ flag("whoFlag", t("needWho"), "bad"); $("orderedBy").focus(); return; }
@@ -769,6 +825,8 @@ $("submitBtn").addEventListener("click", function(){
   var sendItems = payloadItems(r);
   var sendTotal = r.total;
   if (!sendItems.length){ flag("sendFlag", t("needLines"), "warn"); toast(t("needLines")); return; }
+  if (!_checkOk){ showOrderCheck(r); return; }
+  _checkOk = false;
   flag("sendFlag", t("sending"), "warn");
   var rec = { type: "order", store: STORE, vendor: r.vendor.code || "", vendorName: r.vendor.name,
     orderedBy: state.orderedBy.trim(), items: sendItems, estTotal: Math.round(sendTotal * 100) / 100 };
@@ -828,6 +886,29 @@ function jsonp(url){
 function getJSON(url){
   return fetch(url).then(function(r){ return r.json(); }).catch(function(){ return jsonp(url); });
 }
+function buildMgrTabs(){
+  var area = $("mgrArea"); if (!area || $("mgrTabs")) return;
+  var groups = { sumTitle: "ops", whPickTitle: "ops", whRecvTitle: "ops", recentOrders: "ops", wstTitle: "records", parEdit: "settings", layoutTitle: "settings", editNameUnit: "settings" };
+  area.querySelectorAll(":scope > .card").forEach(function(card){
+    var h = card.querySelector("h2"); var k = h ? h.getAttribute("data-i18n") : "";
+    card.setAttribute("data-mgr-group", groups[k] || "ops");
+  });
+  var nav = document.createElement("div");
+  nav.id = "mgrTabs"; nav.className = "mgr-tabs";
+  nav.innerHTML = '<button type="button" data-mt="ops" class="on">今日作業</button><button type="button" data-mt="records">紀錄查詢</button><button type="button" data-mt="settings">進階設定</button>';
+  area.insertBefore(nav, area.firstChild);
+  nav.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){ mgrTab(b.getAttribute("data-mt")); });
+  });
+  mgrTab("ops");
+}
+function mgrTab(name){
+  var area = $("mgrArea"); if (!area) return;
+  area.querySelectorAll("#mgrTabs button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-mt") === name); });
+  area.querySelectorAll(":scope > .card").forEach(function(card){
+    card.classList.toggle("mgr-tab-hide", card.getAttribute("data-mgr-group") !== name);
+  });
+}
 $("pinBtn").addEventListener("click", function(){
   var pin = $("pinInput").value.trim(); if (!pin) return;
   flag("pinFlag", t("loading"), "warn");
@@ -836,7 +917,7 @@ $("pinBtn").addEventListener("click", function(){
     flag("pinFlag", ""); mgrPin = pin;
     try{ lsSet("hoja-mgr-" + STORE_KEY, JSON.stringify({ pin: pin, date: torontoToday() })); }catch(e){}
     mgrWho = j.who || null;
-    $("pinCard").style.display = "none"; $("mgrArea").style.display = "block";
+    $("pinCard").style.display = "none"; $("mgrArea").style.display = "block"; buildMgrTabs();
     renderOrders(j.orders || []); renderParEdit(); buildLayoutEditor(); buildIeSelect();
     mgrRole = (j.who && j.who.role) || "";
     if ($("sumDate") && !$("sumDate").value) $("sumDate").value = torontoToday();
