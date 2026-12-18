@@ -418,7 +418,6 @@
         <a href="#/secOrder" data-open-target="secOrder">叫貨單</a>
         <a href="#/secOrdRec" data-open-target="secOrdRec">叫貨紀錄</a>
         <a href="#/secSuppliers" data-open-target="secSuppliers">供應商主檔</a>
-        <a href="#/secLatest" data-open-target="secLatest">最新價格總表</a>
         <a href="#/secPrices" data-open-target="secPrices">價格查找</a>
       </nav>
       </div><!-- /#homeView -->
@@ -604,27 +603,7 @@
         <p class="no-result" id="supplierNoResult" hidden>沒有符合的供應商，換個關鍵字試試。</p>
       </section>
 
-      <section id="secLatest">
-        <div class="page-bar">
-          <a class="back-btn" href="#/home">← 返回</a>
-          <span class="page-bar-title">最新價格總表</span>
-        </div>
-        <h2>最新價格總表 <span class="cnt" id="latestCount"></span></h2>
-        <p class="hint">三店每個品項的最新一筆價格，叫貨查價用。</p>
-        <div class="toolbar">
-          <label class="search">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="latestSearch" type="search" placeholder="搜尋品項或廠商…" aria-label="搜尋最新價格" />
-          </label>
-        </div>
-        <div class="latest-wrap">
-          <table class="latest">
-            <thead><tr><th>品項</th><th>廠商</th><th class="c-spec">規格</th><th class="c-unit">單位</th><th class="r">最新價</th><th class="r c-date">日期</th></tr></thead>
-            <tbody id="latestBody"></tbody>
-          </table>
-        </div>
-        <p class="no-result" id="latestNoResult" hidden>沒有符合的品項，換個關鍵字試試。</p>
-      </section>
+      
 
       <section id="secPrices">
         <div class="page-bar">
@@ -952,15 +931,6 @@
         renderChips();
         renderSuppliers();
 
-        /* ---------- 最新價格總表（每品項最新一筆） ---------- */
-        const latestByItem = {};
-        prices.forEach((p) => {
-          const k = [p.item, p.spec, p.unit].join("|");
-          if (!latestByItem[k] || p.date > latestByItem[k].date) latestByItem[k] = p;
-        });
-        const latestRows = Object.keys(latestByItem).map((k) => latestByItem[k])
-          .sort((a, b) => a.item.localeCompare(b.item, "zh-Hant") || a.vendor.localeCompare(b.vendor, "zh-Hant"));
-        $("#latestCount").textContent = "共 " + latestRows.length + " 個品項";
         /* token-AND price search: split on whitespace (incl. full-width), normalize full/half width */
         function normSearchText(s) {
           return String(s == null ? '' : s).replace(/[\uFF01-\uFF5E]/g, function (c) {
@@ -975,26 +945,6 @@
           var hay = normSearchText([p.item, p.vendor, p.spec, p.unit, p.date].join(' '));
           return tokens.every(function (t) { return hay.indexOf(t) !== -1; });
         }
-        let latestQuery = "";
-        function renderLatest() {
-          const tokens = priceTokens(latestQuery);
-          const rows = latestRows.filter((p) => priceMatch(p, tokens));
-          $("#latestBody").innerHTML = rows.map((p) => {
-            const v = num(p.price);
-            const sub = [p.spec, p.unit].filter(Boolean).join(" ／ ");
-            return "<tr>" +
-              "<td><span>" + esc(p.item) + "</span>" + (sub ? '<span class="spec-sub">' + esc(sub) + "</span>" : "") + "</td>" +
-              '<td class="c-vendor">' + esc(p.vendor) + "</td>" +
-              '<td class="c-spec">' + esc(p.spec || "－") + "</td>" +
-              '<td class="c-unit">' + esc(p.unit || "－") + "</td>" +
-              '<td class="p">' + (v == null ? esc(p.price) : money(v)) + changeBadge(p) + '<span class="date-sub">' + esc(p.date) + "</span></td>" +
-              '<td class="d c-date">' + esc(p.date) + "</td></tr>";
-          }).join("");
-          $("#latestNoResult").hidden = rows.length > 0;
-        }
-        $("#latestSearch").addEventListener("input", (e) => { latestQuery = e.target.value; renderLatest(); });
-        renderLatest();
-
         /* ---------- 價格查找：品項視角 / 廠商視角 ---------- */
         let priceView = "item";
         let itemQuery = "";
@@ -1215,7 +1165,7 @@
       /* ── 兩層導覽路由：#/home 為目錄首頁，#/<區塊id> 為單一區塊頁 ── */
       (function () {
         'use strict';
-        var SECTION_IDS = ['secInventory', 'secOrder', 'secOrdRec', 'secSuppliers', 'secLatest', 'secPrices'];
+        var SECTION_IDS = ['secInventory', 'secOrder', 'secOrdRec', 'secSuppliers', 'secPrices'];
         var homeView = document.getElementById('homeView');
         function parseRoute() {
           var h = String(location.hash || '').replace(/^#\/?/, '');
