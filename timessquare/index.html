@@ -316,6 +316,7 @@
       .page-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
       .back-btn { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 8px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 1rem; text-decoration: none; box-shadow: var(--shadow); }
       .page-bar-title { font-size: 1.25rem; font-weight: 700; }
+.sec-nav-label{margin:18px 0 6px;font-size:13px;font-weight:700;color:#8a8f98;}
 </style>
   <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -333,25 +334,25 @@
       </header>
 
       <div class="quick-actions" aria-label="員工常用功能">
-        <a class="qa qa-primary" href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html" target="_blank" rel="noopener">
-          <span class="qa-title">填寫叫貨單</span>
-          <span class="qa-sub">開啟二店叫貨表，填完直接送出</span>
+        <a class="qa qa-primary" href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html?mode=count">
+          <span class="qa-title">📋 點貨</span>
+          <span class="qa-sub">數店裡還剩多少，填完按「更新庫存」</span>
+        </a>
+        <a class="qa" href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html?mode=order">
+          <span class="qa-title">🛒 叫貨</span>
+          <span class="qa-sub">填現有量，系統自動算叫量</span>
         </a>
         <a class="qa" href="#/sec-inventory" data-open-target="sec-inventory">
-          <span class="qa-title">店內庫存看板</span>
-          <span class="qa-sub">查各區現在還剩多少</span>
-        </a>
-        <a class="qa" href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html" target="_blank" rel="noopener">
-          <span class="qa-title">叫貨紀錄</span>
-          <span class="qa-sub">在叫貨系統的店長專區查看</span>
+          <span class="qa-title">📦 店內庫存看板</span>
+          <span class="qa-sub">查各品項現在還剩多少</span>
         </a>
       </div>
 
-      <nav class="sec-nav" aria-label="區塊導覽">
-        <a href="#/sec-inventory" data-open-target="sec-inventory">店內庫存看板</a>
-        <a href="#/sec-order" data-open-target="sec-order">叫貨單</a>
-        <a href="#/sec-ordrec" data-open-target="sec-ordrec">叫貨紀錄</a>
-        <a href="#/sec-suppliers" data-open-target="sec-suppliers">供應商主檔</a>
+      <p class="sec-nav-label">查詢資料</p>
+      <nav class="sec-nav" aria-label="查詢資料">
+        <a href="#/sec-order" data-open-target="sec-order">供應商牌價</a>
+        <a href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html?tab=manager">叫貨紀錄</a>
+        <a href="#/sec-suppliers" data-open-target="sec-suppliers">供應商資料</a>
         <a href="#/sec-price" data-open-target="sec-price">價格查找</a>
         <a href="#/sec-other" data-open-target="sec-other" id="catalogOther">其他收據</a>
       </nav>
@@ -363,13 +364,14 @@
           <span class="page-bar-title">店內庫存看板</span>
         </div>
         <h2 class="sec-title" id="inv-title">店內庫存看板</h2>
-        <p class="sec-note">最近一次點貨快照・修正請到叫貨系統</p>
-        <p class="inv-meta">外場快照・2026-12-15・64 項・後廚／中場尚未接入</p>
+        <p class="sec-note">點貨後自動更新；要點貨請回首頁按「📋 點貨」</p>
+        <p class="inv-meta">快照・2026-12-15・64 項</p>
         <div id="invLiveBar" style="margin:8px 0; display:none;"><button id="invRefresh" type="button" style="padding:5px 14px; border:1px solid #bbb; border-radius:999px; background:#fff; font-size:14px; cursor:pointer;">↻ 重新整理</button> <span id="invLiveNote" style="font-size:13px; color:#888;"></span></div>
+        <div style="margin:8px 0;"><input type="search" id="invSearch" placeholder="🔍 搜尋品項…" style="width:100%; padding:10px 12px; font-size:16px; border:1px solid #bbb; border-radius:10px; box-sizing:border-box;"></div>
         <div id="invLive"></div>
           <h3 class="inv-zone">外場</h3>
           <h4 class="inv-group-title">松勝</h4>
-          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>基準量</th><th>目前庫存</th></tr></thead><tbody>
           <tr><td>2500ml 圓膠盒</td><td>3 箱</td><td>3 箱</td></tr>
           <tr><td>1700ml 圓膠盒</td><td>3 箱</td><td>3 箱</td></tr>
           <tr><td>圓膠盒蓋</td><td>6 箱</td><td>6 箱</td></tr>
@@ -405,7 +407,7 @@
           <tr><td>S黑手套</td><td>盒</td><td>盒</td></tr>
           </tbody></table></div>
           <h4 class="inv-group-title">beer store</h4>
-          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>基準量</th><th>目前庫存</th></tr></thead><tbody>
           <tr><td>Sapporo</td><td>1 箱</td><td>1 箱</td></tr>
           <tr><td>Asahi</td><td>1 箱</td><td>1 箱</td></tr>
           <tr><td>Canadian</td><td>1 箱</td><td>1 箱</td></tr>
@@ -414,7 +416,7 @@
           <tr><td>Budweiser</td><td>1 箱</td><td>1 箱</td></tr>
           </tbody></table></div>
           <h4 class="inv-group-title">LCBO</h4>
-          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>基準量</th><th>目前庫存</th></tr></thead><tbody>
           <tr><td>真露清爽燒酒</td><td>3 瓶</td><td>28 瓶</td></tr>
           <tr><td>松竹海「澪」</td><td>3 瓶</td><td>6 瓶</td></tr>
           <tr><td>初飲初樂-優格味</td><td>3 瓶</td><td>6 瓶</td></tr>
@@ -428,31 +430,31 @@
           <tr><td>金紋清酒</td><td>3 瓶</td><td>6 瓶</td></tr>
           </tbody></table></div>
           <h4 class="inv-group-title">韓超</h4>
-          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>基準量</th><th>目前庫存</th></tr></thead><tbody>
           <tr><td>布丁</td><td>10 條</td><td>55 條</td></tr>
           </tbody></table></div>
           <h4 class="inv-group-title">Foodsup</h4>
-          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>基準量</th><th>目前庫存</th></tr></thead><tbody>
           <tr><td>手套 L</td><td>5 盒</td><td>7 盒</td></tr>
           <tr><td>手套 M</td><td>5 盒</td><td>7 盒</td></tr>
           </tbody></table></div>
           <h4 class="inv-group-title">Costco</h4>
-          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>基準量</th><th>目前庫存</th></tr></thead><tbody>
           <tr><td>2kg冰凍芒果</td><td>6 包</td><td>24 包</td></tr>
           </tbody></table></div>
           <h4 class="inv-group-title">front house</h4>
-          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>基準量</th><th>目前庫存</th></tr></thead><tbody>
           <tr><td>冷凍櫃的刨冰磚</td><td>25 包</td><td>25 包</td></tr>
           <tr><td>調配好的芒果包</td><td>25 包</td><td>25 包</td></tr>
           </tbody></table></div>
           <h4 class="inv-group-title">邦記</h4>
-          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>基準量</th><th>目前庫存</th></tr></thead><tbody>
           <tr><td>罐頭芒果醬</td><td>3 瓶</td><td>3 瓶</td></tr>
           <tr><td>煉奶</td><td>3 瓶</td><td>3 瓶</td></tr>
           <tr><td>三花奶</td><td>3 瓶</td><td>3 瓶</td></tr>
           </tbody></table></div>
           <h4 class="inv-group-title">國華</h4>
-          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>長備庫存</th><th>店內庫存</th></tr></thead><tbody>
+          <div class="table-card"><table class="rows"><thead><tr><th>品項</th><th>基準量</th><th>目前庫存</th></tr></thead><tbody>
           <tr><td>沙士</td><td>1 箱</td><td>48 箱</td></tr>
           <tr><td>蘋果西打</td><td>1 箱</td><td>48 箱</td></tr>
           <tr><td>芭樂汁</td><td>6 瓶</td><td>10 瓶</td></tr>
@@ -464,9 +466,9 @@
       <section id="sec-order" aria-labelledby="order-title">
         <div class="page-bar">
           <a class="back-btn" href="#/home">← 返回</a>
-          <span class="page-bar-title">叫貨單</span>
+          <span class="page-bar-title">供應商牌價</span>
         </div>
-        <h2 class="sec-title" id="order-title">叫貨單</h2>
+        <h2 class="sec-title" id="order-title">供應商牌價</h2>
         <p class="sec-note">268 項牌價・叫量 = par − 現有</p>
         <div class="cta-row">
           <a class="cta-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html" target="_blank" rel="noopener">開啟二店叫貨表（填單）↗</a>
@@ -494,18 +496,7 @@
         </div>
       </section>
 
-      <section id="sec-ordrec" aria-labelledby="ordrec-title">
-        <div class="page-bar">
-          <a class="back-btn" href="#/home">← 返回</a>
-          <span class="page-bar-title">叫貨紀錄</span>
-        </div>
-        <h2 class="sec-title" id="ordrec-title">叫貨紀錄</h2>
-        <p class="sec-note">店長輸入密碼開啟「🔐 店長專區」查看。</p>
-        <div class="cta-row">
-          <a class="cta-btn" href="https://hoja-eats.github.io/hoja-supplier-crm/timessquare/order.html" target="_blank" rel="noopener">開啟二店叫貨系統 →</a>
-          <span class="cta-note">叫貨、點貨與叫貨紀錄都集中在叫貨系統。</span>
-        </div>
-      </section>
+      
 
       <section id="sec-suppliers" aria-labelledby="suppliers-title">
         <div class="page-bar">
@@ -1250,7 +1241,7 @@
       /* ── 兩層導覽路由：#/home 為目錄首頁，#/<區塊id> 為單一區塊頁 ── */
       (function () {
         'use strict';
-        var SECTION_IDS = ['sec-inventory', 'sec-order', 'sec-ordrec', 'sec-suppliers', 'sec-other', 'sec-price'];
+        var SECTION_IDS = ['sec-inventory', 'sec-order', 'sec-suppliers', 'sec-other', 'sec-price'];
         var homeView = document.getElementById('homeView');
         function parseRoute() {
           var h = String(location.hash || '').replace(/^#\/?/, '');
@@ -1392,6 +1383,21 @@ function invLoadBoth(store) {
   load();
 })();
 
+</script>
+<script>
+(function(){
+  var inp = document.getElementById("invSearch"); if (!inp) return;
+  inp.addEventListener("input", function(){
+    var q = inp.value.trim();
+    ["invLive", "invSnap"].forEach(function(id){
+      var box = document.getElementById(id); if (!box) return;
+      box.querySelectorAll("tbody tr").forEach(function(tr){
+        var td = tr.querySelector("td");
+        tr.style.display = (!q || (td && td.textContent.indexOf(q) !== -1)) ? "" : "none";
+      });
+    });
+  });
+})();
 </script>
 </body>
 </html>
