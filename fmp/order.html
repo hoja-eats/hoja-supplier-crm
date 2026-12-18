@@ -152,6 +152,11 @@
   .ieform .warnline.on{display:block;}
   input[type="date"]{width:100%; padding:11px 12px; border:1.5px solid var(--line); border-radius:10px; font-size:16.5px; background:#fff; color:var(--ink); outline:none; -webkit-appearance:none; appearance:none; min-width:0; min-height:50px;}
 
+.mgr-tabs{display:flex; gap:8px; margin:0 0 12px;}
+.mgr-tabs button{flex:1; padding:10px 4px; border-radius:10px; border:1.5px solid var(--line); background:#fff; color:var(--ink); font-size:15px; font-weight:700; cursor:pointer;}
+.mgr-tabs button.on{border-color:var(--accent); color:var(--accent-dark); background:var(--accent-soft);}
+.mgr-tab-hide{display:none !important;}
+.qtycol{cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px;}
 </style>
 </head>
 <body>
@@ -703,6 +708,29 @@ var mgrPin = "";
 var mgrRole = "";
 var mgrWho = null;
 var lastSummary = null;
+function buildMgrTabs(){
+  var area = $("mgrArea"); if (!area || $("mgrTabs")) return;
+  var groups = { sumTitle: "ops", whPickTitle: "ops", whRecvTitle: "ops", recentOrders: "ops", wstTitle: "records", parEdit: "settings", layoutTitle: "settings", editNameUnit: "settings" };
+  area.querySelectorAll(":scope > .card").forEach(function(card){
+    var h = card.querySelector("h2"); var k = h ? h.getAttribute("data-i18n") : "";
+    card.setAttribute("data-mgr-group", groups[k] || "ops");
+  });
+  var nav = document.createElement("div");
+  nav.id = "mgrTabs"; nav.className = "mgr-tabs";
+  nav.innerHTML = '<button type="button" data-mt="ops" class="on">今日作業</button><button type="button" data-mt="records">紀錄查詢</button><button type="button" data-mt="settings">進階設定</button>';
+  area.insertBefore(nav, area.firstChild);
+  nav.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){ mgrTab(b.getAttribute("data-mt")); });
+  });
+  mgrTab("ops");
+}
+function mgrTab(name){
+  var area = $("mgrArea"); if (!area) return;
+  area.querySelectorAll("#mgrTabs button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-mt") === name); });
+  area.querySelectorAll(":scope > .card").forEach(function(card){
+    card.classList.toggle("mgr-tab-hide", card.getAttribute("data-mgr-group") !== name);
+  });
+}
 $("pinBtn").addEventListener("click", function(){
   var pin = $("pinInput").value.trim(); if (!pin) return;
   flag("pinFlag", t("loading"), "warn");
@@ -712,7 +740,7 @@ $("pinBtn").addEventListener("click", function(){
     try{ lsSet("hoja-mgr-" + STORE_KEY, JSON.stringify({ pin: pin, date: torontoToday() })); }catch(e){}
     mgrRole = (j.who && j.who.role) || "";
     mgrWho = j.who || null;
-    $("pinCard").style.display = "none"; $("mgrArea").style.display = "block";
+    $("pinCard").style.display = "none"; $("mgrArea").style.display = "block"; buildMgrTabs();
     /* v2.6：清單排序店長個人 PIN 與 admin（管理密碼）皆可見可改；未登入不顯示 */
     $("layoutCard").style.display = (mgrRole === "manager" || mgrRole === "admin") ? "" : "none";
     if (mgrRole === "manager" || mgrRole === "admin") buildLayoutEditor();
@@ -848,7 +876,13 @@ function renderSummary(j){
   });
   var anyRows = Object.keys(byVendor).some(function(k){ return byVendor[k].length; });
   if (!anyRows){ box.innerHTML = '<p class="muted">' + t("noCounts") + "</p>"; return; }
-  var html = "";
+  var _vNames = [], _iCount = 0;
+  Object.keys(byVendor).forEach(function(k){
+    if (!byVendor[k].length) return;
+    _iCount += byVendor[k].length;
+    if (!ordered[k]){ var vv = (STORE_DATA.vendors || []).filter(function(x){ return vkey(x) === k; })[0]; _vNames.push(vv ? vv.name : k); }
+  });
+  var html = '<p class="hint">今日已點貨 ' + _iCount + ' 項' + (_vNames.length ? '・尚未叫貨：' + _vNames.map(esc).join("、") : '・全部廠商都已叫貨 ✓') + "</p>";
   (STORE_DATA.vendors || []).forEach(function(v){
     var vc = vkey(v);
     var list = byVendor[vc]; if (!list || !list.length) return;
@@ -889,6 +923,7 @@ function renderSummary(j){
       var total = parseFloat(c.total) || 0;
       var sug = (c.suggestedQty != null) ? (parseFloat(c.suggestedQty) || 0)
         : Math.ceil(Math.max(par - total, 0) / pc);
+      var noPrice = !it || it.price == null;
       var ztxt = Object.keys(c.zones || {}).map(function(z){ return z + " " + c.zones[z]; }).join(" · ");
       var hd;
       if (pc > 1){
@@ -901,7 +936,8 @@ function renderSummary(j){
         hd = t("totalL") + " " + esc(c.total) + "<br>" + t("par") + " " + esc(par);
       }
       html += '<div class="srow"><div class="nm">' + esc(c.item) + "<small>" + esc(ztxt)
-        + (unit ? " · " + esc(unit) : "") + "</small></div>"
+        + (unit ? " · " + esc(unit) : "") + "</small>"
+        + (noPrice ? '<div style="color:#e8a33d; font-size:12px;">⚠️ 無牌價</div>' : "") + "</div>"
         + '<div class="hd">' + hd + "</div>";
       if (isTbd){
         html += '<div class="hd">—</div>';
