@@ -416,8 +416,10 @@ function loadDraft(){
   try{
     var d = JSON.parse(lsGet(DRAFT_KEY) || "null");
     if (!d) return false;
+    var staleDraft = false;
+    if (d.savedAt){ var sdd = new Date(d.savedAt); if (!isNaN(sdd)) staleDraft = torontoStamp_(sdd).slice(0, 10) !== torontoToday(); }
     state.vendor = d.vendor || state.vendor;
-    state.onhand = d.onhand || {}; state.ovr = d.ovr || {};
+    state.onhand = staleDraft ? {} : (d.onhand || {}); state.ovr = staleDraft ? {} : (d.ovr || {});
     state.extras = d.extras || state.extras; state.orderedBy = d.orderedBy || "";
     if (d.mode === "count" || d.mode === "order") state.mode = d.mode;
     return true;
@@ -1384,6 +1386,10 @@ function syncPar(){
 
 /* ---------- v3.7 跨裝置點貨聯動：讀回後端最新點貨（PIN-free latest_counts） ---------- */
 var latestCountMeta = { at: "", by: "" };
+function torontoToday(){
+  try { return new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" }); }
+  catch (e){ var n = new Date(); return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0"); }
+}
 function torontoStamp_(d){
   try{
     var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).formatToParts(d);
@@ -1412,6 +1418,7 @@ function applyLatestCounts(counts){
     var c = counts[k]; if (!c) return;
     var at = String(c.at || "");
     if (at > latestCountMeta.at) latestCountMeta = { at: at, by: c.by || "" };
+    if (at.slice(0, 10) !== torontoToday()) return; /* v3.9 只帶入今天（多倫多）的點貨，跨日不帶入表單 */
     /* 本機有未送出的輸入且草稿時間較新 → 保留本機值，不覆蓋 */
     if (Object.prototype.hasOwnProperty.call(state.onhand, k) && curT && at <= curT) return;
     var v = (c.onhand === null || c.onhand === undefined) ? "" : String(c.onhand);
