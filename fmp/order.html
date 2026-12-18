@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-order-192.png">
 <link rel="icon" type="image/png" href="icon-order-192.png">
 <link rel="manifest" href="manifest-order.json">
-<title>Hoja FMP叫貨系統</title>
+<title>HOJA 一店叫貨系統</title>
 <style>
   :root{
     --accent:#9e2b25; --accent-dark:#7c211c; --accent-soft:#f7e8e4;
@@ -159,7 +159,7 @@
   <header class="top">
     <button class="langbtn" id="langBtn">EN</button>
     <div class="logo-badge"><img class="logo" src="logo.png" alt="HOJA"></div>
-    <h1><span data-i18n="pageName">Hoja FMP叫貨系統</span></h1>
+    <h1><span data-i18n="pageName">HOJA 一店叫貨系統</span></h1>
     <div class="sub"><span id="todayLine"></span> · <span data-i18n="subtitle">各崗位先點貨，店長彙總叫貨</span></div>
   </header>
 
@@ -180,12 +180,13 @@
       <p class="hint" data-i18n="pickZoneHint">只填你負責崗位的現有量，按「儲存點貨」存檔；店長會彙總各崗位數量後統一叫貨。</p>
       <div class="chips" id="zoneChips"></div>
       <div id="latestCountInfo" class="hint" style="display:none; margin:2px 0 8px;"></div>
+      <input type="text" id="itemSearch" placeholder="🔍 搜尋品項…" autocomplete="off" style="margin:0 0 10px;">
       <div id="countList"></div>
       <div class="flag" id="saveFlag"></div>
     </div>
     <div class="card" id="wasteCard">
       <h2 data-i18n="wasteTitle">🗑️ 損耗登記</h2>
-      <p class="hint" data-i18n="wasteHint">打破碗盤、杯子等器具破損時寫一筆，店長後台會統計。</p>
+      <p class="hint" data-i18n="wasteHint">打破碗盤、杯子等器具破損時寫一筆，店長專區會統計。</p>
       <label class="lbl" data-i18n="wasteByL">登記人</label>
       <input type="text" id="wasteBy" data-i18n-ph="whoPh" placeholder="請輸入姓名（必填）" autocomplete="off">
       <label class="lbl" data-i18n="dateL">日期</label>
@@ -202,7 +203,7 @@
   <div class="view" id="viewMgr">
     <div class="card" id="pinCard">
       <h2 data-i18n="mgrLogin">店長登入</h2>
-      <p class="hint" data-i18n="mgrLoginHint">輸入個人密碼（與店長後台相同）查看叫貨紀錄與調整 par。</p>
+      <p class="hint" data-i18n="mgrLoginHint">輸入個人密碼（與結帳系統的店長密碼相同）查看叫貨紀錄與調整基準量。</p>
       <div class="pinwrap"><input type="password" id="pinInput" inputmode="numeric" data-i18n-ph="pinPh" placeholder="個人密碼"></div>
       <button class="btn" id="pinBtn" data-i18n="unlock">解鎖</button>
       <div class="flag" id="pinFlag"></div>
@@ -222,10 +223,10 @@
         <div id="ordersList"><p class="muted" data-i18n="loading">載入中…</p></div>
       </div>
       <div class="card">
-        <h2 data-i18n="parEdit">par 設定（本店）</h2>
+        <h2 data-i18n="parEdit">基準量設定（本店）</h2>
         <p class="hint" data-i18n="parEditHint">修改後按儲存，之後叫貨會用新 par。</p>
         <div id="parList"></div>
-        <button class="btn" id="parSaveBtn" data-i18n="savePar">儲存 par</button>
+        <button class="btn" id="parSaveBtn" data-i18n="savePar">儲存基準量</button>
         <div class="flag" id="parFlag"></div>
       </div>
       <div class="card" id="wasteStatsCard">
@@ -258,7 +259,7 @@
     </div>
   </div>
 
-  <footer><span data-i18n="pageName">Hoja FMP叫貨系統</span></footer>
+  <footer><span data-i18n="pageName">HOJA 一店叫貨系統</span></footer>
 </div>
 
 <div class="sumbar" id="sumbar">
@@ -277,6 +278,7 @@
     <p class="hint" data-i18n="orderDoneHint">複製下面文字，貼給廠商即可。</p>
     <textarea id="summaryText" readonly></textarea>
     <button class="btn" id="copyBtn" data-i18n="copy">複製訂單文字</button>
+    <button class="btn" id="shareBtn" style="display:none;">📤 傳給廠商</button>
     <button class="btn ghost" id="closeModalBtn" data-i18n="close">關閉</button>
   </div>
 </div>
@@ -304,17 +306,17 @@ function lsDel(k){ if (storageOK()){ try{ localStorage.removeItem(k); }catch(e){
 
 /* ---------- i18n ---------- */
 var I18N = {
-  zh: { pageName:"Hoja FMP叫貨系統", title:"點貨", subtitle:"各崗位先點貨，店長彙總叫貨", tabCount:"📋 點貨", latestCountL:"最新點貨", wasteTitle:"🗑️ 損耗登記", wasteHint:"打破碗盤、杯子等器具破損時寫一筆，店長後台會統計。", wasteByL:"登記人", wasteTextPh:"損耗內容，例：打破碗 2 個", wasteAdd:"＋ 加一筆", wasteSubmit:"送出損耗登記", wasteNeedText:"請先填損耗內容", wasteSending:"傳送中…", wasteSaved:"損耗已登記", wstTitle:"🗑️ 損耗統計", wstDay:"日", wstWeek:"週", wstMonth:"月", wstNone:"本期無損耗紀錄", wstTotal:"本期共 {n} 筆", wstByPre:"登記人：", wstUnit:"筆", wstFail:"損耗資料載入失敗，請稍後重試。", wstHint:"員工送出「損耗登記」後，這裡即時統計本店紀錄。",   tabMgrFull:"🔐 店長專區",
+  zh: { pageName:"HOJA 一店叫貨系統", title:"點貨", subtitle:"各崗位先點貨，店長彙總叫貨", tabCount:"📋 點貨", latestCountL:"最新點貨", wasteTitle:"🗑️ 損耗登記", wasteHint:"打破碗盤、杯子等器具破損時寫一筆，店長專區會統計。", wasteByL:"登記人", wasteTextPh:"損耗內容，例：打破碗 2 個", wasteAdd:"＋ 加一筆", wasteSubmit:"送出損耗登記", wasteNeedText:"請先填損耗內容", wasteSending:"傳送中…", wasteSaved:"損耗已登記", wstTitle:"🗑️ 損耗統計", wstDay:"日", wstWeek:"週", wstMonth:"月", wstNone:"本期無損耗紀錄", wstTotal:"本期共 {n} 筆", wstByPre:"登記人：", wstUnit:"筆", wstFail:"損耗資料載入失敗，請稍後重試。", wstHint:"員工送出「損耗登記」後，這裡即時統計本店紀錄。",   tabMgrFull:"🔐 店長專區",
     whoCount:"點貨人", whoPh:"請輸入姓名（必填）", pinPh:"密碼",
     pickZone:"選擇崗位", pickZoneHint:"只填你負責崗位的現有量，按「儲存點貨」存檔；店長會彙總各崗位數量後統一叫貨。",
     saveCount:"儲存點貨", filledL:"項已填", savedCount:"點貨已儲存 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量",
     needWho:"請先填寫點貨人姓名", pinBad:"密碼錯誤", saving:"儲存中…",
     sendFail:"送出失敗，請檢查網路後再試一次（草稿已保留）",
-    mgrLogin:"店長登入", mgrLoginHint:"輸入個人密碼（與店長後台相同）查看叫貨紀錄與調整 par。", unlock:"解鎖",
-    recentOrders:"最近叫貨紀錄（本店）", loading:"載入中…", parEdit:"par 設定（本店）",
-    parEditHint:"修改後按儲存，之後叫貨會用新 par。", savePar:"儲存 par",
-    orderDone:"訂單已送出", orderDoneHint:"複製下面文字，貼給廠商即可。", copy:"複製訂單文字", close:"關閉",
-    lines:"項", onhand:"現有", par:"par", qty:"叫量", totalL:"合計", dateL:"日期", whoL:"叫貨人",
+    mgrLogin:"店長登入", mgrLoginHint:"輸入個人密碼（與結帳系統的店長密碼相同）查看叫貨紀錄與調整基準量。", unlock:"解鎖",
+    recentOrders:"最近叫貨紀錄（本店）", loading:"載入中…", parEdit:"基準量設定（本店）",
+    parEditHint:"修改後按儲存，之後叫貨會用新基準量。", savePar:"儲存基準量",
+    orderDone:"訂單已記錄", orderDoneHint:"還差一步：把下面文字傳給廠商，廠商才會收到。", copy:"複製訂單文字", close:"關閉",
+    lines:"項", onhand:"現有", par:"基準量", qty:"叫量", totalL:"合計", dateL:"日期", whoL:"叫貨人",
     copied:"已複製", copyFail:"複製失敗，請長按文字手動複製", noOrders:"尚無叫貨紀錄",
     parSaved:"par 已儲存", parSaveFail:"par 儲存失敗，請重試", priceNA:"無牌價",
     draftRestored:"已恢復上次未送出的草稿", ordersUnit:"項",
@@ -594,6 +596,7 @@ function itemOf(vendorCode, itemName){
 
 /* ---------- 點貨畫面 ---------- */
 var CATEN = {"蔬菜":"Vegetables","肉類":"Meat","海鮮":"Seafood","中藥材":"Chinese Herbs","乾貨主食":"Dry Goods & Staples","醬料調味":"Sauces & Seasoning","飲品罐頭":"Drinks & Canned","包材雜貨":"Packaging & Supplies","其他":"Other"};
+var itemQuery = "";
 function renderCount(){
   var zc = "";
   BLOCKS.forEach(function(blk){
@@ -618,9 +621,10 @@ function renderCount(){
     + '<div class="nm" style="font-size:13px; color:var(--muted);"></div>'
     + '<div class="hd">' + t("par") + '</div><div class="hd">' + t("onhand") + "</div></div>";
   blockItems(blockOf()).forEach(function(r){
+    if (itemQuery && r.it.item.indexOf(itemQuery) === -1) return;
     var it = r.it, k = key(vkey(r.v), it.item);
     html += '<div class="irow cntrow"><div class="nm">' + esc(it.item) + "<small>" + esc(it.unit || "")
-      + (it.note ? " · " + esc(it.note) : "") + "</small></div>"
+      + (it.note && it.note.indexOf("點貨表長備庫存") !== 0 ? " · " + esc(it.note) : "") + "</small></div>"
       + '<div class="hd" style="font-size:15px; color:var(--ink); font-weight:700;">' + esc(it.par) + "</div>"
       + '<input type="text" min="0" step="any" inputmode="decimal" data-oh="' + esc(k) + '" value="'
       + esc(state.onhand[k] === undefined ? "" : state.onhand[k]) + '" placeholder="—"></div>';
@@ -657,9 +661,10 @@ function filledRows(){
 }
 function updateCountBar(){
   $("sumZone").textContent = blockOf().zh;
-  $("sumFilled").textContent = filledRows().length;
+  $("sumFilled").textContent = filledRows().length + "／" + blockItems(blockOf()).length;
 }
-$("countBy").addEventListener("input", function(){ state.countBy = this.value; saveDraft(); });
+$("countBy").addEventListener("input", function(){ state.countBy = this.value; saveDraft(); if ($("wasteBy") && !$("wasteBy").value) $("wasteBy").value = this.value; });
+$("itemSearch").addEventListener("input", function(){ itemQuery = this.value.trim(); renderCount(); });
 $("saveCountBtn").addEventListener("click", function(){
   var by = state.countBy.trim();
   if (!by){ flag("whoFlag", t("needWho"), "bad"); $("countBy").focus(); window.scrollTo(0, 0); return; }
@@ -704,6 +709,7 @@ $("pinBtn").addEventListener("click", function(){
   getJSON(EXEC_URL + "?pin=" + encodeURIComponent(pin) + "&store=" + encodeURIComponent(STORE)).then(function(j){
     if (!j || !j.auth){ flag("pinFlag", t("pinBad"), "bad"); return; }
     flag("pinFlag", ""); mgrPin = pin;
+    try{ lsSet("hoja-mgr-" + STORE_KEY, JSON.stringify({ pin: pin, date: torontoToday() })); }catch(e){}
     mgrRole = (j.who && j.who.role) || "";
     mgrWho = j.who || null;
     $("pinCard").style.display = "none"; $("mgrArea").style.display = "block";
@@ -987,6 +993,7 @@ $("copyBtn").addEventListener("click", function(){
     navigator.clipboard.writeText(ta.value).then(done, function(){ if (document.execCommand("copy")) done(); else toast(t("copyFail")); });
   } else if (document.execCommand("copy")) done(); else toast(t("copyFail"));
 });
+if (navigator.share){ var _sb = $("shareBtn"); _sb.style.display = ""; _sb.addEventListener("click", function(){ navigator.share({ text: $("summaryText").value }).catch(function(){}); }); }
 $("closeModalBtn").addEventListener("click", function(){ $("summaryModal").classList.remove("on"); });
 
 /* ---------- par 編輯 ---------- */
@@ -1464,6 +1471,7 @@ function initWaste(){
 }
 function submitWaste(){
   var by = $("wasteBy").value.trim();
+  if (!by && state.countBy && state.countBy.trim()){ by = state.countBy.trim(); $("wasteBy").value = by; }
   if (!by){ flag("wasteFlag", t("needWho"), "bad"); toast(t("needWho")); $("wasteBy").focus(); return; }
   var texts = [];
   document.querySelectorAll("#wasteRows .w-text").forEach(function(inp){
@@ -1486,6 +1494,10 @@ function submitWaste(){
   var had = loadDraft();
   if (state.countBy) $("countBy").value = state.countBy;
   initWaste();
+  var _qs = new URLSearchParams(location.search);
+  if (_qs.get("tab") === "manager") showView(true);
+  try{ var _mp = JSON.parse(lsGet("hoja-mgr-" + STORE_KEY) || "null");
+    if (_mp && _mp.pin && _mp.date === torontoToday()){ $("pinInput").value = _mp.pin; $("pinBtn").click(); } }catch(e){}
   var now = new Date();
   var wk = ["日","一","二","三","四","五","六"][now.getDay()];
   $("todayLine").textContent = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0")
