@@ -204,7 +204,7 @@
     </div>
     <div class="card" id="hqCard">
       <h2>🏢 <span data-i18n="hqTitle">總公司倉庫</span></h2>
-      <p class="hint" data-i18n="hqHint">向總公司叫貨：填數量後按送出，單子會直接進總公司倉庫的待出貨清單。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。</p>
+      <p class="hint" data-i18n="hqHint">向總公司叫貨：填現有量，系統照基準量自動算叫量（點數字可改），送出後進總公司倉庫的待出貨清單。基準量在店長專區設定。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。</p>
       <div id="hqList"></div>
       <button class="btn" id="hqSubmit" data-i18n="hqSubmit">送出總公司叫貨單</button>
       <div class="flag" id="hqFlag"></div>
@@ -366,7 +366,7 @@ var I18N = {
     copied:"已複製", copyFail:"複製失敗，請長按文字手動複製", pinBad:"密碼錯誤", noOrders:"尚無叫貨紀錄",
     parSaved:"par 已儲存", parSaveFail:"par 儲存失敗，請重試", unit:"單位", priceNA:"無牌價",
     draftRestored:"已恢復上次未送出的草稿", tapQty:"點叫量可手動改", ordersUnit:"項",
-    orderTitle:"叫貨單", vendorL:"廠商", dateL:"日期", whoL:"叫貨人", estL:"預估金額", hqTitle:"總公司倉庫", hqHint:"向總公司叫貨：填數量後按送出，單子會直接進總公司倉庫的待出貨清單。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。", hqSubmit:"送出總公司叫貨單", hqStock:"倉庫帳面", hqSent:"已送出，總公司會備貨 ✓", hqNeed:"還沒有填數量：先在總公司倉庫區填要叫的數量", hqSending:"送出中…" },
+    orderTitle:"叫貨單", vendorL:"廠商", dateL:"日期", whoL:"叫貨人", estL:"預估金額", hqTitle:"總公司倉庫", hqHint:"向總公司叫貨：填現有量，系統照基準量自動算叫量（點數字可改），送出後進總公司倉庫的待出貨清單。基準量在店長專區設定。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。", hqSubmit:"送出總公司叫貨單", hqStock:"倉庫帳面", hqSent:"已送出，總公司會備貨 ✓", hqNeed:"還沒有填數量：先在總公司倉庫區填要叫的數量", hqSending:"送出中…" },
   en: { pageName:"Hoja DT Ordering System", title:"Ordering", subtitle:"Enter on-hand qty — order qty is automatic", tabOrder:"Order", tabMgr:"Manager", tabMgrFull:"🔐 Manager",
     who:"Ordered by", whoPh:"Your name (required)", pickVendor:"Choose vendor", pickVendorHint:"Vendors marked “Today” take orders today.",
     addExtra:"＋ Ad-hoc item", searchCat:"Search the full catalog", searchCatPh:"Type an item name…", freeText:"Or enter free text",
@@ -679,25 +679,122 @@ var hqBook = {};   /* item -> 倉庫帳面量；wh_state 讀不到就維持空�
 var hqQty = {};
 try{ hqQty = JSON.parse(lsGet(HQ_DRAFT_KEY) || "{}") || {}; }catch(e){ hqQty = {}; }
 function hqFmt(n){ return String(Math.round(Number(n) * 100) / 100); }
+/* ---------- 總公司倉庫 v2：基準量＋現有量＋自動叫量（2026-12-18 Erica 定，比照一般廠商） ---------- */
+var hqParMap = {};
+var hqOh = {}, hqOvr = {};
+try{ var _hqd = JSON.parse(lsGet(HQ_DRAFT_KEY) || "{}") || {};
+  if (_hqd && _hqd.__v === 2){ hqOh = _hqd.oh || {}; hqOvr = _hqd.ovr || {}; hqQty = _hqd.qty || {}; }
+}catch(e){}
+function saveHQDraft(){ try{ lsSet(HQ_DRAFT_KEY, JSON.stringify({ __v: 2, qty: hqQty, oh: hqOh, ovr: hqOvr })); }catch(e){} }
+function hqShort(it){ return it.short || it.item; }
+function hqPar(it){ var p = hqParMap[hqShort(it)]; return (p === undefined || p === null || isNaN(p)) ? null : p; }
+function hqCatKey(it){
+  var nm = hqShort(it), found = null;
+  (STORE_DATA.vendors || []).forEach(function(v){ v.items.forEach(function(ci){
+    if (found) return;
+    if (ci.item === nm || ci.item.indexOf(nm) === 0) found = key(vkey(v), ci.item);
+  }); });
+  return found;
+}
+function hqEffOh(it){
+  var s = hqShort(it);
+  if (hqOh[s] !== undefined) return hqOh[s];
+  var ck = hqCatKey(it);
+  if (ck && state.onhand[ck] !== undefined && state.onhand[ck] !== "") return state.onhand[ck];
+  return "";
+}
+function hqAutoQty(it){
+  var par = hqPar(it); if (par === null) return null;
+  var oh = parseFloat(hqEffOh(it)); if (isNaN(oh)) return null;
+  var need = par - oh; return need > 0 ? Math.ceil(need * 100) / 100 : 0;
+}
+function hqFinalQty(it, i){
+  var s = hqShort(it);
+  if (hqOvr[s] !== undefined && hqOvr[s] !== ""){ var q = parseFloat(hqOvr[s]); return isNaN(q) ? 0 : q; }
+  var a = hqAutoQty(it); if (a !== null) return a;
+  var m = parseFloat(hqQty[i]); return isNaN(m) ? 0 : m;
+}
+function hqVendorObj(){
+  return { code: "HQ", name: "總公司倉庫", items: HQ_ITEMS.map(function(it){
+    return { item: hqShort(it), unit: it.unit || "", par: hqPar(it) };
+  }) };
+}
+function parVendorList(){ return (STORE_DATA.vendors || []).concat([hqVendorObj()]); }
 function renderHQ(){
   var box = $("hqList"); if (!box) return;
   box.innerHTML = HQ_ITEMS.map(function(it, i){
+    var s = hqShort(it);
     var has = (it.item in hqBook);
+    var par = hqPar(it);
+    var oh = hqEffOh(it);
+    var fq = hqFinalQty(it, i);
     var small = esc(it.item) + (it.unit ? " · " + esc(it.unit) : "")
-      + (has ? " · " + t("hqStock") + " " + hqFmt(hqBook[it.item]) : "");
-    return '<div class="hqrow"><div class="nm">' + esc(it.short || it.item) + "<small>" + small + "</small></div>"
-      + '<input type="text" min="0" step="any" inputmode="decimal" data-hq="' + i + '" value="'
-      + esc(hqQty[i] === undefined ? "" : hqQty[i]) + '" placeholder="數量"></div>';
+      + (has ? " · " + t("hqStock") + " " + hqFmt(hqBook[it.item]) : "")
+      + (par !== null && has && fq > hqBook[it.item] ? " · ⚠️ 倉庫只剩 " + hqFmt(hqBook[it.item]) : "");
+    var qtyCell;
+    if (par !== null){
+      qtyCell = '<div class="qty qtycol' + (hqOvr[s] !== undefined && hqOvr[s] !== "" ? " ovr" : "") + '" data-hqq="' + i + '">' + (fq > 0 || (hqOvr[s] !== undefined && hqOvr[s] !== "") ? fq : "—") + "</div>";
+    } else {
+      qtyCell = '<input type="text" min="0" step="any" inputmode="decimal" data-hq="' + i + '" value="'
+        + esc(hqQty[i] === undefined ? "" : hqQty[i]) + '" placeholder="數量">';
+    }
+    return '<div class="irow"><div class="nm">' + esc(s) + "<small>" + small + "</small></div>"
+      + '<div class="par">' + (par === null ? "—" : par) + "</div>"
+      + '<input type="text" min="0" step="any" inputmode="decimal" data-hqoh="' + i + '" value="' + esc(oh) + '" placeholder="現有量">'
+      + qtyCell + "</div>";
   }).join("");
   box.querySelectorAll("[data-hq]").forEach(function(inp){
     inp.addEventListener("input", function(){
       var i = inp.getAttribute("data-hq");
       if (inp.value === "") delete hqQty[i]; else hqQty[i] = inp.value;
-      lsSet(HQ_DRAFT_KEY, JSON.stringify(hqQty));
+      saveHQDraft();
     });
   });
-}
-function loadHQStock(){
+  box.querySelectorAll("[data-hqoh]").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      var i = parseInt(inp.getAttribute("data-hqoh"), 10);
+      var it = HQ_ITEMS[i], s = hqShort(it);
+      if (inp.value === "") delete hqOh[s]; else hqOh[s] = inp.value;
+      saveHQDraft();
+      var row = inp.closest(".irow");
+      var cell = row ? row.querySelector("[data-hqq]") : null;
+      if (cell){
+        var fq = hqFinalQty(it, i);
+        cell.textContent = (fq > 0 || (hqOvr[s] !== undefined && hqOvr[s] !== "") ? fq : "—");
+      }
+    });
+  });
+  box.querySelectorAll("[data-hqq]").forEach(function(cell){
+    cell.addEventListener("click", function(){
+      if (cell.querySelector("input")) return;
+      var i = parseInt(cell.getAttribute("data-hqq"), 10);
+      var it = HQ_ITEMS[i], s = hqShort(it);
+      var auto = hqAutoQty(it);
+      var cur = hqFinalQty(it, i);
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.inputMode = "decimal"; inp.value = cur > 0 ? cur : "";
+      inp.style.cssText = "width:62px; padding:6px 2px; font-size:16px; text-align:center;";
+      cell.textContent = ""; cell.appendChild(inp); inp.focus(); inp.select();
+      var doneEdit = false;
+      function commitEdit(save){
+        if (doneEdit) return; doneEdit = true;
+        if (save){
+          var val = inp.value.trim();
+          if (val === "" || (auto !== null && parseFloat(val) === auto)) delete hqOvr[s];
+          else hqOvr[s] = val;
+          saveHQDraft();
+        }
+        renderHQ();
+      }
+      inp.addEventListener("blur", function(){ commitEdit(true); });
+      inp.addEventListener("keydown", function(e){
+        if (e.key === "Enter"){ e.preventDefault(); commitEdit(true); }
+        if (e.key === "Escape"){ commitEdit(false); }
+      });
+      inp.addEventListener("click", function(e){ e.stopPropagation(); });
+    });
+  });
+}function loadHQStock(){
   if (!EXEC_URL || EXEC_URL.indexOf("%%") === 0) return;
   getJSON(EXEC_URL + "?type=wh_state").then(function(j){
     if (!j || !j.ok || !j.items) return;
@@ -709,8 +806,8 @@ $("hqSubmit").addEventListener("click", function(){
   if (!state.orderedBy.trim()){ flag("whoFlag", t("needWho"), "bad"); $("orderedBy").focus(); window.scrollTo(0, 0); return; }
   var lines = [];
   HQ_ITEMS.forEach(function(it, i){
-    var q = parseFloat(hqQty[i]);
-    if (!isNaN(q) && q > 0) lines.push({ item: it.item, unit: it.unit || "", qty: q, price: null });
+    var q = hqFinalQty(it, i);
+    if (q > 0) lines.push({ item: it.item, unit: it.unit || "", qty: q, price: null });
   });
   if (!lines.length){ flag("hqFlag", t("hqNeed"), "warn"); return; }
   flag("hqFlag", t("hqSending"), "warn");
@@ -719,7 +816,7 @@ $("hqSubmit").addEventListener("click", function(){
     if (!j || !j.ok) throw new Error("bad");
     flag("hqFlag", t("hqSent"), "ok");
     toast(t("hqSent"));
-    hqQty = {}; lsSet(HQ_DRAFT_KEY, "{}"); renderHQ();
+    hqQty = {}; hqOh = {}; hqOvr = {}; saveHQDraft(); renderHQ();
   }).catch(function(){ flag("hqFlag", t("sendFail"), "bad"); });
 });
 loadHQStock();
@@ -1465,7 +1562,7 @@ function bindParVendors(){
 function renderParEdit(){
   parEdits = {};
   var html = "";
-  (STORE_DATA.vendors || []).forEach(function(v, vi){
+  parVendorList().forEach(function(v, vi){
     var vk = vkey(v);
     var pOpen = vi === 0 || !!parOpenVendors[vk];
     html += '<div class="parvend' + (pOpen ? "" : " closed") + '"><div class="parvhead" data-parvhead="' + esc(vk) + '"><span class="chev">\u25be</span><span class="parvname">' + esc(v.name) + '</span><span class="parvcnt">' + v.items.length + ' \u9805</span><span class="parvedit" data-parvedit="' + esc(vk) + '"></span></div><div class="parvbody">';
@@ -1513,6 +1610,7 @@ function syncPar(){
     if (!j || !j.ok || !j.par) return;
     var map = {};
     j.par.forEach(function(r){ map[String(r.vendor) + "|" + r.item] = parseFloat(r.par); });
+    j.par.forEach(function(r){ if (String(r.vendor) === "HQ") hqParMap[String(r.item)] = parseFloat(r.par); });
     var changed = false;
     (STORE_DATA.vendors || []).forEach(function(v){
       v.items.forEach(function(it){
@@ -1521,6 +1619,7 @@ function syncPar(){
       });
     });
     if (changed){ renderItems(); updateSummary(); }
+    renderHQ();
   }).catch(function(){});
 }
 
@@ -1562,6 +1661,7 @@ function applyLatestCounts(counts){
   });
   renderLatestCountInfo();
   if (changed){ renderItems(); updateSummary(); }
+  renderHQ();
 }
 function renderLatestCountInfo(){
   var el = $("latestCountInfo"); if (!el) return;
