@@ -198,6 +198,7 @@
       <h2>🏢 <span data-i18n="hqTitle">總公司倉庫</span></h2>
       <p class="hint" data-i18n="hqHint">向總公司叫貨：填現有量，系統照基準量自動算叫量（點數字可改），送出後進總公司倉庫的待出貨清單。基準量在店長專區設定。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。</p>
       <div id="hqList"></div>
+      <div id="hqEst" style="margin:10px 0 2px; font-weight:700; text-align:right;"></div>
       <button class="btn" id="hqSubmit" data-i18n="hqSubmit">送出總公司叫貨單</button>
       <div class="flag" id="hqFlag"></div>
     </div>
@@ -354,7 +355,7 @@ var I18N = {
     copied:"已複製", copyFail:"複製失敗，請長按文字手動複製", pinBad:"密碼錯誤", noOrders:"尚無叫貨紀錄",
     parSaved:"par 已儲存", parSaveFail:"par 儲存失敗，請重試", ouL:"叫貨單位", pcL:"每箱數量", parRejL:"項換算設定被拒絕", unit:"單位", priceNA:"無牌價",
     draftRestored:"已恢復上次未送出的草稿", tapQty:"點叫量可手動改", ordersUnit:"項",
-    orderTitle:"叫貨單", vendorL:"廠商", dateL:"日期", whoL:"叫貨人", estL:"預估金額", hqTitle:"總公司倉庫", hqHint:"向總公司叫貨：填現有量，系統照基準量自動算叫量（點數字可改），送出後進總公司倉庫的待出貨清單。基準量在店長專區設定。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。", hqSubmit:"送出總公司叫貨單", hqStock:"倉庫帳面", hqSent:"已送出，總公司會備貨 ✓", hqNeed:"還沒有填數量：先在總公司倉庫區填要叫的數量", hqSending:"送出中…" },
+    orderTitle:"叫貨單", vendorL:"廠商", dateL:"日期", whoL:"叫貨人", estL:"預估金額", hqTitle:"總公司倉庫", hqHint:"向總公司叫貨：填現有量，系統照基準量自動算叫量（點數字可改），送出後進總公司倉庫的待出貨清單。基準量在店長專區設定。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。", hqSubmit:"送出總公司叫貨單", hqStock:"倉庫帳面", hqSent:"已送出，總公司會備貨 ✓", hqEstPart:"項無售價、未計入", hqNeed:"還沒有填數量：先在總公司倉庫區填要叫的數量", hqSending:"送出中…" },
   en: { pageName:"Hoja Lamb 🐑 Ordering System", title:"Ordering", subtitle:"Enter on-hand qty — order qty is automatic", tabOrder:"Order", tabMgr:"Manager", tabMgrFull:"🔐 Manager",
     who:"Ordered by", whoPh:"Your name (required)", pickVendor:"Choose vendor", pickVendorHint:"Vendors marked “Today” take orders today.",
     addExtra:"＋ Ad-hoc item", searchCat:"Search the full catalog", searchCatPh:"Type an item name…", freeText:"Or enter free text",
@@ -370,7 +371,7 @@ var I18N = {
     copied:"Copied", copyFail:"Copy failed — long-press the text to copy manually", pinBad:"Wrong PIN", noOrders:"No orders yet",
     parSaved:"Par saved", parSaveFail:"Par save failed — please retry", ouL:"Order unit", pcL:"Per case", parRejL:"conversion setting(s) rejected", unit:"Unit", priceNA:"no list price",
     draftRestored:"Restored your unsent draft", tapQty:"Tap order qty to override", ordersUnit:"items",
-    orderTitle:"Order", vendorL:"Vendor", dateL:"Date", whoL:"Ordered by", estL:"Estimated total", hqTitle:"HQ Warehouse", hqHint:"Order from the head-office warehouse: enter quantities and submit — the order goes straight to the warehouse pick list. The warehouse book stock is shown under each item when available.", hqSubmit:"Submit HQ warehouse order", hqStock:"Warehouse stock", hqSent:"Submitted — HQ will prepare the goods ✓", hqNeed:"No quantities yet — enter quantities in the HQ Warehouse section first", hqSending:"Sending…" }
+    orderTitle:"Order", vendorL:"Vendor", dateL:"Date", whoL:"Ordered by", estL:"Estimated total", hqTitle:"HQ Warehouse", hqHint:"Order from the head-office warehouse: enter quantities and submit — the order goes straight to the warehouse pick list. The warehouse book stock is shown under each item when available.", hqSubmit:"Submit HQ warehouse order", hqStock:"Warehouse stock", hqSent:"Submitted — HQ will prepare the goods ✓", hqEstPart:"items without a price, not counted", hqNeed:"No quantities yet — enter quantities in the HQ Warehouse section first", hqSending:"Sending…" }
 };
 var lang = lsGet("hoja-order-lang") || "zh";
 function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.zh[k] || k; }
@@ -677,7 +678,7 @@ $("freeAddBtn").addEventListener("click", function(){
 });
 
 /* ---------- 總公司倉庫叫貨（vendor=HQ；單子進 Larry 待出貨清單） ---------- */
-var HQ_ITEMS = [{"item": "Canned red beans. 6cans/box", "short": "紅豆罐頭", "unit": "箱"}, {"item": "Canned Job's Tears 6cans/box", "short": "薏仁罐頭", "unit": "箱"}, {"item": "Winter melon sugar 冬瓜磚 一箱20塊", "short": "冬瓜磚", "unit": "箱"}, {"item": "Fried Shallot Crisps 油蔥酥 一箱 16包", "short": "油蔥酥", "unit": "箱"}, {"item": "Chopstick 吉祥筷100包", "short": "吉祥筷", "unit": "箱"}, {"item": "手工白麵線 – Handmade white Noodles 一箱 (6包 每包3kg)", "short": "白麵線", "unit": "箱"}, {"item": "愛之味麻椒醬6罐/1箱", "short": "漢方麻辣醬", "unit": "箱"}, {"item": "Sweet and Bean Curd/甜酒豆腐乳 一箱 (6罐 750g)", "short": "甜腐乳醬", "unit": "箱"}, {"item": "Spicy Bean Curd / 辣豆腐乳 一箱 (6罐 750g)", "short": "辣腐乳醬", "unit": "箱"}, {"item": "十全辣豆瓣醬 Spicy Chilli Bean Sauce", "short": "十全辣豆瓣", "unit": "箱"}, {"item": "調和麻油 Sesame oil 6罐/箱 3kg/罐", "short": "麻油", "unit": "箱"}, {"item": "Clay Pot 大砂鍋108-9 一箱(10個)", "short": "大砂鍋", "unit": "箱"}, {"item": "Popsicle plastic bag 冰棒袋", "short": "冰棒袋", "unit": "箱"}, {"item": "HOJA Beer glasses 好呷啤酒杯", "short": "啤酒杯", "unit": "個"}, {"item": "剝皮辣椒（每箱6罐共24kg）", "short": "剝皮辣椒", "unit": "箱"}, {"item": "紅糟醬", "short": "紅糟醬", "unit": "箱"}, {"item": "Clay Pot 小砂鍋108-7 一箱(16個)", "short": "小砂鍋", "unit": "箱"}, {"item": "米酒", "short": "米酒", "unit": ""}, {"item": "黑糖", "short": "黑糖", "unit": ""}, {"item": "烏梅汁", "short": "烏梅汁", "unit": ""}, {"item": "烏醋", "short": "烏醋", "unit": ""}, {"item": "皮蛋", "short": "皮蛋", "unit": ""}, {"item": "可樂果", "short": "可樂果", "unit": ""}, {"item": "油膏", "short": "油膏", "unit": ""}, {"item": "醬油", "short": "醬油", "unit": ""}, {"item": "蘋果西打", "short": "蘋果西打", "unit": ""}, {"item": "黑松沙士", "short": "黑松沙士", "unit": ""}, {"item": "牛奶糖", "short": "牛奶糖", "unit": ""}, {"item": "馬玉山", "short": "馬玉山", "unit": ""}, {"item": "鐵人牌", "short": "鐵人牌", "unit": ""}];
+var HQ_ITEMS = [{"item": "Canned red beans. 6cans/box", "short": "紅豆罐頭", "unit": "箱", "price": 110}, {"item": "Canned Job's Tears 6cans/box", "short": "薏仁罐頭", "unit": "箱", "price": 100}, {"item": "Winter melon sugar 冬瓜磚 一箱20塊", "short": "冬瓜磚", "unit": "箱", "price": 61}, {"item": "Fried Shallot Crisps 油蔥酥 一箱 16包", "short": "油蔥酥", "unit": "箱", "price": 105}, {"item": "Chopstick 吉祥筷100包", "short": "吉祥筷", "unit": "箱"}, {"item": "手工白麵線 – Handmade white Noodles 一箱 (6包 每包3kg)", "short": "白麵線", "unit": "箱", "price": 152}, {"item": "愛之味麻椒醬6罐/1箱", "short": "漢方麻辣醬", "unit": "箱", "price": 190}, {"item": "Sweet and Bean Curd/甜酒豆腐乳 一箱 (6罐 750g)", "short": "甜腐乳醬", "unit": "箱", "price": 72}, {"item": "Spicy Bean Curd / 辣豆腐乳 一箱 (6罐 750g)", "short": "辣腐乳醬", "unit": "箱", "price": 72}, {"item": "十全辣豆瓣醬 Spicy Chilli Bean Sauce", "short": "十全辣豆瓣", "unit": "箱", "price": 76.5}, {"item": "調和麻油 Sesame oil 6罐/箱 3kg/罐", "short": "麻油", "unit": "箱", "price": 195}, {"item": "Clay Pot 大砂鍋108-9 一箱(10個)", "short": "大砂鍋", "unit": "箱"}, {"item": "Popsicle plastic bag 冰棒袋", "short": "冰棒袋", "unit": "箱", "price": 210}, {"item": "HOJA Beer glasses 好呷啤酒杯", "short": "啤酒杯", "unit": "個", "price": 4.25}, {"item": "剝皮辣椒（每箱6罐共24kg）", "short": "剝皮辣椒", "unit": "箱", "price": 155}, {"item": "紅糟醬", "short": "紅糟醬", "unit": "箱", "price": 300}, {"item": "Clay Pot 小砂鍋108-7 一箱(16個)", "short": "小砂鍋", "unit": "箱", "price": 320}, {"item": "米酒", "short": "米酒", "unit": ""}, {"item": "黑糖", "short": "黑糖", "unit": ""}, {"item": "烏梅汁", "short": "烏梅汁", "unit": ""}, {"item": "烏醋", "short": "烏醋", "unit": ""}, {"item": "皮蛋", "short": "皮蛋", "unit": ""}, {"item": "可樂果", "short": "可樂果", "unit": ""}, {"item": "油膏", "short": "油膏", "unit": ""}, {"item": "醬油", "short": "醬油", "unit": ""}, {"item": "蘋果西打", "short": "蘋果西打", "unit": ""}, {"item": "黑松沙士", "short": "黑松沙士", "unit": ""}, {"item": "牛奶糖", "short": "牛奶糖", "unit": ""}, {"item": "馬玉山", "short": "馬玉山", "unit": ""}, {"item": "鐵人牌", "short": "鐵人牌", "unit": ""}];
 var HQ_DRAFT_KEY = "hoja-order-hq-" + STORE_KEY;
 var hqBook = {};   /* item -> 倉庫帳面量；wh_state 讀不到就維持空，頁面不顯示數字、不擋叫貨 */
 var hqQty = {};
@@ -733,6 +734,7 @@ function renderHQ(){
     var oh = hqEffOh(it);
     var fq = hqFinalQty(it, i);
     var small = esc(it.item) + (it.unit ? " · " + esc(it.unit) : "")
+      + (it.price ? " · $" + hqFmt(it.price) + "/" + esc(it.unit || "") : "")
       + (has ? " · " + t("hqStock") + " " + hqFmt(hqBook[it.item]) : "")
       + (par !== null && has && fq > hqBook[it.item] ? " · ⚠️ 倉庫只剩 " + hqFmt(hqBook[it.item]) : "");
     var qtyCell;
@@ -752,6 +754,7 @@ function renderHQ(){
       var i = inp.getAttribute("data-hq");
       if (inp.value === "") delete hqQty[i]; else hqQty[i] = inp.value;
       saveHQDraft();
+      updateHQEst();
     });
   });
   box.querySelectorAll("[data-hqoh]").forEach(function(inp){
@@ -766,6 +769,7 @@ function renderHQ(){
         var fq = hqFinalQty(it, i);
         cell.textContent = (fq > 0 || (hqOvr[s] !== undefined && hqOvr[s] !== "") ? fq : "—");
       }
+      updateHQEst();
     });
   });
   box.querySelectorAll("[data-hqq]").forEach(function(cell){
@@ -798,7 +802,20 @@ function renderHQ(){
       inp.addEventListener("click", function(e){ e.stopPropagation(); });
     });
   });
-}function loadHQStock(){
+  updateHQEst();
+}
+function updateHQEst(){
+  var el = $("hqEst"); if (!el) return;
+  var tot = 0, lines = 0, noprice = 0;
+  HQ_ITEMS.forEach(function(it, i){
+    var q = hqFinalQty(it, i);
+    if (q > 0){ lines++; if (it.price) tot += q * it.price; else noprice++; }
+  });
+  if (!lines){ el.textContent = ""; return; }
+  el.textContent = t("estL") + " $" + (Math.round(tot * 100) / 100).toFixed(2)
+    + (noprice ? " (" + noprice + " " + t("hqEstPart") + ")" : "");
+}
+function loadHQStock(){
   if (!EXEC_URL || EXEC_URL.indexOf("%%") === 0) return;
   getJSON(EXEC_URL + "?type=wh_state").then(function(j){
     if (!j || !j.ok || !j.items) return;
@@ -815,15 +832,15 @@ function renderHQ(){
 }
 $("hqSubmit").addEventListener("click", function(){
   if (!state.orderedBy.trim()){ flag("whoFlag", t("needWho"), "bad"); $("orderedBy").focus(); window.scrollTo(0, 0); return; }
-  var lines = [];
+  var lines = [], est = 0;
   HQ_ITEMS.forEach(function(it, i){
     var q = hqFinalQty(it, i);
-    if (q > 0) lines.push({ item: it.item, unit: it.unit || "", qty: q, price: null });
+    if (q > 0){ lines.push({ item: it.item, unit: it.unit || "", qty: q, price: it.price || null }); if (it.price) est += q * it.price; }
   });
   if (!lines.length){ flag("hqFlag", t("hqNeed"), "warn"); return; }
   flag("hqFlag", t("hqSending"), "warn");
   postJSON({ type: "order", store: STORE, vendor: "HQ", vendorName: "總公司倉庫",
-    orderedBy: state.orderedBy.trim(), items: lines, estTotal: 0 }).then(function(j){
+    orderedBy: state.orderedBy.trim(), items: lines, estTotal: Math.round(est * 100) / 100 }).then(function(j){
     if (!j || !j.ok) throw new Error("bad");
     flag("hqFlag", t("hqSent"), "ok");
     toast(t("hqSent"));
