@@ -122,6 +122,11 @@
   .hqrow .nm small{display:block; color:var(--muted); font-weight:500; font-size:12px;}
   .hqrow input{padding:9px 4px; font-size:16px;}
   body.count-mode #hqCard{display:none;}
+  /* ── HQ 併入廠商選擇（2026-12-22 Ike 建議）：選到「總公司倉庫」才顯示 HQ 卡，隱藏一般廠商控制項與底部送出列 ── */
+  body:not(.hqsel) #hqCard{display:none;}
+  body.hqsel #itemList, body.hqsel #itemSearch, body.hqsel #addExtraBtn, body.hqsel #extraArea, body.hqsel #extraList, body.hqsel #latestCountInfo{display:none !important;}
+  body.hqsel #sumbar{display:none !important;}
+  body.count-mode .chip-hq{display:none;}
 
   /* ── 清單排序（v2.6 比照一店，2026-12-11） ── */
   .vhead{font-size:16px; font-weight:800; margin:14px 0 2px;}
@@ -519,6 +524,7 @@ function renderChips(){
       + esc(v.name) + (v.code ? ' <small style="color:var(--muted)">' + esc(v.code) + "</small>" : "")
       + (isToday(v.freq) ? '<span class="today">' + t("today") + "</span>" : "") + "</button>";
   });
+  html += '<button class="chip chip-hq' + (state.vendor === "HQ" ? " on" : "") + '" data-v="HQ">🏢 ' + esc(t("hqTitle")) + "</button>";
   $("chips").innerHTML = html;
   document.querySelectorAll("#chips .chip").forEach(function(c){
     c.addEventListener("click", function(){ state.vendor = c.getAttribute("data-v"); saveDraft(); renderAll(); });
@@ -642,7 +648,10 @@ function updateSummary(){
   $("sumLines").textContent = (r.counted || []).length + (_tot ? "／" + _tot : "");
   $("sumAmt").textContent = fmt(r.total);
 }
-function renderAll(){ renderChips(); renderItems(); renderExtras(); updateSummary(); }
+function renderAll(){ renderChips(); renderItems(); renderExtras(); updateSummary(); applyHQSel(); }
+function applyHQSel(){
+  document.body.classList.toggle("hqsel", state.vendor === "HQ" && state.mode !== "count");
+}
 
 /* ---------- 臨時品項 ---------- */
 $("addExtraBtn").addEventListener("click", function(){
@@ -862,9 +871,11 @@ function applyMode(){
   if (mb){ if (inMgr){ mb.style.display = "none"; } else { mb.style.display = ""; mb.className = "mode-banner " + (count ? "mb-count" : "mb-order"); mb.textContent = count ? "📋 點貨模式：只更新庫存，不會送出訂單" : "🛒 叫貨模式：送出後記得把訂單文字傳給廠商"; } }
   updateSummary();
   renderLatestCountInfo();
+  applyHQSel();
 }
 function setMode(m){
   if (inMgr) showView(false);
+  if (m === "count" && state.vendor === "HQ" && (STORE_DATA.vendors || []).length){ state.vendor = vkey(STORE_DATA.vendors[0]); renderAll(); }
   if (state.mode !== m){ state.mode = m; saveDraft(); } /* onhand 草稿兩模式共用，不清除 */
   applyMode();
   if (m === "count") syncLatestCounts(); /* v3.7：切到只點貨重抓最新點貨 */
