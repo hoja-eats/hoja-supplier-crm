@@ -838,7 +838,7 @@ function renderOrders(orders){
     return '<div class="ord"><div class="h"><span>' + esc(o.vendorName || o.vendor) + "</span><span>$"
       + fmt(parseFloat(o.estTotal) || 0) + '</span></div><div class="m">' + esc(o.submittedAt) + " · "
       + esc(o.orderedBy) + " · " + (o.itemCount || items.length) + " " + t("ordersUnit") + '</div><div class="it">'
-      + items.map(function(l){ return esc(l.item) + " × " + esc(l.qty) + (l.unit ? " " + esc(l.unit) : ""); }).join("\n")
+      + items.map(function(l){ return esc(l.item) + " " + esc(l.qty) + (l.unit ? " " + esc(l.unit) : ""); }).join("\n")
       + "</div></div>";
   }).join("");
 }
@@ -1010,7 +1010,7 @@ function sendSummaryOrder(vc, j){
     var txt = "HOJA " + STORE + " " + t("orderTitle") + "\n"
       + t("vendorL") + "：" + v.name + (v.code ? " (" + v.code + ")" : "") + "\n"
       + t("dateL") + "：" + ($("sumDate").value || torontoToday()) + "\n———\n"
-      + items.map(function(l){ return l.item + " × " + l.qty + (l.unit ? " " + l.unit : ""); }).join("\n")
+      + items.map(function(l){ return l.item + " " + l.qty + (l.unit ? " " + l.unit : ""); }).join("\n")
       + "\n———\n" + t("estL") + "：$" + fmt(total);
     $("summaryText").value = txt;
     $("summaryModal").classList.add("on");
