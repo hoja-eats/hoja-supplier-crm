@@ -886,7 +886,7 @@ function showOrderCheck(r){
     if (n) others.push(v2.name + " " + n + " 項");
   });
   var html = "<p><b>" + esc(r.vendor.name) + "</b> 將送出 " + r.lines.length + " 項，預估 $" + fmt(r.total) + "</p>";
-  html += '<div style="max-height:180px; overflow:auto; font-size:14px; line-height:1.7;">' + r.lines.map(function(l){ return esc(l.item) + " × " + l.qty + (l.unit ? " " + esc(l.unit) : ""); }).join("<br>") + "</div>";
+  html += '<div style="max-height:180px; overflow:auto; font-size:14px; line-height:1.7;">' + r.lines.map(function(l){ return esc(l.item) + " " + l.qty + (l.unit ? " " + esc(l.unit) : ""); }).join("<br>") + "</div>";
   if (noPrice.length) html += '<p style="color:#e8a33d;">⚠️ 無牌價（金額未計入）：' + noPrice.map(esc).join("、") + "</p>";
   if (ovrNames.length) html += "<p>✏️ 手動改過叫量：" + ovrNames.map(esc).join("、") + "</p>";
   if (others.length) html += '<p style="color:#e8a33d;">⚠️ 其他廠商還有未送出的填寫：' + others.map(esc).join("、") + "（送完這家記得回去送）</p>";
@@ -935,7 +935,7 @@ $("submitBtn").addEventListener("click", function(){
     var txt = "HOJA " + STORE + " " + t("orderTitle") + "\n"
       + t("vendorL") + "：" + r.vendor.name + (r.vendor.code ? " (" + r.vendor.code + ")" : "") + "\n"
       + t("dateL") + "：" + dateStr + "\n" + t("whoL") + "：" + rec.orderedBy + "\n———\n"
-      + r.lines.map(function(l){ return l.item + " × " + l.qty + (l.unit ? " " + l.unit : ""); }).join("\n")
+      + r.lines.map(function(l){ return l.item + " " + l.qty + (l.unit ? " " + l.unit : ""); }).join("\n")
       + "\n———\n" + t("estL") + "：$" + fmt(r.total);
     $("summaryText").value = txt;
     $("summaryModal").classList.add("on");
@@ -1111,7 +1111,7 @@ function renderOrders(orders){
     return '<div class="ord"><div class="h"><span>' + esc(o.vendorName || o.vendor) + "</span><span>$"
       + fmt(parseFloat(o.estTotal) || 0) + '</span></div><div class="m">' + esc(o.submittedAt) + " · "
       + esc(o.orderedBy) + " · " + (o.itemCount || items.length) + " " + t("ordersUnit") + '</div><div class="it">'
-      + items.map(function(l){ return esc(l.item) + " × " + esc(l.qty) + (l.unit ? " " + esc(l.unit) : ""); }).join("\n")
+      + items.map(function(l){ return esc(l.item) + " " + esc(l.qty) + (l.unit ? " " + esc(l.unit) : ""); }).join("\n")
       + "</div></div>";
   }).join("");
 }
@@ -1410,7 +1410,7 @@ function sendSummaryOrder(vc, j){
     var txt = "HOJA " + STORE + " " + t("orderTitle") + "\n"
       + t("vendorL") + "：" + v.name + (v.code ? " (" + v.code + ")" : "") + "\n"
       + t("dateL") + "：" + (($("sumDate") && $("sumDate").value) || torontoToday()) + "\n———\n"
-      + items.map(function(l){ return l.item + " × " + l.qty + (l.unit ? " " + l.unit : ""); }).join("\n")
+      + items.map(function(l){ return l.item + " " + l.qty + (l.unit ? " " + l.unit : ""); }).join("\n")
       + "\n———\n" + t("estL") + "：$" + fmt(total);
     $("summaryText").value = txt;
     $("summaryModal").classList.add("on");
