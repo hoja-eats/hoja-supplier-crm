@@ -566,24 +566,29 @@ function applyLayoutOverrides(rows){
   });
 }
 var DRAFT_KEY = "hoja-order-draft-" + STORE_KEY;
-var state = { zone: "後場", block: "後場|daily", onhand: {}, countBy: "" };
+var state = { zone: "後場", block: "後場|daily", onhand: {}, onhandDate: {}, countBy: "" };
 function vkey(v){ return v.code || v.name; }
 function key(vendorKey, item){ return vendorKey + "|" + item; }
 function saveDraft(){
-  lsSet(DRAFT_KEY, JSON.stringify({ zone: state.zone, block: state.block, onhand: state.onhand, countBy: state.countBy, savedAt: new Date().toISOString() }));
+  lsSet(DRAFT_KEY, JSON.stringify({ zone: state.zone, block: state.block, onhand: state.onhand, onhandDate: state.onhandDate, countBy: state.countBy, savedAt: new Date().toISOString() }));
 }
 function loadDraft(){
   try{
     var d = JSON.parse(lsGet(DRAFT_KEY) || "null");
     if (!d) return false;
-    var staleDraft = false;
-    if (d.savedAt){ var sdd = new Date(d.savedAt); if (!isNaN(sdd)) staleDraft = torontoStamp_(sdd).slice(0, 10) !== torontoToday(); }
+    var dDate = null;
+    if (d.savedAt){ var sdd = new Date(d.savedAt); if (!isNaN(sdd)) dDate = torontoStamp_(sdd).slice(0, 10); }
+    var staleDraft = !countRetainOk_(dDate);
     var blk = null;
     BLOCKS.forEach(function(b){ if (b.id === d.block) blk = b; });
     if (!blk && ZONES.indexOf(d.zone) >= 0)
       BLOCKS.forEach(function(b){ if (!blk && b.zone === d.zone) blk = b; });
     if (blk){ state.block = blk.id; state.zone = blk.zone; }
-    state.onhand = staleDraft ? {} : (d.onhand || {}); state.countBy = d.countBy || "";
+    state.onhand = staleDraft ? {} : (d.onhand || {});
+    state.onhandDate = {};
+    if (!staleDraft){ if (d.onhandDate) state.onhandDate = d.onhandDate;
+      Object.keys(state.onhand).forEach(function(k){ if (!state.onhandDate[k]) state.onhandDate[k] = dDate; }); }
+    state.countBy = d.countBy || "";
     return true;
   }catch(e){ return false; }
 }
@@ -638,7 +643,7 @@ function renderCount(){
   document.querySelectorAll("[data-oh]").forEach(function(inp){
     inp.addEventListener("input", function(){
       var k = inp.getAttribute("data-oh");
-      if (inp.value === "") delete state.onhand[k]; else state.onhand[k] = inp.value;
+      if (inp.value === ""){ delete state.onhand[k]; delete state.onhandDate[k]; } else { state.onhand[k] = inp.value; state.onhandDate[k] = torontoToday(); }
       saveDraft(); updateCountBar();
     });
   });
@@ -1237,7 +1242,7 @@ function submitItemEdit(vendor, origName, rawName, rawUnit, rawVendor, applyBtn)
     }
     var effVendor = (newVendor && newVendor !== vendor) ? newVendor : vendor;
     var oldK = vendor + "|" + origName, newK = effVendor + "|" + newName;
-    if (state.onhand[oldK] !== undefined){ state.onhand[newK] = state.onhand[oldK]; delete state.onhand[oldK]; saveDraft(); }
+    if (state.onhand[oldK] !== undefined){ state.onhand[newK] = state.onhand[oldK]; delete state.onhand[oldK]; if (state.onhandDate[oldK] !== undefined){ state.onhandDate[newK] = state.onhandDate[oldK]; delete state.onhandDate[oldK]; } saveDraft(); }
     [layCount, layOrder].forEach(function(list){
       (list || []).forEach(function(g){
         (g.rows || []).forEach(function(r){ if (r.name === origName){ r.name = newName; r.unit = newUnit; if (effVendor !== vendor && r.vname !== undefined) r.vname = vendorNameOf(effVendor); } });
@@ -1427,6 +1432,15 @@ function loadLayout(){
   }).catch(function(){});
 }
 
+
+function torontoYesterday_(){
+  var d = new Date(torontoToday() + "T12:00:00"); d.setDate(d.getDate() - 1);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function torontoHour_(){ var s = torontoStamp_(new Date()); var h = parseInt(s.slice(11, 13), 10); return isNaN(h) ? 0 : h; }
+/* v4.0 點貨資料保留（2026-12-26 Erica 裁決）：今天，或昨天且多倫多未過中午 12:00 */
+function countRetainOk_(dateStr){ if (!dateStr) return false; if (dateStr === torontoToday()) return true; return dateStr === torontoYesterday_() && torontoHour_() < 12; }
+function onhandToday_(k){ return state.onhandDate[k] === torontoToday(); }
 /* ---------- v3.7 跨裝置點貨聯動：讀回後端最新點貨（PIN-free latest_counts） ---------- */
 var latestCountMeta = { at: "", by: "" };
 function torontoStamp_(d){
@@ -1453,15 +1467,17 @@ function syncLatestCounts(){
 function applyLatestCounts(counts){
   var curT = draftSavedAtToronto_();
   var changed = false;
+  Object.keys(state.onhandDate).forEach(function(k){ if (!countRetainOk_(state.onhandDate[k])){ delete state.onhand[k]; delete state.onhandDate[k]; changed = true; } });
   Object.keys(counts).forEach(function(k){
     var c = counts[k]; if (!c) return;
     var at = String(c.at || "");
     if (at > latestCountMeta.at) latestCountMeta = { at: at, by: c.by || "" };
-    if (at.slice(0, 10) !== torontoToday()) return; /* v3.9 只帶入今天（多倫多）的點貨，跨日不帶入表單 */
+    var cDate = at.slice(0, 10);
+    if (!countRetainOk_(cDate)) return; /* v4.0 保留到隔日中午 12:00（多倫多）；昨天的值只供點貨核對，叫貨計算只認今天（onhandToday_ 把關） */
     /* 本機有未送出的輸入且草稿時間較新 → 保留本機值，不覆蓋 */
     if (Object.prototype.hasOwnProperty.call(state.onhand, k) && curT && at <= curT) return;
     var v = (c.onhand === null || c.onhand === undefined) ? "" : String(c.onhand);
-    if (state.onhand[k] !== v){ state.onhand[k] = v; changed = true; }
+    if (state.onhand[k] !== v || state.onhandDate[k] !== cDate){ state.onhand[k] = v; state.onhandDate[k] = cDate; changed = true; }
   });
   renderLatestCountInfo();
   if (changed) renderCount();
