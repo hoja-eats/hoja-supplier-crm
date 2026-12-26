@@ -186,6 +186,7 @@
       <div class="chips" id="zoneChips"></div>
       <div id="latestCountInfo" class="hint" style="display:none; margin:2px 0 8px;"></div>
       <input type="text" id="itemSearch" placeholder="🔍 搜尋品項…" autocomplete="off" style="margin:0 0 10px;">
+      <button class="btn ghost" id="clearCountBtn" data-i18n="clearCount" style="margin:0 0 10px;">🧹 清除數字・開始新點貨</button>
       <div id="countList"></div>
       <div class="flag" id="saveFlag"></div>
     </div>
@@ -314,7 +315,7 @@ var I18N = {
   zh: { pageName:"HOJA 一店叫貨系統", title:"點貨", subtitle:"各崗位先點貨，店長彙總叫貨", tabCount:"📋 點貨", latestCountL:"最新點貨", wasteTitle:"🗑️ 損耗登記", wasteHint:"打破碗盤、杯子等器具破損時寫一筆，店長專區會統計。", wasteByL:"登記人", wasteTextPh:"損耗內容，例：打破碗 2 個", wasteAdd:"＋ 加一筆", wasteSubmit:"送出損耗登記", wasteNeedText:"請先填損耗內容", wasteSending:"傳送中…", wasteSaved:"損耗已登記", wstTitle:"🗑️ 損耗統計", wstDay:"日", wstWeek:"週", wstMonth:"月", wstNone:"本期無損耗紀錄", wstTotal:"本期共 {n} 筆", wstByPre:"登記人：", wstUnit:"筆", wstFail:"損耗資料載入失敗，請稍後重試。", wstHint:"員工送出「損耗登記」後，這裡即時統計本店紀錄。",   tabMgrFull:"🔐 店長專區",
     whoCount:"點貨人", whoPh:"請輸入姓名（必填）", pinPh:"密碼",
     pickZone:"選擇崗位", pickZoneHint:"只填你負責崗位的現有量，按「儲存點貨」存檔；店長會彙總各崗位數量後統一叫貨。",
-    saveCount:"儲存點貨", filledL:"項已填", savedCount:"點貨已儲存 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量",
+    saveCount:"儲存點貨", filledL:"項已填", savedCount:"點貨已儲存 ✓", clearCount:"🧹 清除數字・開始新點貨", clearCountConfirm:"確定要清除目前數字、開始新的點貨嗎？（只清這一頁的數字，已送出的紀錄不會受影響）", clearCountDone:"已清除，開始新的點貨 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量",
     needWho:"請先填寫點貨人姓名", pinBad:"密碼錯誤", saving:"儲存中…",
     sendFail:"送出失敗，請檢查網路後再試一次（草稿已保留）",
     mgrLogin:"店長登入", mgrLoginHint:"輸入個人密碼（與結帳系統的店長密碼相同）查看叫貨紀錄與調整基準量。", unlock:"解鎖",
@@ -342,7 +343,7 @@ var I18N = {
   en: { pageName:"Hoja FMP Ordering System", title:"Stock Count", subtitle:"Each station counts first — the manager places one combined order", tabCount:"📋 Count", latestCountL:"Latest count", wasteTitle:"🗑️ Waste Log", wasteHint:"Log broken dishes, bowls or utensils; managers see the stats.", wasteByL:"Logged by", wasteTextPh:"What broke? e.g. Broke 2 bowls", wasteAdd:"＋ Add one", wasteSubmit:"Submit waste log", wasteNeedText:"Enter what broke first", wasteSending:"Sending…", wasteSaved:"Waste logged", wstTitle:"🗑️ Waste Stats", wstDay:"Day", wstWeek:"Week", wstMonth:"Month", wstNone:"No waste records in this period", wstTotal:"{n} records this period", wstByPre:"By: ", wstUnit:"", wstFail:"Could not load waste stats. Please try again later.", wstHint:"Waste log entries submitted by staff show up here right away.",   tabMgrFull:"🔐 Manager",
     whoCount:"Counted by", whoPh:"Your name (required)", pinPh:"PIN",
     pickZone:"Choose your station", pickZoneHint:"Enter on-hand qty for your station only and tap Save Count — the manager combines all stations into one order per vendor.",
-    saveCount:"Save count", filledL:"items entered", savedCount:"Count saved ✓", needCount:"No on-hand qty entered yet — enter at least one item first",
+    saveCount:"Save count", filledL:"items entered", savedCount:"Count saved ✓", clearCount:"🧹 Clear numbers · start new count", clearCountConfirm:"Clear the current numbers and start a new count? (Only this page is cleared — saved records are not affected)", clearCountDone:"Cleared — new count started ✓", needCount:"No on-hand qty entered yet — enter at least one item first",
     needWho:"Please enter your name first", pinBad:"Wrong PIN", saving:"Saving…",
     sendFail:"Send failed — check the connection and retry (draft kept)",
     mgrLogin:"Manager login", mgrLoginHint:"Enter your personal PIN (same as the manager backend) to see orders and edit par levels.", unlock:"Unlock",
@@ -570,7 +571,7 @@ var state = { zone: "後場", block: "後場|daily", onhand: {}, onhandDate: {},
 function vkey(v){ return v.code || v.name; }
 function key(vendorKey, item){ return vendorKey + "|" + item; }
 function saveDraft(){
-  lsSet(DRAFT_KEY, JSON.stringify({ zone: state.zone, block: state.block, onhand: state.onhand, onhandDate: state.onhandDate, countBy: state.countBy, savedAt: new Date().toISOString() }));
+  lsSet(DRAFT_KEY, JSON.stringify({ zone: state.zone, block: state.block, onhand: state.onhand, onhandDate: state.onhandDate, clearedAt: countClearedAt, countBy: state.countBy, savedAt: new Date().toISOString() }));
 }
 function loadDraft(){
   try{
@@ -588,6 +589,7 @@ function loadDraft(){
     state.onhandDate = {};
     if (!staleDraft){ if (d.onhandDate) state.onhandDate = d.onhandDate;
       Object.keys(state.onhand).forEach(function(k){ if (!state.onhandDate[k]) state.onhandDate[k] = dDate; }); }
+    countClearedAt = (!staleDraft && d.clearedAt) ? d.clearedAt : "";
     state.countBy = d.countBy || "";
     return true;
   }catch(e){ return false; }
@@ -675,6 +677,13 @@ function updateCountBar(){
 }
 $("countBy").addEventListener("input", function(){ state.countBy = this.value; saveDraft(); if ($("wasteBy") && !$("wasteBy").value) $("wasteBy").value = this.value; });
 $("itemSearch").addEventListener("input", function(){ itemQuery = this.value.trim(); renderCount(); });
+$("clearCountBtn").addEventListener("click", function(){
+  if (!window.confirm(t("clearCountConfirm"))) return;
+  state.onhand = {}; state.onhandDate = {};
+  countClearedAt = torontoStamp_(new Date());
+  saveDraft(); renderCount(); updateCountBar();
+  toast(t("clearCountDone"));
+});
 $("saveCountBtn").addEventListener("click", function(){
   var by = state.countBy.trim();
   if (!by){ flag("whoFlag", t("needWho"), "bad"); $("countBy").focus(); window.scrollTo(0, 0); return; }
@@ -1443,6 +1452,7 @@ function countRetainOk_(dateStr){ if (!dateStr) return false; if (dateStr === to
 function onhandToday_(k){ return state.onhandDate[k] === torontoToday(); }
 /* ---------- v3.7 跨裝置點貨聯動：讀回後端最新點貨（PIN-free latest_counts） ---------- */
 var latestCountMeta = { at: "", by: "" };
+var countClearedAt = ""; /* v4.0「清除數字・開始新點貨」的時間（多倫多字串）；此時間前的後端點貨不再帶回表單 */
 function torontoStamp_(d){
   try{
     var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).formatToParts(d);
@@ -1472,6 +1482,7 @@ function applyLatestCounts(counts){
     var c = counts[k]; if (!c) return;
     var at = String(c.at || "");
     if (at > latestCountMeta.at) latestCountMeta = { at: at, by: c.by || "" };
+    if (countClearedAt && at <= countClearedAt) return; /* v4.0 已清除重來：清除前的點貨不帶回 */
     var cDate = at.slice(0, 10);
     if (!countRetainOk_(cDate)) return; /* v4.0 保留到隔日中午 12:00（多倫多）；昨天的值只供點貨核對，叫貨計算只認今天（onhandToday_ 把關） */
     /* 本機有未送出的輸入且草稿時間較新 → 保留本機值，不覆蓋 */
