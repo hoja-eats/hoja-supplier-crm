@@ -172,6 +172,7 @@
     <button id="tabMgr" data-i18n="tabMgrFull">🔐 店長專區</button>
   </div>
   <div id="modeBanner" class="mode-banner mb-order" style="display:none;"></div>
+  <button class="btn ghost" id="clearCountBtn" data-i18n="clearCount" style="display:none; margin-top:8px;">🧹 清除數字・開始新點貨</button>
 
   <div class="view on" id="viewOrder">
     <div class="card">
@@ -360,7 +361,7 @@ var I18N = {
     parEditHint:"修改後按儲存，之後叫貨會用新基準量。", savePar:"儲存基準量", editNameUnit:"✏️ 改名／單位", ieHint:"改品項的名稱或單位（量詞），例如把單位改成包、箱、LB。改完叫貨清單與基準量會一起更新，過去的叫貨紀錄也會跟著改名。", iePickL:"選擇品項", newNameL:"新品名", newUnitL:"新單位（量詞）", newVendorL:"廠商", sumTitle:"🧮 彙總叫貨", sumHint:"彙總今日點貨量，確認叫量後逐廠商送出（一家廠商一張單）。", noCounts:"這天還沒有任何點貨紀錄", orderedBadge:"已叫貨", sendOrder:"送出訂單", sumFail:"彙總載入失敗，請重試", totalL:"合計", shortL:"缺", afterL:"叫後約", enough:"已足量", reload:"重新整理", adminViewOnly:"管理密碼僅供檢視；彙總送單請用店長個人密碼登入", layoutTitle:"🗂️ 清單排序", layoutHint:"調整叫貨清單的品項順序（每個廠商內）；儲存後存在雲端，所有裝置下次開啟即生效。", saveLayout:"儲存排序", layoutSaved:"排序已儲存 ✓", layoutSaveFail:"排序儲存失敗，請重試", unitWarn:"⚠️ 單位改了，基準量與現有數字的意義會跟著變，請確認基準量。", applyEdit:"確認修改", renameOk:"品名／單位已更新 ✓", ieDelL:"🗑️ 刪除此品項", ieDelConfirm:"確定要刪除這個品項嗎？刪除後本店清單就看不到它（過去的叫貨紀錄不受影響）。刪錯了可以請 Erica 復原。", ieDelOk:"品項已刪除 ✓", ieDelFail:"刪除失敗，請重試", whRecvTitle:"🏢 總公司倉庫收貨確認", whRecvHint:"東東把貨送到店裡後，在這裡核對數量、按確認收貨，倉庫帳面才會扣。沒送到的品項改成 0，缺少的請重新下單。", whRecvNone:"目前沒有待收貨的總公司訂單。", whRecvBy:"叫貨人", whRecvBook:"帳面", whRecvShip:"✓ 確認收貨", whRecvConfirm:"確定這批貨已收到？倉庫帳面會扣掉確認的數量。", whRecvOk:"收貨確認完成 ✓", whRecvFail:"載入失敗，請重試", whRecvZero:"沒有要確認的品項（數量都為 0）", whRecvSending:"送出中…", whRecvOthers:"其他店待收貨（唯讀）", whRecvAlready:"這筆訂單已經確認過了，帳面已扣過，不會重複扣。", renameFail:"改名失敗，請重試", nameConflict:"已有同名品項，換個名稱再試", notFoundL:"找不到這個品項，請重新整理後再試",  footer:"叫貨系統",
     orderDone:"訂單已記錄", orderDoneHint:"還差一步：把下面文字傳給廠商，廠商才會收到。", copy:"複製訂單文字", close:"關閉",
     lines:"項", est:"預估", submit:"產生訂單", submitCount:"更新庫存", latestCountL:"最新點貨", wasteTitle:"🗑️ 損耗登記", wasteHint:"打破碗盤、杯子等器具破損時寫一筆，店長專區會統計。", wasteByL:"登記人", wasteTextPh:"損耗內容，例：打破碗 2 個", wasteAdd:"＋ 加一筆", wasteSubmit:"送出損耗登記", wasteNeedText:"請先填損耗內容", wasteSending:"傳送中…", wasteSaved:"損耗已登記", wstTitle:"🗑️ 損耗統計", wstDay:"日", wstWeek:"週", wstMonth:"月", wstNone:"本期無損耗紀錄", wstTotal:"本期共 {n} 筆", wstByPre:"登記人：", wstUnit:"筆", wstFail:"損耗資料載入失敗，請稍後重試。", wstHint:"員工送出「損耗登記」後，這裡即時統計本店紀錄。",   modeOrder:"🛒 叫貨", modeCount:"📋 只點貨・修正庫存",
-    countDone:"庫存已更新 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量", today:"今日", onhand:"現有", par:"基準量", qty:"叫量",
+    countDone:"庫存已更新 ✓", clearCount:"🧹 清除數字・開始新點貨", clearCountConfirm:"確定要清除目前數字、開始新的點貨嗎？（只清這一頁的數字，已送出的紀錄不會受影響）", clearCountDone:"已清除，開始新的點貨 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量", today:"今日", onhand:"現有", par:"基準量", qty:"叫量",
     needWho:"請先填寫叫貨人姓名", needLines:"還沒有要叫的品項：先填現有量或加臨時品項", noQtyLines:"沒有需要叫貨的品項：填了現有量的品項庫存都已達基準量。若只是更新庫存，請切到『只點貨』模式送出。",
     sending:"送出中…", sendFail:"送出失敗，請檢查網路後再試一次（草稿已保留）",
     copied:"已複製", copyFail:"複製失敗，請長按文字手動複製", pinBad:"密碼錯誤", noOrders:"尚無叫貨紀錄",
@@ -376,7 +377,7 @@ var I18N = {
     parEditHint:"Tap Save after editing — new pars apply to future orders.", savePar:"Save par", editNameUnit:"✏️ Rename / unit", ieHint:"Rename an item or change its unit (e.g. to LB, bag, case). The order list and par update together, and past order records are renamed too.", iePickL:"Choose item", newNameL:"New name", newUnitL:"New unit", newVendorL:"Vendor", sumTitle:"🧮 Combined ordering", sumHint:"Combines today's counts from all stations — confirm quantities and submit one order per vendor.", noCounts:"No counts recorded for this date yet", orderedBadge:"Ordered", sendOrder:"Submit order", sumFail:"Failed to load the summary — please retry", totalL:"Total", shortL:"Short", afterL:"After order ≈", enough:"Enough in stock", reload:"Reload", adminViewOnly:"The shared password is view-only here — sign in with a manager personal PIN to submit combined orders", layoutTitle:"🗂️ List order", layoutHint:"Reorder items within each vendor on the order list — saved to the cloud and applied on every device next time the page opens.", saveLayout:"Save order", layoutSaved:"Order saved ✓", layoutSaveFail:"Failed to save the order — please retry", unitWarn:"⚠️ Changing the unit changes what par and on-hand numbers mean — please double-check par.", applyEdit:"Apply change", renameOk:"Name / unit updated ✓", ieDelL:"🗑️ Delete this item", ieDelConfirm:"Delete this item? It will no longer appear in this store's list (past order records are unaffected). Ask Erica to restore it if deleted by mistake.", ieDelOk:"Item deleted ✓", ieDelFail:"Delete failed — please retry", whRecvTitle:"🏢 HQ Warehouse Receipt", whRecvHint:"After DongDong delivers to your store, check the quantities and confirm receipt here — the warehouse book stock is deducted then. Set undelivered items to 0 and re-order anything missing.", whRecvNone:"No pending HQ orders to receive.", whRecvBy:"Ordered by", whRecvBook:"Book", whRecvShip:"✓ Confirm receipt", whRecvConfirm:"Confirm this delivery has been received? Warehouse book stock will be deducted by the confirmed quantities.", whRecvOk:"Receipt confirmed ✓", whRecvFail:"Failed to load, please retry", whRecvZero:"Nothing to confirm (all quantities are 0)", whRecvSending:"Sending…", whRecvOthers:"Other stores' pending receipts (read-only)", whRecvAlready:"This order was already confirmed — book stock already deducted, no double deduction.", renameFail:"Rename failed, please retry", nameConflict:"Another item already uses that name", notFoundL:"Item not found (it may not be in par settings yet) — please reload and retry",  footer:"Ordering system",
     orderDone:"Order submitted", orderDoneHint:"Copy the text below and paste it to the supplier.", copy:"Copy order text", close:"Close",
     lines:"lines", est:"est.", submit:"Place order", submitCount:"Update stock", latestCountL:"Latest count", wasteTitle:"🗑️ Waste Log", wasteHint:"Log broken dishes, bowls or utensils; managers see the stats.", wasteByL:"Logged by", wasteTextPh:"What broke? e.g. Broke 2 bowls", wasteAdd:"＋ Add one", wasteSubmit:"Submit waste log", wasteNeedText:"Enter what broke first", wasteSending:"Sending…", wasteSaved:"Waste logged", wstTitle:"🗑️ Waste Stats", wstDay:"Day", wstWeek:"Week", wstMonth:"Month", wstNone:"No waste records in this period", wstTotal:"{n} records this period", wstByPre:"By: ", wstUnit:"", wstFail:"Could not load waste stats. Please try again later.", wstHint:"Waste log entries submitted by staff show up here right away.",   modeOrder:"🛒 Order", modeCount:"📋 Count only / Fix stock",
-    countDone:"Stock updated ✓", needCount:"No on-hand qty entered yet — enter at least one item first", today:"Today", onhand:"On hand", par:"Par", qty:"Order",
+    countDone:"Stock updated ✓", clearCount:"🧹 Clear numbers · start new count", clearCountConfirm:"Clear the current numbers and start a new count? (Only this page is cleared — saved records are not affected)", clearCountDone:"Cleared — new count started ✓", needCount:"No on-hand qty entered yet — enter at least one item first", today:"Today", onhand:"On hand", par:"Par", qty:"Order",
     needWho:"Please enter your name first", needLines:"Nothing to order yet — enter on-hand qty or add an ad-hoc item", noQtyLines:"Nothing to order: every counted item is already at or above par. To just update stock, switch to Count-only mode and submit.",
     sending:"Sending…", sendFail:"Send failed — check the connection and retry (draft kept)",
     copied:"Copied", copyFail:"Copy failed — long-press the text to copy manually", pinBad:"Wrong PIN", noOrders:"No orders yet",
@@ -440,7 +441,7 @@ var state = { vendor: null, onhand: {}, onhandDate: {}, ovr: {}, extras: {}, ord
 if (STORE_DATA.vendors && STORE_DATA.vendors.length) state.vendor = STORE_DATA.vendors[0].code || STORE_DATA.vendors[0].name;
 
 function saveDraft(){
-  lsSet(DRAFT_KEY, JSON.stringify({ vendor: state.vendor, onhand: state.onhand, onhandDate: state.onhandDate, ovr: state.ovr,
+  lsSet(DRAFT_KEY, JSON.stringify({ vendor: state.vendor, onhand: state.onhand, onhandDate: state.onhandDate, clearedAt: countClearedAt, ovr: state.ovr,
     extras: state.extras, orderedBy: state.orderedBy, mode: state.mode, savedAt: new Date().toISOString() }));
 }
 function loadDraft(){
@@ -455,6 +456,7 @@ function loadDraft(){
     state.onhandDate = {};
     if (keepDraft){ if (d.onhandDate) state.onhandDate = d.onhandDate;
       Object.keys(state.onhand).forEach(function(k){ if (!state.onhandDate[k]) state.onhandDate[k] = dDate; }); }
+    countClearedAt = (keepDraft && d.clearedAt) ? d.clearedAt : "";
     state.ovr = (dDate === torontoToday()) ? (d.ovr || {}) : {}; /* 昨天的手動叫量不帶入今天 */
     state.extras = d.extras || state.extras; state.orderedBy = d.orderedBy || "";
     if (d.mode === "count" || d.mode === "order") state.mode = d.mode;
@@ -838,6 +840,7 @@ function applyMode(){
   $("submitBtn").textContent = t(count ? "submitCount" : "submit");
   var mb = $("modeBanner");
   if (mb){ if (inMgr){ mb.style.display = "none"; } else { mb.style.display = ""; mb.className = "mode-banner " + (count ? "mb-count" : "mb-order"); mb.textContent = count ? "📋 點貨模式：只更新庫存，不會送出訂單" : "🛒 叫貨模式：送出後記得把訂單文字傳給廠商"; } }
+  var cb = $("clearCountBtn"); if (cb) cb.style.display = (!inMgr && count) ? "" : "none";
   updateSummary();
   renderLatestCountInfo();
 }
@@ -850,6 +853,13 @@ function setMode(m){
 }
 $("modeOrderBtn").addEventListener("click", function(){ setMode("order"); });
 $("modeCountBtn").addEventListener("click", function(){ setMode("count"); });
+$("clearCountBtn").addEventListener("click", function(){
+  if (!window.confirm(t("clearCountConfirm"))) return;
+  state.onhand = {}; state.onhandDate = {};
+  countClearedAt = torontoStamp_(new Date());
+  saveDraft(); renderAll();
+  toast(t("clearCountDone"));
+});
 $("itemSearch").addEventListener("input", function(){ itemQuery = this.value.trim(); renderItems(); });
 
 /* ---------- 送出 ---------- */
@@ -1641,6 +1651,7 @@ function countRetainOk_(dateStr){ if (!dateStr) return false; if (dateStr === to
 function onhandToday_(k){ return state.onhandDate[k] === torontoToday(); }
 /* ---------- v3.7 跨裝置點貨聯動：讀回後端最新點貨（PIN-free latest_counts） ---------- */
 var latestCountMeta = { at: "", by: "" };
+var countClearedAt = ""; /* v4.0「清除數字・開始新點貨」的時間（多倫多字串）；此時間前的後端點貨不再帶回表單 */
 function torontoStamp_(d){
   try{
     var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).formatToParts(d);
@@ -1670,6 +1681,7 @@ function applyLatestCounts(counts){
     var c = counts[k]; if (!c) return;
     var at = String(c.at || "");
     if (at > latestCountMeta.at) latestCountMeta = { at: at, by: c.by || "" };
+    if (countClearedAt && at <= countClearedAt) return; /* v4.0 已清除重來：清除前的點貨不帶回 */
     var cDate = at.slice(0, 10);
     if (!countRetainOk_(cDate)) return; /* v4.0 保留到隔日中午 12:00（多倫多）；昨天的值只供點貨核對，叫貨計算只認今天（onhandToday_ 把關） */
     /* 本機有未送出的輸入且草稿時間較新 → 保留本機值，不覆蓋 */
