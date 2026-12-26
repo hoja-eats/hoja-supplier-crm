@@ -429,22 +429,27 @@ function isToday(freq){ var d = orderDays(freq); return d ? d.indexOf(todayDow) 
 
 /* ---------- 狀態 ---------- */
 var DRAFT_KEY = "hoja-order-draft-" + STORE_KEY;
-var state = { vendor: null, onhand: {}, ovr: {}, extras: {}, orderedBy: "", mode: "order" };
+var state = { vendor: null, onhand: {}, onhandDate: {}, ovr: {}, extras: {}, orderedBy: "", mode: "order" };
 (STORE_DATA.vendors || []).forEach(function(v){ state.extras[v.code || v.name] = []; });
 if (STORE_DATA.vendors && STORE_DATA.vendors.length) state.vendor = STORE_DATA.vendors[0].code || STORE_DATA.vendors[0].name;
 
 function saveDraft(){
-  lsSet(DRAFT_KEY, JSON.stringify({ vendor: state.vendor, onhand: state.onhand, ovr: state.ovr,
+  lsSet(DRAFT_KEY, JSON.stringify({ vendor: state.vendor, onhand: state.onhand, onhandDate: state.onhandDate, ovr: state.ovr,
     extras: state.extras, orderedBy: state.orderedBy, mode: state.mode, savedAt: new Date().toISOString() }));
 }
 function loadDraft(){
   try{
     var d = JSON.parse(lsGet(DRAFT_KEY) || "null");
     if (!d) return false;
-    var staleDraft = false;
-    if (d.savedAt){ var sdd = new Date(d.savedAt); if (!isNaN(sdd)) staleDraft = torontoStamp_(sdd).slice(0, 10) !== torontoToday(); }
+    var dDate = null;
+    if (d.savedAt){ var sdd = new Date(d.savedAt); if (!isNaN(sdd)) dDate = torontoStamp_(sdd).slice(0, 10); }
+    var keepDraft = countRetainOk_(dDate);
     state.vendor = d.vendor || state.vendor;
-    state.onhand = staleDraft ? {} : (d.onhand || {}); state.ovr = staleDraft ? {} : (d.ovr || {});
+    state.onhand = keepDraft ? (d.onhand || {}) : {};
+    state.onhandDate = {};
+    if (keepDraft){ if (d.onhandDate) state.onhandDate = d.onhandDate;
+      Object.keys(state.onhand).forEach(function(k){ if (!state.onhandDate[k]) state.onhandDate[k] = dDate; }); }
+    state.ovr = (dDate === torontoToday()) ? (d.ovr || {}) : {}; /* 昨天的手動叫量不帶入今天 */
     state.extras = d.extras || state.extras; state.orderedBy = d.orderedBy || "";
     if (d.mode === "count" || d.mode === "order") state.mode = d.mode;
     return true;
@@ -458,6 +463,7 @@ function curVendor(){
 }
 function key(vendorKey, item){ return vendorKey + "|" + item; }
 function autoQty(it){
+  if (!onhandToday_(key(state.vendor, it.item))) return null; /* v4.0 昨天的點貨不帶入今天叫貨計算 */
   var oh = state.onhand[key(state.vendor, it.item)];
   if (oh === undefined || oh === "" || oh === null) return null; /* 未填 → 不叫 */
   var n = parseFloat(oh); if (isNaN(n)) return null;
@@ -482,7 +488,7 @@ function orderLines(){
   var v = curVendor(); if (!v) return { vendor: null, lines: [], counted: [], total: 0 };
   var lines = [], counted = [], total = 0;
   v.items.forEach(function(it){
-    var ohRaw = state.onhand[key(vkey(v), it.item)];
+    var ohRaw = (state.mode !== "count" && !onhandToday_(key(vkey(v), it.item))) ? undefined : state.onhand[key(vkey(v), it.item)]; /* v4.0 叫貨模式只認今天的點貨；點貨模式保留值照常（送出即成今天新點貨） */
     var oh = (ohRaw === undefined || ohRaw === "" || ohRaw === null) ? null : parseFloat(ohRaw);
     if (oh !== null && isNaN(oh)) oh = null;
     var q = effQty(it);
@@ -557,7 +563,7 @@ function renderItems(){
       + (pc > 1 ? " · 1 " + esc(du) + "＝" + esc(pc) + " " + esc(it.unit || "") : "") + "</small></div>"
       + '<div class="hd" style="font-size:15px; color:var(--ink); font-weight:700;">' + esc(it.par) + "</div>"
       + '<input type="text" min="0" step="any" inputmode="decimal" data-oh="' + i + '" value="'
-      + esc(state.onhand[k] === undefined ? "" : state.onhand[k]) + '" placeholder="—">'
+      + esc(state.mode === "order" && !onhandToday_(k) ? "" : (state.onhand[k] === undefined ? "" : state.onhand[k])) + '" placeholder="—">'
       + '<div class="qty qtycol' + (ovr ? " ovr" : "") + '" data-qty="' + i + '" title="' + t("tapQty") + '">'
       + (q === null ? "—" : q + (pc > 1 ? " " + du : "")) + "</div></div>";
   });
@@ -566,7 +572,7 @@ function renderItems(){
     inp.addEventListener("input", function(){
       var it = v.items[parseInt(inp.getAttribute("data-oh"), 10)];
       var k = key(vkey(v), it.item);
-      if (inp.value === "") delete state.onhand[k]; else state.onhand[k] = inp.value;
+      if (inp.value === ""){ delete state.onhand[k]; delete state.onhandDate[k]; } else { state.onhand[k] = inp.value; state.onhandDate[k] = torontoToday(); }
       saveDraft();
       /* 逐字輸入不重繪整表：只更新本列叫貨量與摘要（重繪會銷毀輸入框，iOS 鍵盤會收起） */
       var row = inp.parentElement;
@@ -714,7 +720,7 @@ function hqEffOh(it){
   var s = hqShort(it);
   if (hqOh[s] !== undefined) return hqOh[s];
   var ck = hqCatKey(it);
-  if (ck && state.onhand[ck] !== undefined && state.onhand[ck] !== "") return state.onhand[ck];
+  if (ck && onhandToday_(ck) && state.onhand[ck] !== undefined && state.onhand[ck] !== "") return state.onhand[ck]; /* v4.0 HQ 預填只用今天的點貨 */
   return "";
 }
 function hqAutoQty(it){
@@ -878,6 +884,7 @@ function setMode(m){
   if (m === "count" && state.vendor === "HQ" && (STORE_DATA.vendors || []).length){ state.vendor = vkey(STORE_DATA.vendors[0]); renderAll(); }
   if (state.mode !== m){ state.mode = m; saveDraft(); } /* onhand 草稿兩模式共用，不清除 */
   applyMode();
+  renderItems(); updateSummary(); /* v4.0：切換模式重繪，叫貨模式不顯示昨天的保留值 */
   if (m === "count") syncLatestCounts(); /* v3.7：切到只點貨重抓最新點貨 */
 }
 $("modeOrderBtn").addEventListener("click", function(){ setMode("order"); });
@@ -921,7 +928,7 @@ function showOrderCheck(r){
   (STORE_DATA.vendors || []).forEach(function(v2){
     if (vkey(v2) === vkey(r.vendor)) return;
     var n = 0;
-    v2.items.forEach(function(it){ var raw = state.onhand[key(vkey(v2), it.item)]; if (raw !== undefined && raw !== "" && raw !== null) n++; });
+    v2.items.forEach(function(it){ var kk = key(vkey(v2), it.item); var raw = onhandToday_(kk) ? state.onhand[kk] : undefined; if (raw !== undefined && raw !== "" && raw !== null) n++; });
     if (n) others.push(v2.name + " " + n + " 項");
   });
   var html = "<p><b>" + esc(r.vendor.name) + "</b> 將送出 " + r.lines.length + " 項，預估 $" + fmt(r.total) + "</p>";
@@ -979,7 +986,7 @@ $("submitBtn").addEventListener("click", function(){
     $("summaryModal").classList.add("on");
     /* 清掉本廠商已送出的輸入，保留叫貨人 */
     var vk = vkey(r.vendor);
-    r.vendor.items.forEach(function(it){ delete state.onhand[key(vk, it.item)]; delete state.ovr[key(vk, it.item)]; });
+    r.vendor.items.forEach(function(it){ delete state.onhand[key(vk, it.item)]; delete state.onhandDate[key(vk, it.item)]; delete state.ovr[key(vk, it.item)]; });
     state.extras[vk] = [];
     saveDraft(); renderAll();
   }).catch(function(){ flag("sendFlag", t("sendFail"), "bad"); toast(t("sendFail")); });
@@ -1470,7 +1477,7 @@ $("ieApply").addEventListener("click", function(){
     applyItemOverrides(itemOverrides);
     if (newName !== cur.item || newVendor !== cur.vendor){
       var oldK = cur.vendor + "|" + cur.item, newK = newVendor + "|" + newName;
-      if (state.onhand && state.onhand[oldK] !== undefined){ state.onhand[newK] = state.onhand[oldK]; delete state.onhand[oldK]; saveDraft(); }
+      if (state.onhand && state.onhand[oldK] !== undefined){ state.onhand[newK] = state.onhand[oldK]; delete state.onhand[oldK]; if (state.onhandDate[oldK] !== undefined){ state.onhandDate[newK] = state.onhandDate[oldK]; delete state.onhandDate[oldK]; } saveDraft(); }
     }
     if (layOrder){
       layOrder.forEach(function(g){
@@ -1614,6 +1621,15 @@ function syncPar(){
   }).catch(function(){});
 }
 
+
+function torontoYesterday_(){
+  var d = new Date(torontoToday() + "T12:00:00"); d.setDate(d.getDate() - 1);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function torontoHour_(){ var s = torontoStamp_(new Date()); var h = parseInt(s.slice(11, 13), 10); return isNaN(h) ? 0 : h; }
+/* v4.0 點貨資料保留（2026-12-26 Erica 裁決）：今天，或昨天且多倫多未過中午 12:00 */
+function countRetainOk_(dateStr){ if (!dateStr) return false; if (dateStr === torontoToday()) return true; return dateStr === torontoYesterday_() && torontoHour_() < 12; }
+function onhandToday_(k){ return state.onhandDate[k] === torontoToday(); }
 /* ---------- v3.7 跨裝置點貨聯動：讀回後端最新點貨（PIN-free latest_counts） ---------- */
 var latestCountMeta = { at: "", by: "" };
 function torontoToday(){
@@ -1644,15 +1660,17 @@ function syncLatestCounts(){
 function applyLatestCounts(counts){
   var curT = draftSavedAtToronto_();
   var changed = false;
+  Object.keys(state.onhandDate).forEach(function(k){ if (!countRetainOk_(state.onhandDate[k])){ delete state.onhand[k]; delete state.onhandDate[k]; changed = true; } });
   Object.keys(counts).forEach(function(k){
     var c = counts[k]; if (!c) return;
     var at = String(c.at || "");
     if (at > latestCountMeta.at) latestCountMeta = { at: at, by: c.by || "" };
-    if (at.slice(0, 10) !== torontoToday()) return; /* v3.9 只帶入今天（多倫多）的點貨，跨日不帶入表單 */
+    var cDate = at.slice(0, 10);
+    if (!countRetainOk_(cDate)) return; /* v4.0 保留到隔日中午 12:00（多倫多）；昨天的值只供點貨核對，叫貨計算只認今天（onhandToday_ 把關） */
     /* 本機有未送出的輸入且草稿時間較新 → 保留本機值，不覆蓋 */
     if (Object.prototype.hasOwnProperty.call(state.onhand, k) && curT && at <= curT) return;
     var v = (c.onhand === null || c.onhand === undefined) ? "" : String(c.onhand);
-    if (state.onhand[k] !== v){ state.onhand[k] = v; changed = true; }
+    if (state.onhand[k] !== v || state.onhandDate[k] !== cDate){ state.onhand[k] = v; state.onhandDate[k] = cDate; changed = true; }
   });
   renderLatestCountInfo();
   if (changed){ renderItems(); updateSummary(); }
