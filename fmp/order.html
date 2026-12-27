@@ -413,14 +413,44 @@ function _setSendBtnsDisabled(dis){
   });
   document.querySelectorAll("[data-send]").forEach(function(b){ b.disabled = dis; });
 }
+/* v4.0 防重複：會新增紀錄的請求帶 reqId。沒收到成功回覆而重送「同一份內容」時沿用同一個 id（10 分鐘內，
+   重新整理頁面也有效），後端認得就不會寫兩次；成功後即丟棄，之後刻意再送同一張單照常成立。 */
+var REQ_TYPES = { order: 1, waste_save: 1, wh_in: 1, wh_out: 1, wh_count: 1, wh_pick: 1 };
+function _reqLoad(){ try { return JSON.parse(localStorage.getItem("hoja_reqids") || "{}") || {}; } catch (e) { return {}; } }
+function _reqSave(m){ try { localStorage.setItem("hoja_reqids", JSON.stringify(m)); } catch (e) {} }
+var _reqMem = _reqLoad();
+function _reqKey(obj){ /* 只存內容指紋，不存內容；PIN 不列入 */
+  var s = JSON.stringify(obj, function(k, v){ return k === "pin" ? undefined : v; });
+  var a = 5381, b = 52711;
+  for (var i = 0; i < s.length; i++){ var c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; a |= 0; b |= 0; }
+  return (a >>> 0).toString(36) + (b >>> 0).toString(36) + "_" + s.length;
+}
+function _reqIdFor(key){
+  var now = Date.now();
+  Object.keys(_reqMem).forEach(function(k){ if (!(now - _reqMem[k][1] < 600000)) delete _reqMem[k]; });
+  if (!_reqMem[key]) _reqMem[key] = [now.toString(36) + "-" + Math.random().toString(36).slice(2, 12) + "0", now];
+  _reqSave(_reqMem);
+  return _reqMem[key][0];
+}
+/* 後端忙碌（busy＝沒有寫入）時自動再試 2 次 */
+function _postRetry(body, left){
+  return fetch(EXEC_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body })
+    .then(function(r){ return r.json(); }).then(function(j){
+      if (!j || j.error !== "busy" || left <= 0) return j;
+      return new Promise(function(ok){ setTimeout(ok, 800 + Math.random() * 1700); }).then(function(){ return _postRetry(body, left - 1); });
+    });
+}
 function postJSON(obj){
   var body = JSON.stringify(obj);
   /* 防連按（2026-12-14）：同一筆訂單還在送出中時，相同請求共用同一個 Promise，
      不再發第二次；送出期間停用送單按鈕。只對 type==="order" 生效。 */
   var isOrder = obj && obj.type === "order";
   if (isOrder && _orderInFlight[body]) return _orderInFlight[body];
-  var p = fetch(EXEC_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: body }).then(function(r){ return r.json(); });
+  var rk = (obj && REQ_TYPES[obj.type]) ? _reqKey(obj) : "";
+  var p = _postRetry(rk ? JSON.stringify(Object.assign({}, obj, { reqId: _reqIdFor(rk) })) : body, 2).then(function(j){
+    if (rk && j && j.ok){ delete _reqMem[rk]; _reqSave(_reqMem); }
+    return j;
+  });
   if (isOrder){
     _orderInFlight[body] = p;
     _setSendBtnsDisabled(true);
