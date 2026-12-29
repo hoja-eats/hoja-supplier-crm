@@ -1166,7 +1166,7 @@ function renderOrders(orders){
 }
 /* ---------- 品名／單位覆寫（v2.7 後端；二店／三店頁面補上前端，比照一店） ---------- */
 var itemOverrides = [];
-var VENDOR_CHOICES = [["PM","邦記"],["CL","佳利"],["SX","松盛"],["HX","華夏"],["FU","FoodsUp"],["BK","曼谷"],["BM","榮進"],["HT","華泰"],["VL","威力"],["KH","國華"],["CFG","東海"],["HS","海星"],["KW","華隆"],["UO","合一"],["WH","文豪"],["S2","二店"],["HQ","總公司倉庫"],["CHEFCO","CHEFCO"],["Eastfair","Eastfair"],["Freshway","Freshway"],["TBD","待確認"]];
+var VENDOR_CHOICES = [["PM","邦記"],["CL","佳利"],["SX","松盛"],["HX","華夏"],["FU","FoodsUp"],["BK","曼谷"],["BM","榮進"],["HT","華泰"],["VL","威力"],["KH","國華"],["CFG","東海"],["HS","海星"],["KW","華隆"],["UO","合一"],["WH","文豪"],["S2","中央廚房"],["HQ","總公司倉庫"],["CHEFCO","CHEFCO"],["Eastfair","Eastfair"],["Freshway","Freshway"],["TBD","待確認"]];
 function vendorNameOf(code){
   for (var i = 0; i < VENDOR_CHOICES.length; i++) if (VENDOR_CHOICES[i][0] === code) return VENDOR_CHOICES[i][1];
   return code;
