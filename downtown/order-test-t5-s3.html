@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#1e5631">
+<meta name="theme-color" content="#E9590C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" href="icon-order-192.png">
 <link rel="manifest" href="manifest-order.json">
 <title>HOJA 三店叫貨系統</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&display=swap">
 <style>
   :root{
     --accent:#1e5631; --accent-dark:#174226; --accent-soft:#e6f2ea;
@@ -164,6 +165,153 @@
   .addf input:focus,.addf select:focus{border-color:#E9590C}.addf .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
   .addf p{margin:12px 0 0;font-size:14.5px;color:#75685D}.addf button{display:block;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:12px;background:#E9590C;color:#fff;font:inherit;font-weight:600;font-size:18px;cursor:pointer}
   .addf .ai-no{background:#FFF0E6;color:#A83A04;font-size:16px;min-height:48px;margin-top:10px}.addf button:disabled{opacity:.6}
+
+/* ===== v4 外觀（Erica 2027-01-01 核准）：只蓋樣式，不動版面邏輯 ===== */
+:root{--accent:#E9590C;--accent-dark:#A83A04;--accent-soft:#FFF0E6;--ink:#241C16;--muted:#75685D;--line:#EFE8E1;--bg:#FAF6F1;--cream:#E9590C;--card:#fff;--ok:#0B6B3D;--green:#1FA866;--warn:#8A4B00;--bad:#B3202A;--fill:#F4EEE8;--store:#1e5631}
+body{font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{padding:0 16px 130px}
+header.top{margin:0 -16px;padding:12px 16px;background:#E9590C;border-bottom:0;box-shadow:none}
+header.top::after{content:"";display:block;clear:both}
+header.top h1{font-size:20px;font-weight:700;letter-spacing:.01em;line-height:1.35;color:#fff}
+header.top .sub{font-size:13.5px;color:#fff;margin-top:1px}
+header.top .logo-badge{border:0;border-radius:10px;padding:5px 8px}
+.storebadge{display:inline-block;background:#fff;color:var(--store);border-radius:6px;font-size:13px;font-weight:600;line-height:1;padding:5px 8px;margin-left:4px;vertical-align:2px}
+.langbtn{border:0;background:none;color:#fff;font-size:16px;font-weight:600;padding:0 4px;min-height:44px;margin:0 0 0 8px}
+/* 分段切換 */
+.seg,.mgr-tabs{gap:3px;background:var(--fill);border-radius:12px;padding:3px;margin:14px 0 0}.mgr-tabs{margin:0 0 12px}
+.seg button,.mgr-tabs button{border:0;background:none;border-radius:9px;min-height:44px;padding:8px 4px;font-size:15px;font-weight:500;line-height:1.25;color:#55493F}
+.seg button.on,.mgr-tabs button.on{background:#fff;color:var(--accent-dark);font-weight:600;box-shadow:0 1px 3px rgba(70,40,20,.16)}
+/* 區塊 */
+.card{border:1px solid var(--line);border-radius:16px;box-shadow:none;padding:16px;margin-top:12px}
+.card h2,#sendBox h2{font-size:18px;font-weight:600;color:var(--ink);line-height:1.35}
+.hint,.muted{font-size:14px;color:var(--muted)}.hint{margin:2px 0 10px}
+label.lbl{font-size:14.5px;font-weight:500;color:#55493F;margin:14px 0 5px}
+/* 輸入 */
+input[type="number"],input[type="text"],input[type="password"],input[type="date"],textarea,select{border:1px solid #DDD3C9;border-radius:10px;font-size:16px;font-weight:400;padding:11px 14px}
+input::placeholder,textarea::placeholder{color:#8D8076}
+input[inputmode="decimal"],.irow input,.xrow input,.srow input,.hqrow input{border-color:transparent;background:var(--fill);min-height:46px;padding:8px 4px;font-size:17px;font-weight:600;text-align:center}
+.parow input[data-parou]{font-weight:400;font-size:15px}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);background:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 按鈕 */
+.btn{border-radius:12px;background:#E9590C;font-size:18px;font-weight:600;min-height:54px;padding:10px 14px;box-shadow:none;text-shadow:none}.btn:active{background:#C94805}.btn:disabled{opacity:.55}
+.btn.ghost{background:var(--accent-soft);color:var(--accent-dark);border:0;font-size:16px;font-weight:600;min-height:48px;padding:10px 14px}.btn.ghost:active{background:#FFE2D0}
+.btn.small{min-height:44px;padding:8px 16px;font-size:15.5px;margin-top:0}
+.btn[style*="b91c1c"]{background:#FCECEC!important;color:var(--bad)}
+.editbtn,.parow .editbtn{border:0;background:none;color:var(--accent-dark);font-size:14px;font-weight:600;min-height:36px;padding:4px 0}
+.mvbtn{border:0;background:var(--fill);font-weight:600;color:var(--accent-dark)}
+.slink{color:var(--accent-dark);font-weight:600;text-decoration:none}
+.del{min-width:44px;min-height:44px}
+/* 廠商、區域選擇 */
+.chip{border:1px solid transparent;background:var(--fill);border-radius:10px;min-height:44px;padding:8px 16px;font-size:15.5px;font-weight:500}
+.chip.on{background:#fff;border-color:var(--accent);color:var(--accent-dark);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent)}
+.chip .today{top:-5px;right:-3px;font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--bad)}.chips{padding-top:8px}
+/* 清單 */
+.irow,.xrow,.srow,.hqrow,.lrow,.sr{border-bottom:1px solid var(--line);padding:11px 0}
+.irow .nm,.xrow .nm,.srow .nm,.hqrow .nm,.lrow .nm{font-size:16px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.irow .nm small,.xrow .nm small,.srow .nm small,.hqrow .nm small,.lrow .nm small,.sr small{font-size:13.5px;font-weight:400}
+.nm .u,.parow .nm .pu{font-weight:400;font-size:14px;color:var(--muted)}
+.irow .hd,.srow .hd{font-size:13px}
+.irow .qty{font-size:19px;font-weight:600;color:var(--ink);border-width:1px}.irow .qty.ovr{border-color:#E0A060;color:var(--accent-dark)}
+.irow.included{background:#FFF8F2;border-radius:0;margin:0 -16px;padding-left:16px;padding-right:16px}
+.qtycol{text-decoration:none}
+.catrow{background:none;color:var(--muted);font-size:14px;font-weight:500;padding:0;margin:20px 0 0}
+.vhead{font-size:17px;font-weight:600;color:var(--ink);margin:18px 0 2px}.vhead small{font-size:13.5px;font-weight:400}
+.parvhead{background:none;border-radius:0;border-bottom:1px solid var(--line);margin:0;padding:14px 0;align-items:center}
+.parvname{font-size:17px;font-weight:600;color:var(--ink)}.parvcnt{font-size:14px;font-weight:400;margin-left:auto}.parvedit{font-size:13.5px;font-weight:500;color:var(--accent-dark)}
+.parvend:not(.closed) .parvname{color:var(--accent-dark)}
+.parvhead .parvedit:not(:empty){order:1}
+.ord,.so{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0;margin-top:0}.ord .h{font-size:16px;font-weight:600}.ord .m{font-size:14px}.ord .it{font-size:15px}
+.sumvend{border-top:1px solid var(--line);padding-top:10px;margin-top:16px}
+.badge{border-radius:6px;font-size:12.5px;font-weight:500;padding:2px 7px;background:#E6F6ED;color:var(--ok)}.badge.tbd{background:#FFF6DC;color:#6B4B00;font-size:12.5px}
+.enough{font-size:13px;font-weight:500}
+.ieform{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0 8px}
+/* 提示 */
+.flag,.mode-banner,.snote,.sto,#sendAlert{border:0!important;border-radius:12px;padding:11px 14px;font-size:15px;font-weight:500}
+.flag.warn,.snote,.sto{background:#FFF6DC;color:#6B4B00}.flag.bad,#sendAlert{background:#FCECEC;color:var(--bad)}.flag.ok,.mb-count{background:#E6F6ED;color:var(--ok)}.mb-order{background:var(--accent-soft);color:var(--accent-dark)}
+.toast{background:var(--ink);border-radius:12px;box-shadow:none;width:max-content;max-width:88vw}
+.modal{background:rgba(36,28,22,.45)}.modal .box{border-radius:18px;padding:20px}
+.sumbar{border-top:1px solid var(--line);box-shadow:none}.sumbar .nums .b{font-size:19px;font-weight:600;color:var(--ink)}.sumbar .nums .a{font-size:13.5px}.sumbar .btn{min-height:52px;padding:10px 22px}
+/* 二店送單 */
+.svh{background:#fff;border-bottom:1px solid var(--line);padding:12px 16px}.stop{font-weight:600}.svh.stop{font-size:19px}
+.pill,.svh .pill{border-radius:6px;font-size:13.5px;font-weight:500;background:var(--fill);color:#55493F}
+.sr{font-weight:500}.slist div{border-bottom:1px solid var(--line);font-weight:500;padding:10px 0}.serr{font-weight:500}
+.st{border:0;background:var(--fill);border-radius:10px}.st button{background:none;font-weight:400}.st input[type="text"]{background:none;border:0;font-weight:600}
+.skid{border-top:1px solid var(--line)}.ssteps span{border-top-width:4px}#sendBox pre{background:var(--fill)}
+table td,table th{font-weight:400}
+footer{font-size:13px}
+header.top h1,header.top .sub{overflow:hidden}header.top .logo-badge{margin-top:3px}
+.mgr-tabs{margin-top:10px}
+
+  /* 新增品項（T5，v4 外觀） */
+  .addbtn{display:block;width:100%;min-height:48px;margin:12px 0 4px;border:0;border-radius:12px;background:#FFF0E6;color:#A83A04;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+  .ieform.addf{background:#fff;border:1px solid #EFE8E1;border-radius:16px;padding:16px;margin:12px 0 8px}
+  .addf b{font-size:18px;font-weight:600}.addf label{display:block;margin-top:14px;font-size:14.5px;font-weight:500;color:#55493F}
+  .addf input[type="text"],.addf select{display:block;width:100%;height:50px;margin-top:5px;padding:0 14px;border:1px solid #DDD3C9;border-radius:10px;background:#fff;color:#241C16;font:inherit;font-size:16px}
+  .addf input:focus,.addf select:focus{border-color:#E9590C}.addf .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+  .addf p{margin:12px 0 0;font-size:14.5px;color:#75685D}.addf button{display:block;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:12px;background:#E9590C;color:#fff;font:inherit;font-weight:600;font-size:18px;cursor:pointer}
+  .addf .ai-no{background:#FFF0E6;color:#A83A04;font-size:16px;min-height:48px;margin-top:10px}.addf button:disabled{opacity:.6}
+
+/* ===== v5 外觀（Erica 2027-01-01 核准看板與到貨 v2 後，全 App 同一套）：只蓋樣式，不動功能 ===== */
+:root{--nav:66px}
+body{background:#fff}
+.wrap{padding:0 20px 200px}
+header.top{margin:0 -20px;padding:13px 20px}
+header.top h1{font-size:20px}header.top .sub{font-size:14px}header.top .sub [data-i18n="subtitle"],header.top .sub .sdot{display:none}
+/* 底部分頁 */
+.seg[role="tablist"]{position:fixed;left:0;right:0;bottom:0;z-index:31;margin:0;padding:0 max(0px,calc(50vw - 300px)) env(safe-area-inset-bottom,0);gap:0;background:#fff;border-radius:0;border-top:1px solid var(--line);display:flex}
+.seg[role="tablist"] button{flex:1;min-height:65px;border-radius:0;border-top:3px solid transparent;font-size:13px;font-weight:400;color:var(--muted);display:grid;justify-items:center;align-content:center;gap:2px;padding:0 4px;box-shadow:none}
+.seg[role="tablist"] button.on{background:none;color:var(--accent-dark);font-weight:700;border-top-color:var(--accent);box-shadow:none}
+.seg[role="tablist"] button::before{content:"";width:24px;height:24px;background:currentColor;-webkit-mask:var(--i) center/24px no-repeat;mask:var(--i) center/24px no-repeat}
+#modeOrderBtn{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h3l2.5 11h9L20 7H7M10 20h.01M17 20h.01'/%3E%3C/svg%3E")}
+#modeCountBtn,#tabCount{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4h8v3H8zM8 5H5v16h14V5h-3M9 14l2 2 4-5'/%3E%3C/svg%3E")}
+#tabMgr{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E")}
+.sumbar{bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px))!important;padding-left:20px;padding-right:20px}
+.toast{bottom:calc(var(--nav) + 96px)!important}
+@media(max-height:460px){.seg[role="tablist"]{display:none}.sumbar{bottom:0!important}}
+/* 區塊：不用外框，靠粗線和留白分開 */
+.card{border:0;border-radius:0;padding:0;margin-top:34px;background:none}
+.card h2{font-size:25px;font-weight:700;line-height:1.25}
+.view>.card:first-child{margin-top:24px}
+#mgrArea>.card:first-of-type{margin-top:20px}
+.hint{margin:5px 0 12px}
+/* 數字 */
+.irow .qty,.sumbar .nums .b,.irow input,.xrow input,.srow input,.hqrow input,.irow .par,.st input[type="text"],input[inputmode="decimal"]{font-family:"Barlow Semi Condensed",-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.irow .qty{font-size:27px;line-height:1}.irow input,.xrow input,.srow input,.hqrow input{font-size:21px}.sumbar .nums .b{font-size:24px}
+/* 篩選、崗位、廠商：底線式 */
+.chips{gap:22px;margin-left:-20px;margin-right:-20px;padding:8px 20px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.chip{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 0;min-height:48px;font-size:16px;color:var(--muted);font-weight:400}
+.chip.on{background:none;border-color:var(--accent);box-shadow:none;color:var(--ink);font-weight:600}
+.chip .today{position:static;display:inline-block;margin-left:5px;background:var(--accent-soft);color:var(--accent-dark);font-size:12.5px;vertical-align:1px}
+/* 店長專區分頁 */
+.mgr-tabs{background:none;border-radius:0;padding:0 20px;margin:12px -20px 0;border-bottom:1px solid var(--line);gap:22px;display:flex}
+.mgr-tabs button{flex:none;border-radius:0;border-bottom:3px solid transparent;padding:8px 0;font-size:16px;color:var(--muted);font-weight:400}
+.mgr-tabs button.on{background:none;box-shadow:none;color:var(--ink);border-color:var(--accent);font-weight:600}
+/* 標題粗線 */
+.vhead,.parvhead,.svh,.sumvend .vname{font-size:19px;font-weight:700}
+.parvhead{border-bottom:1.5px solid var(--ink)}.parvname{font-size:19px;font-weight:700}
+.vhead{border-bottom:1.5px solid var(--ink);padding-bottom:7px}
+.sumvend{border-top:0;padding-top:0;margin-top:28px}
+.irow.included{margin:0 -20px;padding-left:20px;padding-right:20px}
+.ieform{border:0;background:#FAF6F1;border-radius:12px}
+.modal{z-index:60}.modal .box h2,#sendBox h2{font-size:24px;font-weight:700;color:var(--ink)!important}
+#wasteCard,#hqCard{border-top:10px solid #F4EEE8;margin:38px -20px 0;padding:26px 20px 0}
+input::placeholder{font-size:15px;font-weight:400;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.card h2+input,.card h2+.seg,.card h2+div:not(:empty){margin-top:10px!important}.irow .par{font-size:19px;font-weight:600}
+@media(max-width:359px){header.top h1{font-size:17px}.mgr-tabs,.chips{gap:16px}}
+header.top{box-shadow:0 0 0 100vmax #E9590C;clip-path:inset(0 -100vmax)}
+/* 精修：欄位不當章節、品項提早出現、次要按鈕安靜 */
+.card:has(>#orderedBy),.card:has(>#countBy){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;margin-top:16px!important}
+.card:has(>#orderedBy)>h2,.card:has(>#countBy)>h2{font-size:16px;font-weight:500;color:#55493F}
+.card:has(>#orderedBy)>input,.card:has(>#countBy)>input{margin:0!important;min-height:46px}
+.card:has(>#orderedBy)>.flag,.card:has(>#countBy)>.flag{grid-column:1/-1}
+.card:has(>#orderedBy)+.card,.card:has(>#countBy)+.card{margin-top:8px}
+h2[data-i18n="pickVendor"],h2[data-i18n="pickZone"],.hint[data-i18n="pickVendorHint"]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.hint[data-i18n="pickZoneHint"]{margin:10px 0 0}
+#clearCountBtn,#sumLoadBtn,#sendReload{width:auto;min-height:44px;background:none;padding:6px 0;margin:0 0 0 auto!important;font-size:15px;text-align:right}
+#clearCountBtn:not([style*="display:none"]):not([style*="display: none"]),#sumLoadBtn,#sendReload{display:block}
+.parow .editbtn{color:var(--muted);font-weight:400;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#CDBFB2}
+.mode-banner{margin-top:14px}
 </style>
 </head>
 <body>
@@ -171,17 +319,17 @@
   <header class="top">
     <button class="langbtn" id="langBtn">EN</button>
     <div class="logo-badge"><img class="logo" src="logo.png" alt="HOJA"></div>
-    <h1><span data-i18n="pageName">HOJA 三店叫貨系統</span></h1>
-    <div class="sub"><span id="todayLine"></span> · <span data-i18n="subtitle">填現有量，自動算叫量</span></div>
+    <h1><span data-i18n="pageName">HOJA 三店叫貨系統</span> <span class="storebadge">三店</span></h1>
+    <div class="sub"><span id="todayLine"></span><span class="sdot"> · </span><span data-i18n="subtitle">填現有量，自動算叫量</span></div>
   </header>
 
   <div class="seg" role="tablist">
-    <button id="modeOrderBtn" class="on" data-i18n="modeOrder">🛒 叫貨</button>
-    <button id="modeCountBtn" data-i18n="modeCount">📋 只點貨・修正庫存</button>
-    <button id="tabMgr" data-i18n="tabMgrFull">🔐 店長專區</button>
+    <button id="modeOrderBtn" class="on" data-i18n="modeOrder">叫貨</button>
+    <button id="modeCountBtn" data-i18n="modeCount">點貨</button>
+    <button id="tabMgr" data-i18n="tabMgrFull">店長專區</button>
   </div>
   <div id="modeBanner" class="mode-banner mb-order" style="display:none;"></div>
-  <button class="btn ghost" id="clearCountBtn" data-i18n="clearCount" style="display:none; margin-top:8px;">🧹 清除數字・開始新點貨</button>
+  <button class="btn ghost" id="clearCountBtn" data-i18n="clearCount" style="display:none; margin-top:8px;">清除數字・開始新點貨</button>
 
   <div class="view on" id="viewOrder">
     <div class="card">
@@ -195,7 +343,7 @@
       <p class="hint" data-i18n="pickVendorHint">有「今日」標記者是今天的叫貨日。</p>
       <div class="chips" id="chips"></div>
       <div id="latestCountInfo" class="hint" style="display:none; margin:2px 0 8px;"></div>
-      <input type="text" id="itemSearch" placeholder="🔍 搜尋本廠商品項…" autocomplete="off" style="margin:0 0 10px;">
+      <input type="text" id="itemSearch" placeholder="搜尋本廠商品項…" autocomplete="off" style="margin:0 0 10px;">
       <div id="itemList"></div>
       <button class="btn ghost" id="addExtraBtn" data-i18n="addExtra">＋ 臨時品項</button>
       <div id="extraArea" style="display:none; margin-top:12px;">
@@ -213,14 +361,14 @@
       <div id="extraList"></div>
     </div>
     <div class="card" id="hqCard">
-      <h2>🏢 <span data-i18n="hqTitle">總公司倉庫</span></h2>
+      <h2><span data-i18n="hqTitle">總公司倉庫</span></h2>
       <p class="hint" data-i18n="hqHint">向總公司叫貨：填現有量，系統照基準量自動算叫量（點數字可改），送出後進總公司倉庫的待出貨清單。基準量在店長專區設定。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。</p>
       <div id="hqList"></div>
       <button class="btn" id="hqSubmit" data-i18n="hqSubmit">送出總公司叫貨單</button>
       <div class="flag" id="hqFlag"></div>
     </div>
     <div class="card" id="wasteCard">
-      <h2 data-i18n="wasteTitle">🗑️ 損耗登記</h2>
+      <h2 data-i18n="wasteTitle">損耗登記</h2>
       <p class="hint" data-i18n="wasteHint">打破碗盤、杯子等器具破損時寫一筆，店長專區會統計。</p>
       <label class="lbl" data-i18n="wasteByL">登記人</label>
       <input type="text" id="wasteBy" data-i18n-ph="whoPh" placeholder="請輸入姓名（必填）" autocomplete="off">
@@ -244,7 +392,7 @@
     </div>
     <div id="mgrArea" style="display:none;">
       <div class="card">
-        <h2 data-i18n="sumTitle">🧮 彙總叫貨</h2>
+        <h2 data-i18n="sumTitle">彙總叫貨</h2>
         <p class="hint" data-i18n="sumHint">彙總各崗位今日點貨量，確認叫量後逐廠商送出（一家廠商一張單）。</p>
         <label class="lbl" data-i18n="dateL">日期</label>
         <input type="date" id="sumDate">
@@ -264,7 +412,7 @@
         <div class="flag" id="parFlag"></div>
       </div>
       <div class="card" id="wasteStatsCard">
-        <h2 data-i18n="wstTitle">🗑️ 損耗統計</h2>
+        <h2 data-i18n="wstTitle">損耗統計</h2>
         <div class="seg" style="margin-top:4px;">
           <button id="wstModeDay" class="on" data-i18n="wstDay">日</button>
           <button id="wstModeWeek" data-i18n="wstWeek">週</button>
@@ -280,14 +428,14 @@
         <p class="hint" data-i18n="wstHint">員工送出「損耗登記」後，這裡即時統計本店紀錄。</p>
       </div>
       <div class="card" id="layoutCard">
-        <h2 data-i18n="layoutTitle">🗂️ 清單排序</h2>
+        <h2 data-i18n="layoutTitle">清單排序</h2>
         <p class="hint" data-i18n="layoutHint">調整叫貨清單的品項順序（每個廠商內）；儲存後存在雲端，所有裝置下次開啟即生效。</p>
         <div id="layoutList" style="margin-top:10px;"></div>
         <button class="btn" id="layoutSaveBtn" data-i18n="saveLayout">儲存排序</button>
         <div class="flag" id="layoutFlag"></div>
       </div>
       <div class="card">
-        <h2 data-i18n="editNameUnit">✏️ 改名／單位</h2>
+        <h2 data-i18n="editNameUnit">改名／單位</h2>
         <p class="hint" data-i18n="ieHint">改品項的名稱或單位（量詞），改完叫貨清單與基準量會一起更新。</p>
         <label class="lbl" data-i18n="iePickL">選擇品項</label>
         <select id="ieSelect"></select>
@@ -299,7 +447,7 @@
         <select id="ieVendor"></select>
         <p class="hint" id="ieWarn" style="display:none; color:#b45309;"></p>
         <button class="btn" id="ieApply" data-i18n="applyEdit" style="margin-top:10px;">確認修改</button>
-        <button class="btn" id="ieDelete" data-i18n="ieDelL" style="margin-top:8px; background:#b91c1c;">🗑️ 刪除此品項</button>
+        <button class="btn" id="ieDelete" data-i18n="ieDelL" style="margin-top:8px; background:#b91c1c;">刪除此品項</button>
         <div class="flag" id="ieFlag"></div>
       </div>
     </div>
@@ -324,7 +472,7 @@
     <p class="hint" data-i18n="orderDoneHint">複製下面文字，貼給廠商即可。</p>
     <textarea id="summaryText" readonly></textarea>
     <button class="btn" id="copyBtn" data-i18n="copy">複製訂單文字</button>
-    <button class="btn" id="shareBtn" style="display:none;">📤 傳給廠商</button>
+    <button class="btn" id="shareBtn" style="display:none;">傳給廠商</button>
     <button class="btn ghost" id="closeModalBtn" data-i18n="close">關閉</button>
   </div>
 </div>
@@ -364,32 +512,32 @@ function lsDel(k){ if (storageOK()){ try{ localStorage.removeItem(k); }catch(e){
 
 /* ---------- i18n ---------- */
 var I18N = {
-  zh: { pageName:"HOJA 三店叫貨系統", title:"叫貨", subtitle:"填現有量，自動算叫量", tabOrder:"叫貨", tabMgr:"店長專區", tabMgrFull:"🔐 店長專區",
+  zh: { pageName:"HOJA 三店叫貨系統", title:"叫貨", subtitle:"填現有量，自動算叫量", tabOrder:"叫貨", tabMgr:"店長專區", tabMgrFull:"店長專區",
     who:"叫貨人", whoPh:"請輸入姓名（必填）", pickVendor:"選擇廠商", pickVendorHint:"有「今日」標記者是今天的叫貨日。",
     addExtra:"＋ 臨時品項", searchCat:"從完整目錄搜尋", searchCatPh:"輸入品項名稱搜尋…", freeText:"或自由輸入",
     freeNamePh:"品項名稱", qtyPh:"數量", unitPh:"單位", addBtn:"加入", mgrLogin:"店長登入",
     mgrLoginHint:"輸入個人密碼（與結帳系統的店長密碼相同）查看叫貨紀錄與調整基準量。", pinPh:"個人密碼", unlock:"解鎖",
     recentOrders:"最近叫貨紀錄（本店）", loading:"載入中…", parEdit:"基準量設定（本店）",
-    parEditHint:"修改後按儲存，之後叫貨會用新基準量。", savePar:"儲存基準量", editNameUnit:"✏️ 改名／單位", ieHint:"改品項的名稱或單位（量詞），例如把單位改成包、箱、LB。改完叫貨清單與基準量會一起更新，過去的叫貨紀錄也會跟著改名。", iePickL:"選擇品項", newNameL:"新品名", newUnitL:"新單位（量詞）", newVendorL:"廠商", sumTitle:"🧮 彙總叫貨", sumHint:"彙總今日點貨量，確認叫量後逐廠商送出（一家廠商一張單）。", noCounts:"這天還沒有任何點貨紀錄", orderedBadge:"已叫貨", sendOrder:"送出訂單", sumFail:"彙總載入失敗，請重試", totalL:"合計", shortL:"缺", afterL:"叫後約", enough:"已足量", reload:"重新整理", adminViewOnly:"管理密碼僅供檢視；彙總送單請用店長個人密碼登入", layoutTitle:"🗂️ 清單排序", layoutHint:"調整叫貨清單的品項順序（每個廠商內）；儲存後存在雲端，所有裝置下次開啟即生效。", saveLayout:"儲存排序", layoutSaved:"排序已儲存 ✓", layoutSaveFail:"排序儲存失敗，請重試", unitWarn:"⚠️ 單位改了，基準量與現有數字的意義會跟著變，請確認基準量。", applyEdit:"確認修改", renameOk:"品名／單位已更新 ✓", ieDelL:"🗑️ 刪除此品項", ieDelConfirm:"確定要刪除這個品項嗎？刪除後本店清單就看不到它（過去的叫貨紀錄不受影響）。刪錯了可以請 Erica 復原。", ieDelOk:"品項已刪除 ✓", ieDelFail:"刪除失敗，請重試", whRecvTitle:"🏢 總公司倉庫收貨確認", whRecvHint:"東東把貨送到店裡後，在這裡核對數量、按確認收貨，倉庫帳面才會扣。沒送到的品項改成 0，缺少的請重新下單。", whRecvNone:"目前沒有待收貨的總公司訂單。", whRecvBy:"叫貨人", whRecvBook:"帳面", whRecvShip:"✓ 確認收貨", whRecvConfirm:"確定這批貨已收到？倉庫帳面會扣掉確認的數量。", whRecvOk:"收貨確認完成 ✓", whRecvFail:"載入失敗，請重試", whRecvZero:"沒有要確認的品項（數量都為 0）", whRecvSending:"送出中…", whRecvOthers:"其他店待收貨（唯讀）", whRecvAlready:"這筆訂單已經確認過了，帳面已扣過，不會重複扣。", renameFail:"改名失敗，請重試", nameConflict:"已有同名品項，換個名稱再試", notFoundL:"找不到這個品項，請重新整理後再試",  footer:"叫貨系統",
+    parEditHint:"修改後按儲存，之後叫貨會用新基準量。", savePar:"儲存基準量", editNameUnit:"改名／單位", ieHint:"改品項的名稱或單位（量詞），例如把單位改成包、箱、LB。改完叫貨清單與基準量會一起更新，過去的叫貨紀錄也會跟著改名。", iePickL:"選擇品項", newNameL:"新品名", newUnitL:"新單位（量詞）", newVendorL:"廠商", sumTitle:"彙總叫貨", sumHint:"彙總今日點貨量，確認叫量後逐廠商送出（一家廠商一張單）。", noCounts:"這天還沒有任何點貨紀錄", orderedBadge:"已叫貨", sendOrder:"送出訂單", sumFail:"彙總載入失敗，請重試", totalL:"合計", shortL:"缺", afterL:"叫後約", enough:"已足量", reload:"重新整理", adminViewOnly:"管理密碼僅供檢視；彙總送單請用店長個人密碼登入", layoutTitle:"清單排序", layoutHint:"調整叫貨清單的品項順序（每個廠商內）；儲存後存在雲端，所有裝置下次開啟即生效。", saveLayout:"儲存排序", layoutSaved:"排序已儲存 ✓", layoutSaveFail:"排序儲存失敗，請重試", unitWarn:"單位改了，基準量與現有數字的意義會跟著變，請確認基準量。", applyEdit:"確認修改", renameOk:"品名／單位已更新 ✓", ieDelL:"刪除此品項", ieDelConfirm:"確定要刪除這個品項嗎？刪除後本店清單就看不到它（過去的叫貨紀錄不受影響）。刪錯了可以請 Erica 復原。", ieDelOk:"品項已刪除 ✓", ieDelFail:"刪除失敗，請重試", whRecvTitle:"總公司倉庫收貨確認", whRecvHint:"東東把貨送到店裡後，在這裡核對數量、按確認收貨，倉庫帳面才會扣。沒送到的品項改成 0，缺少的請重新下單。", whRecvNone:"目前沒有待收貨的總公司訂單。", whRecvBy:"叫貨人", whRecvBook:"帳面", whRecvShip:"✓ 確認收貨", whRecvConfirm:"確定這批貨已收到？倉庫帳面會扣掉確認的數量。", whRecvOk:"收貨確認完成 ✓", whRecvFail:"載入失敗，請重試", whRecvZero:"沒有要確認的品項（數量都為 0）", whRecvSending:"送出中…", whRecvOthers:"其他店待收貨（唯讀）", whRecvAlready:"這筆訂單已經確認過了，帳面已扣過，不會重複扣。", renameFail:"改名失敗，請重試", nameConflict:"已有同名品項，換個名稱再試", notFoundL:"找不到這個品項，請重新整理後再試",  footer:"叫貨系統",
     orderDone:"訂單已記錄", orderDoneHint:"還差一步：把下面文字傳給廠商，廠商才會收到。", copy:"複製訂單文字", close:"關閉",
-    lines:"項", est:"預估", submit:"產生訂單", submitCount:"更新庫存", latestCountL:"最新點貨", wasteTitle:"🗑️ 損耗登記", wasteHint:"打破碗盤、杯子等器具破損時寫一筆，店長專區會統計。", wasteByL:"登記人", wasteTextPh:"損耗內容，例：打破碗 2 個", wasteAdd:"＋ 加一筆", wasteSubmit:"送出損耗登記", wasteNeedText:"請先填損耗內容", wasteSending:"傳送中…", wasteSaved:"損耗已登記", wstTitle:"🗑️ 損耗統計", wstDay:"日", wstWeek:"週", wstMonth:"月", wstNone:"本期無損耗紀錄", wstTotal:"本期共 {n} 筆", wstByPre:"登記人：", wstUnit:"筆", wstFail:"損耗資料載入失敗，請稍後重試。", wstHint:"員工送出「損耗登記」後，這裡即時統計本店紀錄。",   modeOrder:"🛒 叫貨", modeCount:"📋 只點貨・修正庫存",
-    countDone:"庫存已更新 ✓", clearCount:"🧹 清除數字・開始新點貨", clearCountConfirm:"確定要清除目前數字、開始新的點貨嗎？（只清這一頁的數字，已送出的紀錄不會受影響）", clearCountDone:"已清除，開始新的點貨 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量", today:"今日", onhand:"現有", par:"基準量", qty:"叫量",
+    lines:"項", est:"預估", submit:"產生訂單", submitCount:"更新庫存", latestCountL:"最新點貨", wasteTitle:"損耗登記", wasteHint:"打破碗盤、杯子等器具破損時寫一筆，店長專區會統計。", wasteByL:"登記人", wasteTextPh:"損耗內容，例：打破碗 2 個", wasteAdd:"＋ 加一筆", wasteSubmit:"送出損耗登記", wasteNeedText:"請先填損耗內容", wasteSending:"傳送中…", wasteSaved:"損耗已登記", wstTitle:"損耗統計", wstDay:"日", wstWeek:"週", wstMonth:"月", wstNone:"本期無損耗紀錄", wstTotal:"本期共 {n} 筆", wstByPre:"登記人：", wstUnit:"筆", wstFail:"損耗資料載入失敗，請稍後重試。", wstHint:"員工送出「損耗登記」後，這裡即時統計本店紀錄。",   modeOrder:"叫貨", modeCount:"點貨",
+    countDone:"庫存已更新 ✓", clearCount:"清除數字・開始新點貨", clearCountConfirm:"確定要清除目前數字、開始新的點貨嗎？（只清這一頁的數字，已送出的紀錄不會受影響）", clearCountDone:"已清除，開始新的點貨 ✓", needCount:"還沒有填任何現有量：先填至少一項現有量", today:"今日", onhand:"現有", par:"基準量", qty:"叫量",
     needWho:"請先填寫叫貨人姓名", needLines:"還沒有要叫的品項：先填現有量或加臨時品項", noQtyLines:"沒有需要叫貨的品項：填了現有量的品項庫存都已達基準量。若只是更新庫存，請切到『只點貨』模式送出。",
     sending:"送出中…", sendFail:"送出失敗，請檢查網路後再試一次（草稿已保留）",
     copied:"已複製", copyFail:"複製失敗，請長按文字手動複製", pinBad:"密碼錯誤", noOrders:"尚無叫貨紀錄",
     parSaved:"par 已儲存", parSaveFail:"par 儲存失敗，請重試", unit:"單位", priceNA:"無牌價",
     draftRestored:"已恢復上次未送出的草稿", tapQty:"點叫量可手動改", ordersUnit:"項",
     orderTitle:"叫貨單", vendorL:"廠商", dateL:"日期", whoL:"叫貨人", estL:"預估金額", hqTitle:"總公司倉庫", hqHint:"向總公司叫貨：填現有量，系統照基準量自動算叫量（點數字可改），送出後進總公司倉庫的待出貨清單。基準量在店長專區設定。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。", hqSubmit:"送出總公司叫貨單", hqStock:"倉庫帳面", hqSent:"已送出，總公司會備貨 ✓", hqNeed:"還沒有填數量：先在總公司倉庫區填要叫的數量", hqSending:"送出中…" },
-  en: { pageName:"Hoja DT Ordering System", title:"Ordering", subtitle:"Enter on-hand qty — order qty is automatic", tabOrder:"Order", tabMgr:"Manager", tabMgrFull:"🔐 Manager",
+  en: { pageName:"Hoja DT Ordering System", title:"Ordering", subtitle:"Enter on-hand qty — order qty is automatic", tabOrder:"Order", tabMgr:"Manager", tabMgrFull:"Manager",
     who:"Ordered by", whoPh:"Your name (required)", pickVendor:"Choose vendor", pickVendorHint:"Vendors marked “Today” take orders today.",
     addExtra:"＋ Ad-hoc item", searchCat:"Search the full catalog", searchCatPh:"Type an item name…", freeText:"Or enter free text",
     freeNamePh:"Item name", qtyPh:"Qty", unitPh:"Unit", addBtn:"Add", mgrLogin:"Manager login",
     mgrLoginHint:"Enter your personal PIN (same as the manager backend) to see orders and edit par levels.", pinPh:"Personal PIN", unlock:"Unlock",
     recentOrders:"Recent orders (this store)", loading:"Loading…", parEdit:"Par settings (this store)",
-    parEditHint:"Tap Save after editing — new pars apply to future orders.", savePar:"Save par", editNameUnit:"✏️ Rename / unit", ieHint:"Rename an item or change its unit (e.g. to LB, bag, case). The order list and par update together, and past order records are renamed too.", iePickL:"Choose item", newNameL:"New name", newUnitL:"New unit", newVendorL:"Vendor", sumTitle:"🧮 Combined ordering", sumHint:"Combines today's counts from all stations — confirm quantities and submit one order per vendor.", noCounts:"No counts recorded for this date yet", orderedBadge:"Ordered", sendOrder:"Submit order", sumFail:"Failed to load the summary — please retry", totalL:"Total", shortL:"Short", afterL:"After order ≈", enough:"Enough in stock", reload:"Reload", adminViewOnly:"The shared password is view-only here — sign in with a manager personal PIN to submit combined orders", layoutTitle:"🗂️ List order", layoutHint:"Reorder items within each vendor on the order list — saved to the cloud and applied on every device next time the page opens.", saveLayout:"Save order", layoutSaved:"Order saved ✓", layoutSaveFail:"Failed to save the order — please retry", unitWarn:"⚠️ Changing the unit changes what par and on-hand numbers mean — please double-check par.", applyEdit:"Apply change", renameOk:"Name / unit updated ✓", ieDelL:"🗑️ Delete this item", ieDelConfirm:"Delete this item? It will no longer appear in this store's list (past order records are unaffected). Ask Erica to restore it if deleted by mistake.", ieDelOk:"Item deleted ✓", ieDelFail:"Delete failed — please retry", whRecvTitle:"🏢 HQ Warehouse Receipt", whRecvHint:"After DongDong delivers to your store, check the quantities and confirm receipt here — the warehouse book stock is deducted then. Set undelivered items to 0 and re-order anything missing.", whRecvNone:"No pending HQ orders to receive.", whRecvBy:"Ordered by", whRecvBook:"Book", whRecvShip:"✓ Confirm receipt", whRecvConfirm:"Confirm this delivery has been received? Warehouse book stock will be deducted by the confirmed quantities.", whRecvOk:"Receipt confirmed ✓", whRecvFail:"Failed to load, please retry", whRecvZero:"Nothing to confirm (all quantities are 0)", whRecvSending:"Sending…", whRecvOthers:"Other stores' pending receipts (read-only)", whRecvAlready:"This order was already confirmed — book stock already deducted, no double deduction.", renameFail:"Rename failed, please retry", nameConflict:"Another item already uses that name", notFoundL:"Item not found (it may not be in par settings yet) — please reload and retry",  footer:"Ordering system",
+    parEditHint:"Tap Save after editing — new pars apply to future orders.", savePar:"Save par", editNameUnit:"Rename / unit", ieHint:"Rename an item or change its unit (e.g. to LB, bag, case). The order list and par update together, and past order records are renamed too.", iePickL:"Choose item", newNameL:"New name", newUnitL:"New unit", newVendorL:"Vendor", sumTitle:"Combined ordering", sumHint:"Combines today's counts from all stations — confirm quantities and submit one order per vendor.", noCounts:"No counts recorded for this date yet", orderedBadge:"Ordered", sendOrder:"Submit order", sumFail:"Failed to load the summary — please retry", totalL:"Total", shortL:"Short", afterL:"After order ≈", enough:"Enough in stock", reload:"Reload", adminViewOnly:"The shared password is view-only here — sign in with a manager personal PIN to submit combined orders", layoutTitle:"List order", layoutHint:"Reorder items within each vendor on the order list — saved to the cloud and applied on every device next time the page opens.", saveLayout:"Save order", layoutSaved:"Order saved ✓", layoutSaveFail:"Failed to save the order — please retry", unitWarn:"Changing the unit changes what par and on-hand numbers mean — please double-check par.", applyEdit:"Apply change", renameOk:"Name / unit updated ✓", ieDelL:"Delete this item", ieDelConfirm:"Delete this item? It will no longer appear in this store's list (past order records are unaffected). Ask Erica to restore it if deleted by mistake.", ieDelOk:"Item deleted ✓", ieDelFail:"Delete failed — please retry", whRecvTitle:"HQ Warehouse Receipt", whRecvHint:"After DongDong delivers to your store, check the quantities and confirm receipt here — the warehouse book stock is deducted then. Set undelivered items to 0 and re-order anything missing.", whRecvNone:"No pending HQ orders to receive.", whRecvBy:"Ordered by", whRecvBook:"Book", whRecvShip:"✓ Confirm receipt", whRecvConfirm:"Confirm this delivery has been received? Warehouse book stock will be deducted by the confirmed quantities.", whRecvOk:"Receipt confirmed ✓", whRecvFail:"Failed to load, please retry", whRecvZero:"Nothing to confirm (all quantities are 0)", whRecvSending:"Sending…", whRecvOthers:"Other stores' pending receipts (read-only)", whRecvAlready:"This order was already confirmed — book stock already deducted, no double deduction.", renameFail:"Rename failed, please retry", nameConflict:"Another item already uses that name", notFoundL:"Item not found (it may not be in par settings yet) — please reload and retry",  footer:"Ordering system",
     orderDone:"Order submitted", orderDoneHint:"Copy the text below and paste it to the supplier.", copy:"Copy order text", close:"Close",
-    lines:"lines", est:"est.", submit:"Place order", submitCount:"Update stock", latestCountL:"Latest count", wasteTitle:"🗑️ Waste Log", wasteHint:"Log broken dishes, bowls or utensils; managers see the stats.", wasteByL:"Logged by", wasteTextPh:"What broke? e.g. Broke 2 bowls", wasteAdd:"＋ Add one", wasteSubmit:"Submit waste log", wasteNeedText:"Enter what broke first", wasteSending:"Sending…", wasteSaved:"Waste logged", wstTitle:"🗑️ Waste Stats", wstDay:"Day", wstWeek:"Week", wstMonth:"Month", wstNone:"No waste records in this period", wstTotal:"{n} records this period", wstByPre:"By: ", wstUnit:"", wstFail:"Could not load waste stats. Please try again later.", wstHint:"Waste log entries submitted by staff show up here right away.",   modeOrder:"🛒 Order", modeCount:"📋 Count only / Fix stock",
-    countDone:"Stock updated ✓", clearCount:"🧹 Clear numbers · start new count", clearCountConfirm:"Clear the current numbers and start a new count? (Only this page is cleared — saved records are not affected)", clearCountDone:"Cleared — new count started ✓", needCount:"No on-hand qty entered yet — enter at least one item first", today:"Today", onhand:"On hand", par:"Par", qty:"Order",
+    lines:"lines", est:"est.", submit:"Place order", submitCount:"Update stock", latestCountL:"Latest count", wasteTitle:"Waste Log", wasteHint:"Log broken dishes, bowls or utensils; managers see the stats.", wasteByL:"Logged by", wasteTextPh:"What broke? e.g. Broke 2 bowls", wasteAdd:"＋ Add one", wasteSubmit:"Submit waste log", wasteNeedText:"Enter what broke first", wasteSending:"Sending…", wasteSaved:"Waste logged", wstTitle:"Waste Stats", wstDay:"Day", wstWeek:"Week", wstMonth:"Month", wstNone:"No waste records in this period", wstTotal:"{n} records this period", wstByPre:"By: ", wstUnit:"", wstFail:"Could not load waste stats. Please try again later.", wstHint:"Waste log entries submitted by staff show up here right away.",   modeOrder:"Order", modeCount:"Count",
+    countDone:"Stock updated ✓", clearCount:"Clear numbers · start new count", clearCountConfirm:"Clear the current numbers and start a new count? (Only this page is cleared — saved records are not affected)", clearCountDone:"Cleared — new count started ✓", needCount:"No on-hand qty entered yet — enter at least one item first", today:"Today", onhand:"On hand", par:"Par", qty:"Order",
     needWho:"Please enter your name first", needLines:"Nothing to order yet — enter on-hand qty or add an ad-hoc item", noQtyLines:"Nothing to order: every counted item is already at or above par. To just update stock, switch to Count-only mode and submit.",
     sending:"Sending…", sendFail:"Send failed — check the connection and retry (draft kept)",
     copied:"Copied", copyFail:"Copy failed — long-press the text to copy manually", pinBad:"Wrong PIN", noOrders:"No orders yet",
@@ -750,7 +898,7 @@ function renderHQ(){
     var fq = hqFinalQty(it, i);
     var small = esc(it.item) + (it.unit ? " · " + esc(it.unit) : "")
       + (has ? " · " + t("hqStock") + " " + hqFmt(hqBook[it.item]) : "")
-      + (par !== null && has && fq > hqBook[it.item] ? " · ⚠️ 倉庫只剩 " + hqFmt(hqBook[it.item]) : "");
+      + (par !== null && has && fq > hqBook[it.item] ? " · 倉庫只剩 " + hqFmt(hqBook[it.item]) : "");
     var qtyCell;
     if (par !== null){
       qtyCell = '<div class="qty qtycol' + (hqOvr[s] !== undefined && hqOvr[s] !== "" ? " ovr" : "") + '" data-hqq="' + i + '">' + (fq > 0 || (hqOvr[s] !== undefined && hqOvr[s] !== "") ? fq : "—") + "</div>";
@@ -851,7 +999,7 @@ function applyMode(){
   $("tabMgr").classList.toggle("on", inMgr);
   $("submitBtn").textContent = t(count ? "submitCount" : "submit");
   var mb = $("modeBanner");
-  if (mb){ if (inMgr){ mb.style.display = "none"; } else { mb.style.display = ""; mb.className = "mode-banner " + (count ? "mb-count" : "mb-order"); mb.textContent = count ? "📋 點貨模式：只更新庫存，不會送出訂單" : "🛒 叫貨模式：送出後記得把訂單文字傳給廠商"; } }
+  if (mb){ if (inMgr){ mb.style.display = "none"; } else { mb.style.display = ""; mb.className = "mode-banner " + (count ? "mb-count" : "mb-order"); mb.textContent = count ? "點貨模式：只更新庫存，不會送出訂單" : "叫貨模式：送出後記得把訂單文字傳給廠商"; } }
   var cb = $("clearCountBtn"); if (cb) cb.style.display = (!inMgr && count) ? "" : "none";
   updateSummary();
   renderLatestCountInfo();
@@ -946,9 +1094,9 @@ function showOrderCheck(r){
   });
   var html = "<p><b>" + esc(r.vendor.name) + "</b> 將送出 " + r.lines.length + " 項，預估 $" + fmt(r.total) + "</p>";
   html += '<div style="max-height:180px; overflow:auto; font-size:14px; line-height:1.7;">' + r.lines.map(function(l){ return esc(l.item) + " " + l.qty + (l.unit ? " " + esc(l.unit) : ""); }).join("<br>") + "</div>";
-  if (noPrice.length) html += '<p style="color:#e8a33d;">⚠️ 無牌價（金額未計入）：' + noPrice.map(esc).join("、") + "</p>";
-  if (ovrNames.length) html += "<p>✏️ 手動改過叫量：" + ovrNames.map(esc).join("、") + "</p>";
-  if (others.length) html += '<p style="color:#e8a33d;">⚠️ 其他廠商還有未送出的填寫：' + others.map(esc).join("、") + "（送完這家記得回去送）</p>";
+  if (noPrice.length) html += '<p style="color:#e8a33d;">無牌價（金額未計入）：' + noPrice.map(esc).join("、") + "</p>";
+  if (ovrNames.length) html += "<p>手動改過叫量：" + ovrNames.map(esc).join("、") + "</p>";
+  if (others.length) html += '<p style="color:#e8a33d;">其他廠商還有未送出的填寫：' + others.map(esc).join("、") + "（送完這家記得回去送）</p>";
   $("checkBody").innerHTML = html;
   $("checkModal").classList.add("on");
 }
@@ -976,6 +1124,11 @@ $("submitBtn").addEventListener("click", function(){
       saveDraft(); renderAll();
     }).catch(function(){ flag("sendFlag", t("sendFail"), "bad"); toast(t("sendFail")); });
     return;
+  }
+  /* N31：中央廚房不收名字含「測試」的單，先擋下，不要讓人以為送出去了 */
+  if ((r.vendor.code || "") === "S2" && state.orderedBy.indexOf("測試") >= 0){
+    var tn = lang === "en" ? "The name cannot contain 測試. Please use a real name." : "名字不能含「測試」，請用真實姓名";
+    flag("whoFlag", tn, "bad"); flag("sendFlag", tn, "bad"); toast(tn); $("orderedBy").focus(); return;
   }
   if (!r.lines.length){ flag("sendFlag", t("noQtyLines"), "warn"); toast(t("noQtyLines")); return; }
   var sendItems = payloadItems(r);
