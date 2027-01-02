@@ -312,6 +312,36 @@ h2[data-i18n="pickVendor"],h2[data-i18n="pickZone"],.hint[data-i18n="pickVendorH
 #clearCountBtn:not([style*="display:none"]):not([style*="display: none"]),#sumLoadBtn,#sendReload{display:block}
 .parow .editbtn{color:var(--muted);font-weight:400;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#CDBFB2}
 .mode-banner{margin-top:14px}
+/* ===== N34–N36（2027-01-02）：廠商收合、收貨分頁 ===== */
+.fold{margin-top:0!important;opacity:1!important}.sv.fold{padding:0}.fold+.fold{margin-top:0!important}
+.fold>.fh{display:flex;align-items:center;gap:10px;width:calc(100% + 40px);margin:0 -20px!important;padding:8px 20px;min-height:60px;background:#fff;border:0;border-bottom:1px solid var(--line);font:inherit;font-size:19px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;position:static}
+.fh .fn{flex:1;min-width:0;overflow-wrap:anywhere}.fh .fs{font-size:15px;font-weight:400;color:var(--muted);white-space:nowrap}
+.fh .fs b{font-family:"Barlow Semi Condensed",sans-serif;font-size:25px;font-weight:600;color:var(--accent-dark);vertical-align:-2px;margin:0 2px}.fh .fs.done{color:#0B6B3D;font-weight:600}
+.fh svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.fold.open>.fh{position:sticky;top:0;z-index:12;border-bottom:1.5px solid var(--ink);font-weight:700}.fold.open>.fh svg{transform:rotate(180deg)}
+.fold>.fb{display:none}.fold.open>.fb{display:block;padding:2px 0 28px}
+@media(prefers-reduced-motion:reduce){.fh svg{transition:none}}
+#tabRecv{position:relative;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'/%3E%3C/svg%3E")}
+#tabRecv i{position:absolute;top:5px;left:calc(50% + 6px);background:#B3202A;color:#fff;border-radius:9px;min-width:18px;font-style:normal;font-size:12px;line-height:18px;padding:0 4px;text-align:center}
+#viewRecv{padding-top:24px}#viewRecv h2{font-size:25px;font-weight:700;line-height:1.25;margin:0}
+.rvtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rvlink{min-height:44px;border:0;background:none;padding:6px 0;font:inherit;font-size:15px;color:var(--accent-dark);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rvwho{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;margin:12px 0 0}.rvwho label{font-size:16px;color:#55493F}.rvwho input{margin:0;min-height:46px}
+.rvo{margin-top:26px}.rvh{border-bottom:1.5px solid var(--ink);padding-bottom:7px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rvh b{font-size:19px}.rvh span{font-size:15px;color:var(--muted)}
+.rvg{font-size:14px;color:var(--muted);padding:12px 0 2px}
+.rvi{border-bottom:1px solid var(--line);padding:5px 0}.rvl{display:flex;align-items:center;gap:8px}
+.rvt{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rvt .ck{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid #B9ABA0;display:grid;place-items:center;color:#fff;font-weight:700}.rvt .ck svg{width:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rvt .n{flex:1;min-width:0;font-size:16px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}.rvt .q{white-space:nowrap;font-size:15px;color:var(--muted)}.rvt .q b{font-family:"Barlow Semi Condensed",sans-serif;font-size:27px;font-weight:600;line-height:1;color:var(--ink)}
+.rvi.ok .ck{background:#14804A;border-color:#14804A}.rvi.ok .n,.rvi.ok .q b{color:var(--muted)}.rvi.no .ck{background:#B3202A;border-color:#B3202A}
+.rvn{flex:none;min-height:46px;border:0;border-radius:10px;background:none;padding:4px 10px;font:inherit;color:var(--accent-dark);cursor:pointer}.rvi.no .rvn{background:#FCECEC;color:#B3202A;font-weight:600}
+.rvx{background:#FCECEC;border-radius:12px;padding:12px;margin:4px 0 8px}.rvc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rvc button{min-height:46px;border:0;border-radius:10px;background:#fff;font:inherit;color:inherit;cursor:pointer}.rvc .on{box-shadow:inset 0 0 0 2px #B3202A;color:#B3202A;font-weight:600}
+.rvs{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}.rvs>span:first-child{flex:1}.rvs .sp{display:flex;background:#fff;border-radius:10px;width:150px;flex:none}.rvs .sp button{width:46px;height:46px;border:0;background:none;font-size:22px;color:var(--accent-dark);cursor:pointer}.rvs .sp input{width:58px;border:0!important;background:none!important;text-align:center;padding:0;font-size:20px;font-weight:600;min-height:46px}
+.rvm{background:#FFF6DC;color:#6B4B00;border-radius:12px;padding:11px 14px;font-size:15px;margin-top:12px}.rvm.bad{background:#FCECEC;color:#B3202A}
+.rvw{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.rvw span:last-child{color:var(--muted);text-align:right}
+#viewRecv details{border-bottom:1px solid var(--line)}#viewRecv summary{min-height:54px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}#viewRecv summary::-webkit-details-marker{display:none}#viewRecv summary span:last-child{color:var(--muted);font-size:15px;text-align:right}
+.rvd{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:3px 0}.rvd span:last-child{white-space:nowrap;color:var(--muted)}.rvd.x span:last-child{color:#B3202A;font-weight:600}
+#viewRecv .btn{margin-top:18px}
 </style>
 </head>
 <body>
@@ -326,10 +356,13 @@ h2[data-i18n="pickVendor"],h2[data-i18n="pickZone"],.hint[data-i18n="pickVendorH
   <div class="seg" role="tablist">
     <button id="modeOrderBtn" class="on" data-i18n="modeOrder">叫貨</button>
     <button id="modeCountBtn" data-i18n="modeCount">點貨</button>
+    <button id="tabRecv"><span data-i18n="tabRecv">收貨</span><i style="display:none"></i></button>
     <button id="tabMgr" data-i18n="tabMgrFull">店長專區</button>
   </div>
   <div id="modeBanner" class="mode-banner mb-order" style="display:none;"></div>
   <button class="btn ghost" id="clearCountBtn" data-i18n="clearCount" style="display:none; margin-top:8px;">清除數字・開始新點貨</button>
+
+  <div class="view" id="viewRecv"></div>
 
   <div class="view on" id="viewOrder">
     <div class="card">
@@ -484,6 +517,7 @@ h2[data-i18n="pickVendor"],h2[data-i18n="pickZone"],.hint[data-i18n="pickVendorH
     <button class="btn ghost" id="checkBackBtn">← 返回修改</button>
   </div>
 </div>
+<div class="modal" id="recvModal"><div class="box" id="recvBox"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -512,7 +546,7 @@ function lsDel(k){ if (storageOK()){ try{ localStorage.removeItem(k); }catch(e){
 
 /* ---------- i18n ---------- */
 var I18N = {
-  zh: { pageName:"HOJA 三店叫貨系統", title:"叫貨", subtitle:"填現有量，自動算叫量", tabOrder:"叫貨", tabMgr:"店長專區", tabMgrFull:"店長專區",
+  zh: { tabRecv:"收貨", pageName:"HOJA 三店叫貨系統", title:"叫貨", subtitle:"填現有量，自動算叫量", tabOrder:"叫貨", tabMgr:"店長專區", tabMgrFull:"店長專區",
     who:"叫貨人", whoPh:"請輸入姓名（必填）", pickVendor:"選擇廠商", pickVendorHint:"有「今日」標記者是今天的叫貨日。",
     addExtra:"＋ 臨時品項", searchCat:"從完整目錄搜尋", searchCatPh:"輸入品項名稱搜尋…", freeText:"或自由輸入",
     freeNamePh:"品項名稱", qtyPh:"數量", unitPh:"單位", addBtn:"加入", mgrLogin:"店長登入",
@@ -528,7 +562,7 @@ var I18N = {
     parSaved:"par 已儲存", parSaveFail:"par 儲存失敗，請重試", unit:"單位", priceNA:"無牌價",
     draftRestored:"已恢復上次未送出的草稿", tapQty:"點叫量可手動改", ordersUnit:"項",
     orderTitle:"叫貨單", vendorL:"廠商", dateL:"日期", whoL:"叫貨人", estL:"預估金額", hqTitle:"總公司倉庫", hqHint:"向總公司叫貨：填現有量，系統照基準量自動算叫量（點數字可改），送出後進總公司倉庫的待出貨清單。基準量在店長專區設定。品項下方是倉庫目前帳面庫存（讀不到時不顯示）。", hqSubmit:"送出總公司叫貨單", hqStock:"倉庫帳面", hqSent:"已送出，總公司會備貨 ✓", hqNeed:"還沒有填數量：先在總公司倉庫區填要叫的數量", hqSending:"送出中…" },
-  en: { pageName:"Hoja DT Ordering System", title:"Ordering", subtitle:"Enter on-hand qty — order qty is automatic", tabOrder:"Order", tabMgr:"Manager", tabMgrFull:"Manager",
+  en: { tabRecv:"Receive", pageName:"Hoja DT Ordering System", title:"Ordering", subtitle:"Enter on-hand qty — order qty is automatic", tabOrder:"Order", tabMgr:"Manager", tabMgrFull:"Manager",
     who:"Ordered by", whoPh:"Your name (required)", pickVendor:"Choose vendor", pickVendorHint:"Vendors marked “Today” take orders today.",
     addExtra:"＋ Ad-hoc item", searchCat:"Search the full catalog", searchCatPh:"Type an item name…", freeText:"Or enter free text",
     freeNamePh:"Item name", qtyPh:"Qty", unitPh:"Unit", addBtn:"Add", mgrLogin:"Manager login",
@@ -717,7 +751,7 @@ function renderItems(){
     var inc = q !== null && q > 0;
     html += '<div class="irow' + (inc ? " included" : "") + '">'
       + '<div class="nm">' + esc(it.item) + "<small>" + esc(it.unit || "")
-      + (it.price != null ? " · $" + fmt(it.price) : " · " + t("priceNA")) + "</small></div>"
+      + (it.price != null ? " · $" + fmt(it.price) : (curVendor() || {}).code === "S2" ? "" : " · " + t("priceNA")) + "</small></div>"
       + '<div class="hd" style="font-size:15px; color:var(--ink); font-weight:700;">' + esc(it.par) + "</div>"
       + '<input type="text" min="0" step="any" inputmode="decimal" data-oh="' + i + '" value="'
       + esc(state.mode === "order" && !onhandToday_(k) ? "" : (state.onhand[k] === undefined ? "" : state.onhand[k])) + '" placeholder="—">'
@@ -804,6 +838,9 @@ function updateSummary(){
   var _v = curVendor(); var _tot = _v ? _v.items.length : 0;
   $("sumLines").textContent = (r.counted || []).length + (_tot ? "／" + _tot : "");
   $("sumAmt").textContent = fmt(r.total);
+  var ckv = !!(r.vendor && r.vendor.code === "S2"), mb = $("modeBanner");
+  $("sumAmt").parentNode.style.visibility = ckv ? "hidden" : "";       /* 中央廚房由週總結算錢，這裡不顯示金額 */
+  if (mb && state.mode !== "count") mb.textContent = ckv ? "叫貨模式：送出後直接到中央廚房，不用再傳" : "叫貨模式：送出後記得把訂單文字傳給廠商";
 }
 function renderAll(){ renderChips(); renderItems(); renderExtras(); updateSummary(); }
 
@@ -1003,9 +1040,10 @@ function applyMode(){
   var cb = $("clearCountBtn"); if (cb) cb.style.display = (!inMgr && count) ? "" : "none";
   updateSummary();
   renderLatestCountInfo();
+  if (typeof RV !== "undefined" && RV && RV.isOn()) RV.show(true);
 }
 function setMode(m){
-  if (inMgr) showView(false);
+  if (inMgr || RV.isOn()) showView(false);
   if (state.mode !== m){ state.mode = m; saveDraft(); } /* onhand 草稿兩模式共用，不清除 */
   applyMode();
   renderItems(); updateSummary(); /* v4.0：切換模式重繪，叫貨模式不顯示昨天的保留值 */
@@ -1092,9 +1130,9 @@ function showOrderCheck(r){
     v2.items.forEach(function(it){ var kk = key(vkey(v2), it.item); var raw = onhandToday_(kk) ? state.onhand[kk] : undefined; if (raw !== undefined && raw !== "" && raw !== null) n++; });
     if (n) others.push(v2.name + " " + n + " 項");
   });
-  var html = "<p><b>" + esc(r.vendor.name) + "</b> 將送出 " + r.lines.length + " 項，預估 $" + fmt(r.total) + "</p>";
+  var html = "<p><b>" + esc(r.vendor.name) + "</b> 將送出 " + r.lines.length + " 項" + (r.vendor.code === "S2" ? "" : "，預估 $" + fmt(r.total)) + "</p>";
   html += '<div style="max-height:180px; overflow:auto; font-size:14px; line-height:1.7;">' + r.lines.map(function(l){ return esc(l.item) + " " + l.qty + (l.unit ? " " + esc(l.unit) : ""); }).join("<br>") + "</div>";
-  if (noPrice.length) html += '<p style="color:#e8a33d;">無牌價（金額未計入）：' + noPrice.map(esc).join("、") + "</p>";
+  if (noPrice.length && r.vendor.code !== "S2") html += '<p style="color:#e8a33d;">無牌價（金額未計入）：' + noPrice.map(esc).join("、") + "</p>";
   if (ovrNames.length) html += "<p>手動改過叫量：" + ovrNames.map(esc).join("、") + "</p>";
   if (others.length) html += '<p style="color:#e8a33d;">其他廠商還有未送出的填寫：' + others.map(esc).join("、") + "（送完這家記得回去送）</p>";
   $("checkBody").innerHTML = html;
@@ -1148,8 +1186,7 @@ $("submitBtn").addEventListener("click", function(){
       + t("dateL") + "：" + dateStr + "\n" + t("whoL") + "：" + rec.orderedBy + "\n———\n"
       + r.lines.map(function(l){ return l.item + " " + l.qty + (l.unit ? " " + l.unit : ""); }).join("\n")
       + "\n———\n" + t("estL") + "：$" + fmt(r.total);
-    $("summaryText").value = txt;
-    $("summaryModal").classList.add("on");
+    orderDoneShow(r.vendor.code, txt);
     /* 清掉本廠商已送出的輸入，保留叫貨人 */
     var vk = vkey(r.vendor);
     r.vendor.items.forEach(function(it){ delete state.onhand[key(vk, it.item)]; delete state.onhandDate[key(vk, it.item)]; delete state.ovr[key(vk, it.item)]; });
@@ -1170,6 +1207,7 @@ $("closeModalBtn").addEventListener("click", function(){ $("summaryModal").class
 /* ---------- 分頁 ---------- */
 function showView(mgr){
   inMgr = mgr;
+  RV.show(false);
   $("viewOrder").classList.toggle("on", !mgr);
   $("viewMgr").classList.toggle("on", mgr);
   $("sumbar").style.display = mgr ? "none" : "block";
@@ -1319,8 +1357,8 @@ function renderOrders(orders){
   if (!mine.length){ $("ordersList").innerHTML = '<p class="muted">' + t("noOrders") + "</p>"; return; }
   $("ordersList").innerHTML = mine.slice(0, 30).map(function(o){
     var items = o.items || [];
-    return '<div class="ord"><div class="h"><span>' + esc(o.vendorName || o.vendor) + "</span><span>$"
-      + fmt(parseFloat(o.estTotal) || 0) + '</span></div><div class="m">' + esc(o.submittedAt) + " · "
+    return '<div class="ord"><div class="h"><span>' + esc(o.vendorName || o.vendor) + "</span><span>"
+      + (o.vendor === "S2" ? "" : "$" + fmt(parseFloat(o.estTotal) || 0)) + '</span></div><div class="m">' + esc(o.submittedAt) + " · "
       + esc(o.orderedBy) + " · " + (o.itemCount || items.length) + " " + t("ordersUnit") + '</div><div class="it">'
       + items.map(function(l){ return esc(l.item) + " " + esc(l.qty) + (l.unit ? " " + esc(l.unit) : ""); }).join("\n")
       + "</div></div>";
@@ -1516,6 +1554,59 @@ function loadSummary(){
 }
 $("sumLoadBtn").addEventListener("click", loadSummary);
 $("sumDate").addEventListener("change", loadSummary);
+/* ---------- 廠商收合（N35）：一次開一家；收起時標題看得到要叫幾項／已叫 ---------- */
+var foldOpen = "", FOLD_CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function foldTop(){ var h = document.querySelector("header.top"); return h && getComputedStyle(h).position === "sticky" ? h.getBoundingClientRect().height : 0; }
+function foldVendors(box, sel, headSel, statusOf){
+  box.querySelectorAll(sel).forEach(function(el){
+    var id = el.getAttribute("data-fold"), head = el.querySelector(headSel), b = document.createElement("button"), body = document.createElement("div");
+    b.type = "button"; b.className = "fh"; body.className = "fb"; b.style.top = foldTop() + "px";
+    b.innerHTML = '<span class="fn">' + esc(el.getAttribute("data-name")) + '</span><span class="fs"></span>' + FOLD_CHEV;
+    head.parentNode.removeChild(head);
+    while (el.firstChild) body.appendChild(el.firstChild);
+    el.appendChild(b); el.appendChild(body); el.classList.add("fold");
+    function mark(){ var s = statusOf(el), f = b.querySelector(".fs"); f.className = "fs" + (s.done ? " done" : ""); f.innerHTML = s.html; }
+    function open(on){ el.classList.toggle("open", on); b.setAttribute("aria-expanded", on ? "true" : "false"); }
+    el._mark = mark; mark(); open(foldOpen === id);
+    el.addEventListener("input", mark);
+    body.addEventListener("click", function(){ setTimeout(mark, 0); });   /* 二店的 −／＋ 不會觸發 input */
+    b.addEventListener("click", function(){
+      var on = !el.classList.contains("open");
+      box.querySelectorAll(sel + ".open").forEach(function(o){ o.classList.remove("open"); o.querySelector(".fh").setAttribute("aria-expanded", "false"); });
+      open(on); foldOpen = on ? id : "";
+      var top = el.getBoundingClientRect().top - foldTop();        /* 收起上面那家後，標題可能跑出畫面 */
+      if (on || top < 0) window.scrollTo(0, Math.max(0, window.pageYOffset + top));
+    });
+  });
+}
+function foldNeed(n){ return n ? (lang === "en" ? "Order <b>" + n + "</b>" : "要叫<b>" + n + "</b>項") : (lang === "en" ? "Nothing to order" : "不用叫"); }
+/* 彙總叫貨：收合標題的狀態；送出一家後重新載入，其他家改過的叫量留著（N35） */
+var sumEdits = {}, sumKeep = false;
+function foldSummary(box, ordered){
+  if (!sumKeep) sumEdits = {};
+  sumKeep = false;
+  box.querySelectorAll("[data-sq]").forEach(function(i){
+    var k = i.getAttribute("data-sq");
+    if (sumEdits[k] !== undefined && !i.disabled){ i.value = sumEdits[k]; i.dispatchEvent(new Event("input")); }
+    i.addEventListener("input", function(){ sumEdits[k] = i.value; });
+  });
+  foldVendors(box, ".sumvend", ".vhead", function(el){
+    var vc = el.getAttribute("data-fold");
+    if (ordered[vc]) return { done: true, html: (lang === "en" ? "Ordered" : "已叫") + " ✓" };
+    if (vc === "TBD") return { html: lang === "en" ? "Supplier unknown" : "廠商待確認" };
+    return { html: foldNeed([].filter.call(el.querySelectorAll("[data-sq]"), function(i){ return parseFloat(i.value) > 0; }).length) };
+  });
+}
+/* 完成視窗（N34）：中央廚房是自己人，單子已經進系統，不用再傳，也不顯示金額 */
+function orderDoneShow(code, txt){
+  var ck = code === "S2", en = lang === "en", h = document.querySelector('#summaryModal [data-i18n="orderDone"]'), p = document.querySelector('#summaryModal [data-i18n="orderDoneHint"]');
+  h.textContent = ck ? (en ? "Sent to the central kitchen ✓" : "已送到中央廚房 ✓") : t("orderDone");
+  p.textContent = ck ? (en ? "Nothing else to send. When the driver leaves, check the goods in under Receive." : "不用再傳給誰。司機出發後，到下面的「收貨」點收。") : t("orderDoneHint");
+  $("copyBtn").style.display = ck ? "none" : "";
+  $("shareBtn").style.display = !ck && navigator.share ? "" : "none";
+  $("summaryText").value = ck ? txt.replace(/\n———\n[^\n]*$/, "") : txt;
+  $("summaryModal").classList.add("on");
+}
 function renderSummary(j){
   var box = $("sumList"); if (!box) return;
   var counts = j.counts || [], ordered = j.ordered || {};
@@ -1527,7 +1618,7 @@ function renderSummary(j){
     var vc = vkey(v);
     var list = byVendor[vc]; if (!list || !list.length) return;
     var ord = ordered[vc];
-    html += '<div class="sumvend' + (ord ? " isord" : "") + '"><div class="vhead">' + esc(v.name)
+    html += '<div class="sumvend' + (ord ? " isord" : "") + '" data-fold="' + esc(vc) + '" data-name="' + esc(v.name) + '"><div class="vhead">' + esc(v.name)
       + (ord ? ' <span class="badge">' + t("orderedBadge") + "</span>" : "") + "</div>";
     if (ord) html += '<div class="muted">' + esc(ord.submittedAt) + " · " + esc(ord.orderedBy) + "</div>";
     list.forEach(function(c){
@@ -1591,6 +1682,7 @@ function renderSummary(j){
       });
     });
   });
+  foldSummary(box, ordered);
 }
 function sendSummaryOrder(vc, j){
   var v = null;
@@ -1624,7 +1716,8 @@ function sendSummaryOrder(vc, j){
       + items.map(function(l){ return l.item + " " + l.qty + (l.unit ? " " + l.unit : ""); }).join("\n")
       + "\n———\n" + t("estL") + "：$" + fmt(total);
     $("summaryText").value = txt;
-    $("summaryModal").classList.add("on");
+    orderDoneShow(v.code, txt);
+    Object.keys(sumEdits).forEach(function(k){ if (k.indexOf(vc + "|") === 0) delete sumEdits[k]; }); sumKeep = true;
     loadSummary();
     getJSON(EXEC_URL + "?pin=" + encodeURIComponent(mgrPin) + "&store=" + encodeURIComponent(STORE)).then(function(j2){
       if (j2 && j2.orders) renderOrders(j2.orders);
@@ -2037,6 +2130,194 @@ function submitWaste(){
   if (_qs.get("tab") === "manager") showView(true);
   try{ var _mp = JSON.parse(lsGet("hoja-mgr-" + STORE_KEY) || "null");
     if (_mp && _mp.pin && _mp.date === torontoToday()){ $("pinInput").value = _mp.pin; $("pinBtn").click(); } }catch(e){}
+})();
+
+/* ---------- 收貨（N36）：中央廚房的貨。和中央廚房 App 的分店入口用同一份資料、同一組裝置碼 ---------- */
+var RV = (function(){
+  var E = STORE === "一店" ? "s1" : "s3", CODE = "ck.code." + E, DRAFT = "hoja-recv-draft-" + E, WHO = "hoja-recv-who";
+  var D = null, on = false, busy = false, net = false, badCode = false, last = "", ex = {}, tm = null, dr = {}, name = "", openId = "";
+  try { dr = JSON.parse(lsGet(DRAFT) || "{}") || {}; } catch (e) {}
+  try { var w0 = JSON.parse(lsGet(WHO) || "{}"); if (w0.d === torontoToday()) name = w0.n || ""; } catch (e) {}
+  function L(z, e){ return lang === "en" ? e : z; }
+  function num(v){ var n = parseFloat(String(v).replace(/,/g, "")); return isNaN(n) || n < 0 ? 0 : Math.round(n * 1000) / 1000; }
+  function keep(){ lsSet(DRAFT, JSON.stringify(dr)); }
+  function rid(){ var a = new Uint8Array(12); crypto.getRandomValues(a); return [].map.call(a, function(b){ return ("0" + b.toString(16)).slice(-2); }).join(""); }
+  var ERR = { busy: ["系統忙，請再按一次", "Busy, please try again"], stage_changed: ["別台裝置已經處理過這張單，畫面已更新", "Another device already handled this. Screen updated"], not_finished: ["還有品項沒點", "Some items are not checked yet"],
+    week_closed: ["那一週已經定版，不能改", "That week is closed"], bad_qty: ["數量不對", "Check the quantity"], not_found: ["找不到這張單，畫面已更新", "Not found. Screen updated"], name_required: ["請先填收貨人", "Enter your name first"],
+    net: ["網路不通，還沒存進去，請再按一次", "No connection. Not saved yet, please try again"] };
+  function post(type, body, tries){
+    var s = body._s || JSON.stringify(Object.assign({}, body, { type: "ck." + type, entry: E, code: lsGet(CODE) || "", by: name.trim(), reqId: rid() }));   /* 重試用同一個 reqId，不會記兩次 */
+    tries = tries || 0;
+    var c = new AbortController(), to = setTimeout(function(){ c.abort(); }, 45000);
+    return fetch(EXEC_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: s, signal: c.signal }).then(function(r){ return r.json(); }).catch(function(){ return { ok: false, error: "net" }; }).then(function(j){
+      clearTimeout(to);
+      if ((j.error === "busy" || j.error === "net") && tries < 2) return new Promise(function(f){ setTimeout(f, 1200 * (tries + 1)); }).then(function(){ return post(type, { _s: s }, tries + 1); });
+      return j;
+    });
+  }
+  function took(j){
+    net = false;
+    if (!j.orders || j.now < last) return;
+    D = j; last = j.now;
+    Object.keys(dr).forEach(function(k){ var o = ord(k); if (!o || o.stage !== "out") delete dr[k]; });
+    keep();
+  }
+  function ord(id){ return D && D.orders.filter(function(o){ return o.id === id; })[0]; }
+  function ln(o, i){ return Object.assign({}, o.lines[i], (dr[o.id] || {})[i], { i: i }); }
+  function lns(o){ return o.lines.map(function(l, i){ return ln(o, i); }); }
+  function real(l){ return l.mode === "less" ? Math.max(0, num(l.ship - l.diff)) : l.mode === "none" ? 0 : l.mode === "more" ? num(l.ship + l.diff) : l.ship; }
+  function setOf(id){ return Object.keys(dr[id] || {}).map(function(i){ return Object.assign({ i: +i }, dr[id][i]); }); }
+  function typing(){ var a = document.activeElement; return $("recvModal").classList.contains("on") || (a && $("viewRecv").contains(a) && a.tagName === "INPUT"); }
+  function load(quiet){
+    if (busy || !lsGet(CODE)) return;
+    post("board", {}).then(function(j){
+      if (busy) return;                              /* 載入途中有人按了動作，以動作的結果為準 */
+      if (j.ok){ took(j); badCode = false; }
+      else if (j.error === "bad_code"){ D = null; lsSet(CODE, ""); badCode = true; }
+      else net = true;
+      if (!(quiet && typing())) draw(); else badge();
+    });
+  }
+  function act(type, body, msg){
+    if (busy) return Promise.resolve(false);
+    busy = true; clearTimeout(tm); toast(L("處理中…", "Working…"));
+    return post(type, body).then(function(j){
+      busy = false;
+      if (j.ok){ took(j); toast(msg); return true; }
+      if (j.error === "net") net = true;
+      var m = ERR[j.error]; toast(m ? L(m[0], m[1]) : L("沒有成功，請再試一次", "Did not work, please try again"));
+      if (/stage_changed|not_found|not_finished/.test(j.error)) load();
+      return false;
+    });
+  }
+  /* 勾選先記在這台，停手 1.5 秒後存到後端，別台看得到進度 */
+  function put(id, i, v){ (dr[id] = dr[id] || {})[i] = v; keep(); later(); }
+  function later(){ clearTimeout(tm); tm = setTimeout(save, 1500); }
+  function save(){
+    if (busy || !name.trim()) return;
+    var ids = Object.keys(dr).concat(Object.keys(ex).filter(function(k){ return !dr[k]; }));
+    (function next(){
+      var id = ids.shift(); if (!id){ if (!typing()) draw(); return; }
+      var sent = JSON.stringify(dr[id] || {}), x = ex[id], b = { orderId: id, set: setOf(id) }; if (x !== undefined) b.extra = x;
+      post("lines", b).then(function(j){
+        if (busy) return;
+        if (!j.ok){ if (j.error === "net") net = true; else if (j.error === "stage_changed"){ delete dr[id]; delete ex[id]; keep(); load(); } if (!typing()) draw(); return; }
+        if (JSON.stringify(dr[id] || {}) === sent) delete dr[id];
+        if (ex[id] === x) delete ex[id];
+        took(j); next();
+      });
+    })();
+  }
+  function dd(s){ var d = new Date(String(s).slice(0, 10) + "T12:00:00Z"); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + "（" + (lang === "en" ? ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"] : ["日","一","二","三","四","五","六"])[d.getUTCDay()] + "）"; }
+  function badge(){
+    var n = D ? D.orders.filter(function(o){ return o.stage === "out"; }).length : 0, b = $("tabRecv").querySelector("i");
+    b.textContent = n; b.hidden = !n; b.style.display = n ? "" : "none";
+  }
+  function line(o, l){
+    var k = 'data-o="' + o.id + '" data-i="' + l.i + '"', no = l.mode && l.mode !== "ok", u = esc(l.unit);
+    return '<div class="rvi ' + (l.mode === "ok" ? "ok" : no ? "no" : "") + '" id="rv-' + o.id + "-" + l.i + '"><div class="rvl"><button type="button" class="rvt" data-rv="ok" ' + k + ' aria-pressed="' + (l.mode === "ok") + '"><span class="ck" aria-hidden="true">' + (l.mode === "ok" ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : no ? "!" : "") + '</span><span class="n">' + esc(l.name) + (l.add ? L("（補叫）", " (added)") : "") + '</span><span class="q"><b>' + l.ship + "</b> " + u + '</span></button><button type="button" class="rvn" data-rv="no" ' + k + ' aria-pressed="' + !!no + '" aria-label="' + esc(l.name) + L(" 不對", " not right") + '">' + L("不對", "Not right") + "</button></div>"
+      + (no ? '<div class="rvx"><div class="rvc">' + [["less", L("少了", "Short")], ["none", L("沒到", "Missing")], ["more", L("多收", "Extra")]].map(function(m){ return '<button type="button" data-rv="mode" data-m="' + m[0] + '" ' + k + ' class="' + (l.mode === m[0] ? "on" : "") + '" aria-pressed="' + (l.mode === m[0]) + '">' + m[1] + "</button>"; }).join("") + "</div>"
+        + '<div class="rvs"><span>' + (l.mode === "none" ? "" : (l.mode === "less" ? L("少幾個", "Short by") : L("多幾個", "Extra by"))) + "</span>"
+        + (l.mode === "none" ? "" : '<div class="sp"><button type="button" data-rv="step" data-m="-1" ' + k + ' aria-label="' + L("減少", "Less") + '">−</button><input type="text" inputmode="decimal" data-rvn ' + k + ' value="' + l.diff + '" aria-label="' + L("數量", "Quantity") + '"><button type="button" data-rv="step" data-m="1" ' + k + ' aria-label="' + L("增加", "More") + '">＋</button></div>')
+        + '<span>' + L("實收 ", "Received ") + "<b>" + real(l) + "</b> " + u + "</span></div></div>" : "") + "</div>";
+  }
+  function slip(o){
+    var a = lns(o), b = a.filter(function(l){ return l.ship > 0; }), z = a.filter(function(l){ return !l.ship; }), left = b.filter(function(l){ return !l.mode; }).length;
+    var hq = b.filter(function(l){ return l.src === "h"; }), k = b.filter(function(l){ return l.src !== "h"; });
+    function grp(t, r){ return r.length ? (hq.length && k.length ? '<div class="rvg">' + t + "</div>" : "") + r.map(function(l){ return line(o, l); }).join("") : ""; }
+    return '<section class="rvo"><div class="rvh"><b>' + dd(o.date) + L(" 的單", " order") + "</b><span>" + (left ? L("還有 " + left + " 項沒點", left + " left to check") : L("都點完了", "All checked")) + "</span></div>"
+      + grp(L("中央廚房的貨", "Central kitchen"), k) + grp(L("總公司代送", "Head office goods"), hq)
+      + (left ? '<button type="button" class="btn ghost" data-rv="all" data-o="' + o.id + '">' + (left < b.length ? L("剩下的都收到", "Got the rest") : L("全部都收到", "Got everything")) + "</button>" : "")
+      + (z.length ? '<div class="rvm"><b>' + L("這次缺貨，不用點：", "Out of stock, no need to check: ") + "</b>" + z.map(function(l){ return esc(l.name) + " " + l.qty + " " + esc(l.unit); }).join("、") + L("。還需要的話再叫一次。", ". Order again if needed.") + "</div>" : "")
+      + '<label class="lbl" for="rvx-' + o.id + '">' + L("有送錯或多送別的東西嗎？沒有就不用填", "Wrong or extra items? Leave blank if none") + '</label><input type="text" maxlength="200" id="rvx-' + o.id + '" data-rvx="' + o.id + '" value="' + esc(ex[o.id] !== undefined ? ex[o.id] : (o.extra || "")) + '" placeholder="' + L("例如：多收到辣醬 1 桶", "e.g. 1 extra tub of chili sauce") + '">'
+      + '<button type="button" class="btn" data-rv="done" data-o="' + o.id + '">' + L("確認收貨", "Confirm receipt") + "</button></section>";
+  }
+  function past(o){
+    var bad = o.lines.filter(function(l){ return num(l.recv) !== num(l.qty); }).length;
+    return '<details data-past="' + o.id + '"' + (openId === o.id ? " open" : "") + "><summary><b>" + dd(o.date) + "</b><span>" + esc(o.confirmedBy) + L(" 確認", " confirmed") + (bad ? L("・" + bad + " 項和叫的不同", " · " + bad + " differ from order") : "") + "</span></summary>"
+      + o.lines.map(function(l){ return '<div class="rvd' + (num(l.recv) !== num(l.qty) ? " x" : "") + '"><span>' + esc(l.name) + "</span><span>" + L("叫 ", "ordered ") + l.qty + L("・實收 ", " · got ") + (l.recv || 0) + " " + esc(l.unit) + "</span></div>"; }).join("")
+      + (o.extra ? '<p class="hint">' + L("送錯、多送：", "Wrong or extra: ") + esc(o.extra) + "</p>" : "")
+      + (o.canUndo ? '<button type="button" class="rvlink" data-rv="undo" data-o="' + o.id + '">' + L("按錯了，重新點貨", "Undo, check again") + "</button>" : "") + "</details>";
+  }
+  function draw(){
+    badge();
+    var box = $("viewRecv");
+    if (!on) return;
+    if (!lsGet(CODE)){
+      box.innerHTML = "<h2>" + L("收貨", "Receive") + '</h2><p class="hint">' + L("這台裝置第一次收貨，先輸入" + STORE + "的收貨裝置碼。輸入一次就會記住。沒有的話問店長。", "First time on this device: enter this store's receiving code. You only do this once. Ask your manager for it.") + "</p>"
+        + (badCode ? '<div class="rvm bad">' + L("裝置碼不對，請再確認一次", "Wrong code, please check it") + "</div>" : "")
+        + '<label class="lbl" for="rvCode">' + L("裝置碼", "Device code") + '</label><input type="text" id="rvCode" autocomplete="off" autocapitalize="characters"><button type="button" class="btn" data-rv="code">' + L("開始收貨", "Start") + "</button>";
+      return;
+    }
+    var h = '<div class="rvtop"><h2>' + L("收貨", "Receive") + '</h2><button type="button" class="rvlink" data-rv="load">' + L("更新", "Refresh") + "</button></div>";
+    if (net) h += '<div class="rvm bad">' + L("網路不通，點的數字先留在這台，連上後會再存。", "No connection. Your checks are kept on this device.") + "</div>";
+    if (!D){ box.innerHTML = h + '<p class="hint">' + (net ? "" : L("載入中…", "Loading…")) + "</p>"; return; }
+    var out = D.orders.filter(function(o){ return o.stage === "out"; }), wait = D.orders.filter(function(o){ return o.stage === "sent" || o.stage === "packed"; }), done = D.orders.filter(function(o){ return o.stage === "recv"; }).reverse();
+    if (out.length) h += '<div class="rvwho"><label for="rvWho">' + L("收貨人", "Received by") + '</label><input type="text" id="rvWho" maxlength="30" autocomplete="off" value="' + esc(name) + '" placeholder="' + L("請輸入姓名（必填）", "Your name (required)") + '"></div>' + out.map(slip).join("");
+    else h += '<p class="hint">' + L("現在沒有要點收的貨。司機出發後，會出現在這裡。", "Nothing to check in. Goods show up here once the driver leaves.") + "</p>";
+    if (wait.length) h += '<section class="rvo"><div class="rvh"><b>' + L("還沒送出來的單", "Not on the way yet") + "</b></div>" + wait.map(function(o){ return '<div class="rvw"><span>' + dd(o.date) + L("・" + o.lines.length + " 項", " · " + o.lines.length + " items") + "</span><span>" + (o.stage === "sent" ? L("中央廚房備貨中", "Being packed") : L("備好了，等司機出發", "Packed, waiting for driver")) + "</span></div>"; }).join("") + "</section>";
+    if (done.length) h += '<section class="rvo"><div class="rvh"><b>' + L("最近收過的", "Recently received") + "</b><span>" + L("兩週內", "Last two weeks") + "</span></div>" + done.map(past).join("") + "</section>";
+    box.innerHTML = h;
+  }
+  function modal(h){ $("recvBox").innerHTML = h; $("recvModal").classList.toggle("on", !!h); }
+  function done(id){
+    var o = ord(id), a = lns(o).filter(function(l){ return l.ship > 0; }), left = a.filter(function(l){ return !l.mode; });
+    if (left.length){ toast(L("還有 " + left.length + " 項沒點", left.length + " items left")); $("rv-" + id + "-" + left[0].i).scrollIntoView({ block: "center" }); return; }
+    if (!name.trim()){ toast(L("請先填收貨人", "Enter your name first")); $("rvWho").scrollIntoView({ block: "center" }); $("rvWho").focus(); return; }
+    var bad = a.filter(function(l){ return real(l) !== l.ship; });
+    modal("<h2>" + L("確認收貨？", "Confirm receipt?") + "</h2><p>" + L("收貨人：", "Received by: ") + "<b>" + esc(name.trim()) + "</b></p>"
+      + (bad.length ? "<p>" + L("這 " + bad.length + " 項對不上，中央廚房會看到：", "These do not match. The kitchen will see them:") + "</p>" + bad.map(function(l){ return '<div class="rvd x"><span>' + esc(l.name) + "</span><span>" + L("出 ", "sent ") + l.ship + L("・實收 ", " · got ") + real(l) + " " + esc(l.unit) + "</span></div>"; }).join("") : "<p>" + L("全部都對。", "Everything matches.") + "</p>")
+      + '<button type="button" class="btn" data-rv="send" data-o="' + id + '">' + L("確認收貨", "Confirm receipt") + '</button><button type="button" class="btn ghost" data-rv="close">' + L("回去改", "Go back") + "</button>");
+  }
+  var A = {
+    code: function(){ var v = $("rvCode").value.trim().toUpperCase(); if (!v) return; lsSet(CODE, v); badCode = false; draw(); load(); },
+    load: function(){ load(); toast(L("更新中…", "Refreshing…")); },
+    ok: function(b, o, i, l){ put(o.id, i, { mode: l.mode === "ok" ? "" : "ok", diff: 0 }); draw(); },
+    no: function(b, o, i, l){ put(o.id, i, l.mode && l.mode !== "ok" ? { mode: "", diff: 0 } : { mode: "less", diff: Math.min(1, l.ship) }); draw(); },
+    mode: function(b, o, i, l){ var m = b.getAttribute("data-m"); put(o.id, i, { mode: m, diff: m === "none" ? 0 : Math.min(1, m === "less" ? l.ship : 1) }); draw(); },
+    step: function(b, o, i, l){ setDiff(o, i, l, num(Math.max(0, l.diff + Number(b.getAttribute("data-m"))))); draw(); },
+    all: function(b, o){ lns(o).forEach(function(l){ if (l.ship > 0 && !l.mode) put(o.id, l.i, { mode: "ok", diff: 0 }); }); draw(); },
+    done: function(b, o){ done(o.id); }, close: function(){ modal(""); },
+    send: function(b, o){ var x = { orderId: o.id, set: setOf(o.id), confirmedBy: name.trim() }; if (ex[o.id] !== undefined) x.extra = ex[o.id];
+      act("receive", x, L("已確認收貨", "Receipt confirmed")).then(function(ok){ modal(""); if (ok){ delete ex[o.id]; draw(); window.scrollTo(0, 0); } else draw(); }); },
+    undo: function(b, o){ modal("<h2>" + L("重新點貨嗎？", "Check again?") + "</h2><p>" + L("這張單會回到要點收的狀態，剛才記的少收、沒到會拿掉。", "The order opens again and its shortage records are removed.") + '</p><label class="lbl" for="rvU">' + L("誰要重新點", "Your name") + '</label><input type="text" id="rvU" maxlength="30" value="' + esc(name) + '"><button type="button" class="btn" data-rv="undo2" data-o="' + o.id + '">' + L("重新點貨", "Check again") + '</button><button type="button" class="btn ghost" data-rv="close">' + L("不要", "No") + "</button>"); },
+    undo2: function(b, o){ var v = $("rvU").value.trim(); if (!v){ $("rvU").focus(); return toast(L("請先填姓名", "Enter your name first")); } setName(v); act("unreceive", { orderId: o.id }, L("可以重新點了", "You can check again")).then(function(){ modal(""); draw(); window.scrollTo(0, 0); }); }
+  };
+  function setDiff(o, i, l, v){ put(o.id, i, { mode: l.mode, diff: l.mode === "less" ? Math.min(v, l.ship) : v }); }
+  function setName(v){ name = v; lsSet(WHO, JSON.stringify({ n: v, d: torontoToday() })); }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-rv]"); if (!b || busy) return;
+    var o = b.hasAttribute("data-o") ? ord(b.getAttribute("data-o")) : null, i = b.hasAttribute("data-i") ? +b.getAttribute("data-i") : null;
+    if (b.hasAttribute("data-o") && !o) return;
+    A[b.getAttribute("data-rv")](b, o, i, o && i !== null ? ln(o, i) : null);
+  });
+  $("viewRecv").addEventListener("input", function(e){
+    var n = e.target;
+    if (n.id === "rvWho"){ setName(n.value); later(); }
+    else if (n.hasAttribute("data-rvx")){ ex[n.getAttribute("data-rvx")] = n.value; later(); }
+  });
+  $("viewRecv").addEventListener("change", function(e){
+    var n = e.target; if (!n.hasAttribute("data-rvn")) return;
+    var o = ord(n.getAttribute("data-o")), i = +n.getAttribute("data-i"); if (o){ setDiff(o, i, ln(o, i), num(n.value)); setTimeout(draw, 0); }
+  });
+  $("viewRecv").addEventListener("toggle", function(e){ var k = e.target.getAttribute("data-past"); if (k && (e.target.open || openId === k)) openId = e.target.open ? k : ""; }, true);
+  function show(v){
+    on = v;
+    $("viewRecv").classList.toggle("on", v); $("tabRecv").classList.toggle("on", v);
+    if (!v) return;
+    document.querySelectorAll(".view.on").forEach(function(x){ if (x.id !== "viewRecv") x.classList.remove("on"); });
+    document.querySelectorAll('.seg[role="tablist"] button.on').forEach(function(x){ if (x.id !== "tabRecv") x.classList.remove("on"); });
+    $("sumbar").style.display = "none";
+    ["modeBanner", "clearCountBtn"].forEach(function(k){ if ($(k) && !$("viewRecv").contains($(k)) && STORE === "三店") $(k).style.display = "none"; });
+    draw();
+  }
+  $("tabRecv").addEventListener("click", function(){ if (!on){ show(true); window.scrollTo(0, 0); } load(); });
+  document.getElementById("langBtn").addEventListener("click", draw);
+  /* 分頁開著每分鐘更新；沒開的時候 5 分鐘看一次，讓紅點會亮 */
+  var tick = 0; setInterval(function(){ tick++; if (document.visibilityState === "visible" && (on || tick % 5 === 0)) load(true); }, 60000);
+  document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible") load(true); });
+  load(true);
+  return { isOn: function(){ return on; }, show: show };
 })();
 </script>
 </body>
