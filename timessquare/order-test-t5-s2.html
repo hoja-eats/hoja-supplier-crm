@@ -326,6 +326,36 @@ h2[data-i18n="pickVendor"],h2[data-i18n="pickZone"],.hint[data-i18n="pickVendorH
 #clearCountBtn:not([style*="display:none"]):not([style*="display: none"]),#sumLoadBtn,#sendReload{display:block}
 .parow .editbtn{color:var(--muted);font-weight:400;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#CDBFB2}
 .mode-banner{margin-top:14px}
+/* ===== N34–N36（2027-01-02）：廠商收合、收貨分頁 ===== */
+.fold{margin-top:0!important;opacity:1!important}.sv.fold{padding:0}.fold+.fold{margin-top:0!important}
+.fold>.fh{display:flex;align-items:center;gap:10px;width:calc(100% + 40px);margin:0 -20px!important;padding:8px 20px;min-height:60px;background:#fff;border:0;border-bottom:1px solid var(--line);font:inherit;font-size:19px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;position:static}
+.fh .fn{flex:1;min-width:0;overflow-wrap:anywhere}.fh .fs{font-size:15px;font-weight:400;color:var(--muted);white-space:nowrap}
+.fh .fs b{font-family:"Barlow Semi Condensed",sans-serif;font-size:25px;font-weight:600;color:var(--accent-dark);vertical-align:-2px;margin:0 2px}.fh .fs.done{color:#0B6B3D;font-weight:600}
+.fh svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.fold.open>.fh{position:sticky;top:0;z-index:12;border-bottom:1.5px solid var(--ink);font-weight:700}.fold.open>.fh svg{transform:rotate(180deg)}
+.fold>.fb{display:none}.fold.open>.fb{display:block;padding:2px 0 28px}
+@media(prefers-reduced-motion:reduce){.fh svg{transition:none}}
+#tabRecv{position:relative;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'/%3E%3C/svg%3E")}
+#tabRecv i{position:absolute;top:5px;left:calc(50% + 6px);background:#B3202A;color:#fff;border-radius:9px;min-width:18px;font-style:normal;font-size:12px;line-height:18px;padding:0 4px;text-align:center}
+#viewRecv{padding-top:24px}#viewRecv h2{font-size:25px;font-weight:700;line-height:1.25;margin:0}
+.rvtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rvlink{min-height:44px;border:0;background:none;padding:6px 0;font:inherit;font-size:15px;color:var(--accent-dark);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rvwho{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;margin:12px 0 0}.rvwho label{font-size:16px;color:#55493F}.rvwho input{margin:0;min-height:46px}
+.rvo{margin-top:26px}.rvh{border-bottom:1.5px solid var(--ink);padding-bottom:7px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rvh b{font-size:19px}.rvh span{font-size:15px;color:var(--muted)}
+.rvg{font-size:14px;color:var(--muted);padding:12px 0 2px}
+.rvi{border-bottom:1px solid var(--line);padding:5px 0}.rvl{display:flex;align-items:center;gap:8px}
+.rvt{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rvt .ck{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid #B9ABA0;display:grid;place-items:center;color:#fff;font-weight:700}.rvt .ck svg{width:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rvt .n{flex:1;min-width:0;font-size:16px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}.rvt .q{white-space:nowrap;font-size:15px;color:var(--muted)}.rvt .q b{font-family:"Barlow Semi Condensed",sans-serif;font-size:27px;font-weight:600;line-height:1;color:var(--ink)}
+.rvi.ok .ck{background:#14804A;border-color:#14804A}.rvi.ok .n,.rvi.ok .q b{color:var(--muted)}.rvi.no .ck{background:#B3202A;border-color:#B3202A}
+.rvn{flex:none;min-height:46px;border:0;border-radius:10px;background:none;padding:4px 10px;font:inherit;color:var(--accent-dark);cursor:pointer}.rvi.no .rvn{background:#FCECEC;color:#B3202A;font-weight:600}
+.rvx{background:#FCECEC;border-radius:12px;padding:12px;margin:4px 0 8px}.rvc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rvc button{min-height:46px;border:0;border-radius:10px;background:#fff;font:inherit;color:inherit;cursor:pointer}.rvc .on{box-shadow:inset 0 0 0 2px #B3202A;color:#B3202A;font-weight:600}
+.rvs{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}.rvs>span:first-child{flex:1}.rvs .sp{display:flex;background:#fff;border-radius:10px;width:150px;flex:none}.rvs .sp button{width:46px;height:46px;border:0;background:none;font-size:22px;color:var(--accent-dark);cursor:pointer}.rvs .sp input{width:58px;border:0!important;background:none!important;text-align:center;padding:0;font-size:20px;font-weight:600;min-height:46px}
+.rvm{background:#FFF6DC;color:#6B4B00;border-radius:12px;padding:11px 14px;font-size:15px;margin-top:12px}.rvm.bad{background:#FCECEC;color:#B3202A}
+.rvw{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.rvw span:last-child{color:var(--muted);text-align:right}
+#viewRecv details{border-bottom:1px solid var(--line)}#viewRecv summary{min-height:54px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}#viewRecv summary::-webkit-details-marker{display:none}#viewRecv summary span:last-child{color:var(--muted);font-size:15px;text-align:right}
+.rvd{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:3px 0}.rvd span:last-child{white-space:nowrap;color:var(--muted)}.rvd.x span:last-child{color:#B3202A;font-weight:600}
+#viewRecv .btn{margin-top:18px}
 </style>
 </head>
 <body>
@@ -2119,7 +2149,7 @@ function sendRender(){
     var rt = sRoute(c.vendor);
     var err = '<p class="serr" data-err="' + n + '" hidden></p>';
     var go = can ? '<button type="button" class="btn" data-scard="' + n + '">' + (rt.auto ? (c.base ? L("確認並傳給","Confirm and send to ") : L("送出並傳給","Send to ")) : L("送出，自己傳給","Save, then message ")) + esc(c.name) + "</button>" : "";
-    return '<div class="sv"><div class="stop svh"><span>' + esc(c.name) + '</span><span class="pill">' + (c.base ? L("員工已叫","Staff order") : L("還沒送","Not sent")) + '</span></div>'
+    return '<div class="sv" data-fold="' + esc(c.id) + '" data-name="' + esc(c.name) + '" data-n="' + n + '"><div class="stop svh"><span>' + esc(c.name) + '</span><span class="pill">' + (c.base ? L("員工已叫","Staff order") : L("還沒送","Not sent")) + '</span></div>'
       + '<p class="smeta">' + sWay(rt.auto ? rt.channel : "") + '</p><p class="ssay" data-sum="' + n + '">' + sLine(c) + "</p>"
       + (c.base ? '<p class="snote"><b>' + esc(sTime(c.base.at) + " " + c.base.by) + L(" 叫的，還沒傳給廠商。</b><br>可以先改數量。確認後用同一張單傳出，不會多一張。"," placed this. Not sent to the supplier yet.</b><br>Adjust quantities if needed; the same order is used.") + (c.more ? L("<br>這家今天已經送過，這張會標成「補叫」。","<br>Already ordered today, so this goes out as an add-on.") : "") + "</p>" : "")
       + err + go.replace('class="btn"', 'class="btn stopbtn"')
@@ -2132,8 +2162,40 @@ function sendRender(){
       + err + go + "</div>";
   }).join("") || '<p class="muted">' + L("現在沒有要送的。員工點貨或叫貨後，會出現在這裡。","Nothing to send. Staff counts and orders show up here.") + "</p>";
   sendRender.cards = cards;
+  /* N35：廠商收合 */
+  foldVendors($("sendVendors"), ".sv", ".svh", function(el){
+    var c = cards[+el.getAttribute("data-n")];
+    return { html: (c.base ? L("員工已叫・","Staff order · ") : "") + foldNeed(sCardItems(c).filter(function(x){ return x.qty > 0; }).length) };
+  });
   sendRenderOrders(); sendRenderPeople();
 }
+
+/* ---------- 廠商收合（N35）：一次開一家；收起時標題看得到要叫幾項／已叫 ---------- */
+var foldOpen = "", FOLD_CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function foldTop(){ var h = document.querySelector("header.top"); return h && getComputedStyle(h).position === "sticky" ? h.getBoundingClientRect().height : 0; }
+function foldVendors(box, sel, headSel, statusOf){
+  box.querySelectorAll(sel).forEach(function(el){
+    var id = el.getAttribute("data-fold"), head = el.querySelector(headSel), b = document.createElement("button"), body = document.createElement("div");
+    b.type = "button"; b.className = "fh"; body.className = "fb"; b.style.top = foldTop() + "px";
+    b.innerHTML = '<span class="fn">' + esc(el.getAttribute("data-name")) + '</span><span class="fs"></span>' + FOLD_CHEV;
+    head.parentNode.removeChild(head);
+    while (el.firstChild) body.appendChild(el.firstChild);
+    el.appendChild(b); el.appendChild(body); el.classList.add("fold");
+    function mark(){ var s = statusOf(el), f = b.querySelector(".fs"); f.className = "fs" + (s.done ? " done" : ""); f.innerHTML = s.html; }
+    function open(on){ el.classList.toggle("open", on); b.setAttribute("aria-expanded", on ? "true" : "false"); }
+    el._mark = mark; mark(); open(foldOpen === id);
+    el.addEventListener("input", mark);
+    body.addEventListener("click", function(){ setTimeout(mark, 0); });   /* 二店的 −／＋ 不會觸發 input */
+    b.addEventListener("click", function(){
+      var on = !el.classList.contains("open");
+      box.querySelectorAll(sel + ".open").forEach(function(o){ o.classList.remove("open"); o.querySelector(".fh").setAttribute("aria-expanded", "false"); });
+      open(on); foldOpen = on ? id : "";
+      var top = el.getBoundingClientRect().top - foldTop();        /* 收起上面那家後，標題可能跑出畫面 */
+      if (on || top < 0) window.scrollTo(0, Math.max(0, window.pageYOffset + top));
+    });
+  });
+}
+function foldNeed(n){ return n ? (lang === "en" ? "Order <b>" + n + "</b>" : "要叫<b>" + n + "</b>項") : (lang === "en" ? "Nothing to order" : "不用叫"); }
 
 /* ---------- 今天的叫貨單 ---------- */
 function sView(o){ return '<button type="button" class="slink" data-sview="' + esc(o.orderId) + '">' + L("查看訂單","View order") + "</button>"; }
