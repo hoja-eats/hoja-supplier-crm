@@ -722,6 +722,7 @@ var mgrPin = "";
 var mgrRole = "";
 var mgrWho = null;
 var lastSummary = null;
+var _mgrOrders = [];
 function buildMgrTabs(){
   var area = $("mgrArea"); if (!area || $("mgrTabs")) return;
   var groups = { sumTitle: "ops", whPickTitle: "ops", whRecvTitle: "ops", recentOrders: "ops", wstTitle: "records", parEdit: "settings", layoutTitle: "settings", editNameUnit: "settings" };
@@ -759,7 +760,7 @@ $("pinBtn").addEventListener("click", function(){
     $("layoutCard").style.display = (mgrRole === "manager" || mgrRole === "admin") ? "" : "none";
     if (mgrRole === "manager" || mgrRole === "admin") buildLayoutEditor();
     $("sumDate").value = torontoToday();
-    renderOrders(j.orders || []); renderParEdit(); loadSummary(); loadWasteStats();
+    _mgrOrders = j.orders || []; renderOrders(_mgrOrders); renderParEdit(); loadSummary(); loadWasteStats();
   }).catch(function(){ flag("pinFlag", t("pinBad"), "bad"); });
 });
 
@@ -846,10 +847,11 @@ $("wstNext").addEventListener("click", function(){ if (!wstAnchor) wstAnchor = t
 
 function renderOrders(orders){
   var mine = orders.filter(function(o){ return String(o.store) === STORE; });
+  var _earliest = {}; mine.forEach(function(o){ var k = String(o.vendor) + "|" + String(o.submittedAt || "").slice(0, 10); if (!_earliest[k] || String(o.submittedAt) < _earliest[k]) _earliest[k] = String(o.submittedAt); });
   if (!mine.length){ $("ordersList").innerHTML = '<p class="muted">' + t("noOrders") + "</p>"; return; }
   $("ordersList").innerHTML = mine.slice(0, 30).map(function(o){
-    var items = o.items || [];
-    return '<div class="ord"><div class="h"><span>' + esc(o.vendorName || o.vendor) + "</span><span>$"
+    var items = o.items || []; var _ek = String(o.vendor) + "|" + String(o.submittedAt || "").slice(0, 10); var isFix = !!_earliest[_ek] && String(o.submittedAt) > _earliest[_ek];
+    return '<div class="ord"><div class="h"><span>' + esc(o.vendorName || o.vendor) + "</span>" + (isFix ? '<span class="badge">更正版</span>' : "") + "<span>$"
       + fmt(parseFloat(o.estTotal) || 0) + '</span></div><div class="m">' + esc(o.submittedAt) + " · "
       + esc(o.orderedBy) + " · " + (o.itemCount || items.length) + " " + t("ordersUnit") + '</div><div class="it">'
       + items.map(function(l){ return esc(l.item) + " " + esc(l.qty) + (l.unit ? " " + esc(l.unit) : ""); }).join("\n")
@@ -875,6 +877,17 @@ $("sumDate").addEventListener("change", loadSummary);
 function renderSummary(j){
   var box = $("sumList"); if (!box) return;
   var counts = j.counts || [], ordered = j.ordered || {};
+  var lastOrd = {};
+  (_mgrOrders || []).forEach(function(o){
+    if (String(o.store) !== STORE) return;
+    if (String(o.submittedAt || "").slice(0, 10) !== String(j.date || "")) return;
+    var ov = String(o.vendor || "");
+    if (!lastOrd[ov] || String(o.submittedAt) > lastOrd[ov].at){
+      var qm = {}; (o.items || []).forEach(function(l){ qm[l.item] = l.qty; });
+      lastOrd[ov] = { at: String(o.submittedAt), qty: qm };
+    }
+  });
+  function preQty(vc2, item){ var lo = lastOrd[vc2]; return (lo && lo.qty[item] != null) ? lo.qty[item] : ""; }
   var byVendor = {};
   counts.forEach(function(c){ (byVendor[c.vendor] = byVendor[c.vendor] || []).push(c); });
   /* 店長叫貨品項（2026-12-14 Erica 定案）：鹹酥雞原料不經員工點貨，彙總時固定出現在店長畫面，
@@ -896,7 +909,7 @@ function renderSummary(j){
     _iCount += byVendor[k].length;
     if (!ordered[k]){ var vv = (STORE_DATA.vendors || []).filter(function(x){ return vkey(x) === k; })[0]; _vNames.push(vv ? vv.name : k); }
   });
-  var html = '<p class="hint">今日已點貨 ' + _iCount + ' 項' + (_vNames.length ? '・尚未叫貨：' + _vNames.map(esc).join("、") : '・全部廠商都已叫貨 ✓') + "</p>";
+  var html = '<p class="hint">今日已點貨 ' + _iCount + ' 項' + (_vNames.length ? '・尚未叫貨：' + _vNames.map(esc).join("、") : '・全部廠商都已叫貨 ✓（要更正：改數量後再送出，會產生更正版新單）') + "</p>";
   (STORE_DATA.vendors || []).forEach(function(v){
     var vc = vkey(v);
     var list = byVendor[vc]; if (!list || !list.length) return;
@@ -923,7 +936,7 @@ function renderSummary(j){
           + (mu ? " · " + esc(mu) : "") + "</small></div>"
           + '<div class="hd">' + t("par") + " " + esc(c.par) + (mu ? " " + esc(mu) : "") + "</div>"
           + '<input type="text" min="0" step="any" inputmode="decimal" data-sq="' + esc(vc + "|" + c.item)
-          + '" value=""' + ((ord || mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
+          + '" value="' + (ord ? preQty(vc, c.item) : "") + '"' + ((mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
           + "</div>";
         return;
       }
@@ -959,19 +972,19 @@ function renderSummary(j){
         var key = vc + "|" + c.item;
         html += '<div><input type="text" min="0" step="any" inputmode="decimal" data-sq="' + esc(key)
           + '" data-pc="' + esc(pc) + '" data-total="' + esc(total)
-          + '" value="' + (ord ? "" : sug) + '"' + ((ord || mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
+          + '" value="' + (ord ? preQty(vc, c.item) : sug) + '"' + ((mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
           + '<div class="hd">' + esc(ou) + " · " + t("afterL") + ' <span data-after="' + esc(key) + '">'
-          + esc(Math.round((total + (ord ? 0 : sug) * pc) * 100) / 100) + "</span> " + esc(unit) + "</div></div>"
+          + esc(Math.round((total + (ord ? (parseFloat(preQty(vc, c.item)) || 0) : sug) * pc) * 100) / 100) + "</span> " + esc(unit) + "</div></div>"
           + (sug === 0 && !ord ? '<div class="enough">' + t("enough") + "</div>" : "");
       } else {
         html += '<input type="text" min="0" step="any" inputmode="decimal" data-sq="' + esc(vc + "|" + c.item)
-          + '" value="' + (ord ? "" : sug) + '"' + ((ord || mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
+          + '" value="' + (ord ? preQty(vc, c.item) : sug) + '"' + ((mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
           + (sug === 0 && !ord ? '<div class="enough">' + t("enough") + "</div>" : "");
       }
       html += "</div>";
     });
-    if (!isTbd && !ord && mgrRole !== "admin"){
-      html += '<button class="btn" data-send="' + esc(vc) + '">' + t("sendOrder") + "：" + esc(v.name) + "</button>";
+    if (!isTbd && mgrRole !== "admin"){
+      html += '<button class="btn" data-send="' + esc(vc) + '">' + t("sendOrder") + "：" + esc(v.name) + (ord ? "（更正版）" : "") + "</button>";
     }
     if (!isTbd && !ord && mgrRole === "admin"){
       html += '<p class="hint">' + t("adminViewOnly") + "</p>";
@@ -1023,6 +1036,7 @@ function sendSummaryOrder(vc, j){
     flag("sumFlag", "");
     var txt = "HOJA " + STORE + " " + t("orderTitle") + "\n"
       + t("vendorL") + "：" + v.name + (v.code ? " (" + v.code + ")" : "") + "\n"
+      + ((j.ordered && j.ordered[vc]) ? "⚠️ 更正版：本單取代 " + String(j.ordered[vc].submittedAt).slice(11, 16) + " 那張，舊單作廢\n" : "")
       + t("dateL") + "：" + ($("sumDate").value || torontoToday()) + "\n———\n"
       + items.map(function(l){ return l.item + " " + l.qty + (l.unit ? " " + l.unit : ""); }).join("\n")
       + "\n———\n" + t("estL") + "：$" + fmt(total);
@@ -1030,7 +1044,7 @@ function sendSummaryOrder(vc, j){
     $("summaryModal").classList.add("on");
     loadSummary();
     getJSON(EXEC_URL + "?pin=" + encodeURIComponent(mgrPin) + "&store=" + encodeURIComponent(STORE)).then(function(j2){
-      if (j2 && j2.orders) renderOrders(j2.orders);
+      if (j2 && j2.orders){ _mgrOrders = j2.orders; renderOrders(_mgrOrders); }
     }).catch(function(){});
   }).catch(function(e){
     var _m=(e && e.message === "manager_only") ? t("pinBad") : t("sendFail"); flag("sumFlag", _m, "bad"); toast(_m);
