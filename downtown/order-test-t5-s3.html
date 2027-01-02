@@ -342,6 +342,12 @@ h2[data-i18n="pickVendor"],h2[data-i18n="pickZone"],.hint[data-i18n="pickVendorH
 #viewRecv details{border-bottom:1px solid var(--line)}#viewRecv summary{min-height:54px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}#viewRecv summary::-webkit-details-marker{display:none}#viewRecv summary span:last-child{color:var(--muted);font-size:15px;text-align:right}
 .rvd{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:3px 0}.rvd span:last-child{white-space:nowrap;color:var(--muted)}.rvd.x span:last-child{color:#B3202A;font-weight:600}
 #viewRecv .btn{margin-top:18px}
+
+/* 簽名 */
+.sgl{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:600}.sgl button{min-height:44px;border:0;background:none;padding:0;font:inherit;font-size:15px;font-weight:400;color:#A83A04;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sgp{position:relative;border:1.5px solid #B9ABA0;border-radius:12px;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;overflow:hidden}.sgp span{position:absolute;inset:0;display:grid;place-items:center;color:#75685D;font-size:16px;pointer-events:none}.sgp span[hidden]{display:none}
+.sgv{display:block;width:100%;aspect-ratio:600/220;fill:none;stroke:#241C16;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.sgb{border:1px solid #EFE8E1;border-radius:12px;margin:10px 0}
+.toast{z-index:70}
 </style>
 </head>
 <body>
@@ -1649,19 +1655,19 @@ function renderSummary(j){
         var key2 = vc + "|" + c.item;
         html += '<div><input type="text" min="0" step="any" inputmode="decimal" data-sq="' + esc(key2)
           + '" data-pc="' + esc(pc) + '" data-total="' + esc(total)
-          + '" value="' + (ord ? "" : sug) + '"' + ((ord || mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
+          + '" value="' + (ord ? "" : sug) + '"' + ((mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
           + '<div class="hd">' + esc(ou) + " · " + t("afterL") + ' <span data-after="' + esc(key2) + '">'
           + esc(Math.round((total + (ord ? 0 : sug) * pc) * 100) / 100) + "</span> " + esc(unit) + "</div></div>"
           + (sug === 0 && !ord ? '<div class="enough">' + t("enough") + "</div>" : "");
       } else {
         html += '<input type="text" min="0" step="any" inputmode="decimal" data-sq="' + esc(vc + "|" + c.item)
-          + '" value="' + (ord ? "" : sug) + '"' + ((ord || mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
+          + '" value="' + (ord ? "" : sug) + '"' + ((mgrRole === "admin") ? " disabled" : "") + ' placeholder="0">'
           + (sug === 0 && !ord ? '<div class="enough">' + t("enough") + "</div>" : "");
       }
       html += "</div>";
     });
-    if (!ord && mgrRole !== "admin"){
-      html += '<button class="btn" data-send="' + esc(vc) + '">' + t("sendOrder") + "：" + esc(v.name) + "</button>";
+    if (mgrRole !== "admin"){
+      html += '<button class="btn" data-send="' + esc(vc) + '">' + t("sendOrder") + "：" + esc(v.name) + (ord ? "（補送）" : "") + "</button>";
     }
     if (!ord && mgrRole === "admin"){
       html += '<p class="hint">' + t("adminViewOnly") + "</p>";
@@ -2132,6 +2138,21 @@ function submitWaste(){
     if (_mp && _mp.pin && _mp.date === torontoToday()){ $("pinInput").value = _mp.pin; $("pinBtn").click(); } }catch(e){}
 })();
 
+/* ---------- 簽名板：只存筆畫座標（600×220），不存圖片 ---------- */
+var SG = { s: [], on: null,
+  str: function(){ return SG.s.map(function(k){ return k.map(function(p){ return p.join(","); }).join(" "); }).join("|"); },
+  path: function(t){ return /^[\d, |]+$/.test(t || "") ? t.split("|").map(function(k){ var p = k.split(" "); return "M" + p.join("L") + (p.length < 2 ? "L" + p[0] : ""); }).join("") : ""; },
+  ok: function(){ var a = [].concat.apply([], SG.s), x = a.map(function(p){ return p[0]; }), y = a.map(function(p){ return p[1]; }); return a.length > 7 && Math.max.apply(0, x) - Math.min.apply(0, x) + Math.max.apply(0, y) - Math.min.apply(0, y) > 79; },
+  svg: function(t){ return '<svg class="sgv" viewBox="0 0 600 220" aria-hidden="true"><path d="' + SG.path(t) + '"/></svg>'; },
+  pad: function(label, hint, clear){ return '<div class="sgl"><span>' + label + '</span><button type="button" id="sgClear">' + clear + '</button></div><div class="sgp" id="sgPad" role="img" aria-label="' + label + '">' + SG.svg(SG.str()) + '<span' + (SG.s.length ? " hidden" : "") + ">" + hint + "</span></div>"; },
+  pt: function(v){ var r = document.getElementById("sgPad").getBoundingClientRect(), f = function(n, m){ return Math.max(0, Math.min(m, Math.round(n))); }; return [f((v.clientX - r.left) / r.width * 600, 600), f((v.clientY - r.top) / r.height * 220, 220)]; },
+  show: function(){ var b = document.getElementById("sgPad"); if (!b) return; b.querySelector("path").setAttribute("d", SG.path(SG.str())); b.querySelector("span").hidden = !!SG.s.length; }
+};
+document.addEventListener("pointerdown", function(v){ var b = v.target.closest && v.target.closest("#sgPad"); if (!b || SG.on !== null) return; v.preventDefault(); SG.on = v.pointerId; try { b.setPointerCapture(v.pointerId); } catch (x) {} SG.s.push([SG.pt(v)]); SG.show(); });
+document.addEventListener("pointermove", function(v){ if (SG.on !== v.pointerId || !document.getElementById("sgPad")) return; var k = SG.s[SG.s.length - 1], l = k[k.length - 1], p = SG.pt(v); if (Math.abs(p[0] - l[0]) + Math.abs(p[1] - l[1]) < 4 || SG.str().length > 15000) return; k.push(p); SG.show(); });
+["pointerup", "pointercancel"].forEach(function(n){ document.addEventListener(n, function(v){ if (SG.on === v.pointerId) SG.on = null; }); });
+document.addEventListener("click", function(v){ if (v.target.id === "sgClear"){ SG.s = []; SG.show(); } });
+
 /* ---------- 收貨（N36）：中央廚房的貨。和中央廚房 App 的分店入口用同一份資料、同一組裝置碼 ---------- */
 var RV = (function(){
   var E = STORE === "一店" ? "s1" : "s3", CODE = "ck.code." + E, DRAFT = "hoja-recv-draft-" + E, WHO = "hoja-recv-who";
@@ -2144,6 +2165,7 @@ var RV = (function(){
   function rid(){ var a = new Uint8Array(12); crypto.getRandomValues(a); return [].map.call(a, function(b){ return ("0" + b.toString(16)).slice(-2); }).join(""); }
   var ERR = { busy: ["系統忙，請再按一次", "Busy, please try again"], stage_changed: ["別台裝置已經處理過這張單，畫面已更新", "Another device already handled this. Screen updated"], not_finished: ["還有品項沒點", "Some items are not checked yet"],
     week_closed: ["那一週已經定版，不能改", "That week is closed"], bad_qty: ["數量不對", "Check the quantity"], not_found: ["找不到這張單，畫面已更新", "Not found. Screen updated"], name_required: ["請先填收貨人", "Enter your name first"],
+    sign_required: ["請先簽名", "Please sign first"], bad_sign: ["簽名讀不到，請清除重簽", "Could not read the signature. Clear and sign again"], no_sign: ["這張單沒有簽名", "No signature for this order"],
     net: ["網路不通，還沒存進去，請再按一次", "No connection. Not saved yet, please try again"] };
   function post(type, body, tries){
     var s = body._s || JSON.stringify(Object.assign({}, body, { type: "ck." + type, entry: E, code: lsGet(CODE) || "", by: name.trim(), reqId: rid() }));   /* 重試用同一個 reqId，不會記兩次 */
@@ -2209,13 +2231,14 @@ var RV = (function(){
     })();
   }
   function dd(s){ var d = new Date(String(s).slice(0, 10) + "T12:00:00Z"); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + "（" + (lang === "en" ? ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"] : ["日","一","二","三","四","五","六"])[d.getUTCDay()] + "）"; }
+  function ot(o){ return o.orderedAt ? " " + String(o.orderedAt).slice(11, 16) : ""; }   /* N37：下單時間 */
   function badge(){
     var n = D ? D.orders.filter(function(o){ return o.stage === "out"; }).length : 0, b = $("tabRecv").querySelector("i");
     b.textContent = n; b.hidden = !n; b.style.display = n ? "" : "none";
   }
   function line(o, l){
     var k = 'data-o="' + o.id + '" data-i="' + l.i + '"', no = l.mode && l.mode !== "ok", u = esc(l.unit);
-    return '<div class="rvi ' + (l.mode === "ok" ? "ok" : no ? "no" : "") + '" id="rv-' + o.id + "-" + l.i + '"><div class="rvl"><button type="button" class="rvt" data-rv="ok" ' + k + ' aria-pressed="' + (l.mode === "ok") + '"><span class="ck" aria-hidden="true">' + (l.mode === "ok" ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : no ? "!" : "") + '</span><span class="n">' + esc(l.name) + (l.add ? L("（補叫）", " (added)") : "") + '</span><span class="q"><b>' + l.ship + "</b> " + u + '</span></button><button type="button" class="rvn" data-rv="no" ' + k + ' aria-pressed="' + !!no + '" aria-label="' + esc(l.name) + L(" 不對", " not right") + '">' + L("不對", "Not right") + "</button></div>"
+    return '<div class="rvi ' + (l.mode === "ok" ? "ok" : no ? "no" : "") + '" id="rv-' + o.id + "-" + l.i + '"><div class="rvl"><button type="button" class="rvt" data-rv="ok" ' + k + ' aria-pressed="' + (l.mode === "ok") + '"><span class="ck" aria-hidden="true">' + (l.mode === "ok" ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : no ? "!" : "") + '</span><span class="n">' + esc(l.name) + (l.add ? L("（補叫", " (added") + (l.at && l.at !== o.orderedAt ? " " + String(l.at).slice(11, 16) : "") + L("）", ")") : "") + '</span><span class="q"><b>' + l.ship + "</b> " + u + '</span></button><button type="button" class="rvn" data-rv="no" ' + k + ' aria-pressed="' + !!no + '" aria-label="' + esc(l.name) + L(" 不對", " not right") + '">' + L("不對", "Not right") + "</button></div>"
       + (no ? '<div class="rvx"><div class="rvc">' + [["less", L("少了", "Short")], ["none", L("沒到", "Missing")], ["more", L("多收", "Extra")]].map(function(m){ return '<button type="button" data-rv="mode" data-m="' + m[0] + '" ' + k + ' class="' + (l.mode === m[0] ? "on" : "") + '" aria-pressed="' + (l.mode === m[0]) + '">' + m[1] + "</button>"; }).join("") + "</div>"
         + '<div class="rvs"><span>' + (l.mode === "none" ? "" : (l.mode === "less" ? L("少幾個", "Short by") : L("多幾個", "Extra by"))) + "</span>"
         + (l.mode === "none" ? "" : '<div class="sp"><button type="button" data-rv="step" data-m="-1" ' + k + ' aria-label="' + L("減少", "Less") + '">−</button><input type="text" inputmode="decimal" data-rvn ' + k + ' value="' + l.diff + '" aria-label="' + L("數量", "Quantity") + '"><button type="button" data-rv="step" data-m="1" ' + k + ' aria-label="' + L("增加", "More") + '">＋</button></div>')
@@ -2225,7 +2248,7 @@ var RV = (function(){
     var a = lns(o), b = a.filter(function(l){ return l.ship > 0; }), z = a.filter(function(l){ return !l.ship; }), left = b.filter(function(l){ return !l.mode; }).length;
     var hq = b.filter(function(l){ return l.src === "h"; }), k = b.filter(function(l){ return l.src !== "h"; });
     function grp(t, r){ return r.length ? (hq.length && k.length ? '<div class="rvg">' + t + "</div>" : "") + r.map(function(l){ return line(o, l); }).join("") : ""; }
-    return '<section class="rvo"><div class="rvh"><b>' + dd(o.date) + L(" 的單", " order") + "</b><span>" + (left ? L("還有 " + left + " 項沒點", left + " left to check") : L("都點完了", "All checked")) + "</span></div>"
+    return '<section class="rvo"><div class="rvh"><b>' + dd(o.date) + ot(o) + L(" 的單", " order") + "</b><span>" + (left ? L("還有 " + left + " 項沒點", left + " left to check") : L("都點完了", "All checked")) + "</span></div>"
       + grp(L("中央廚房的貨", "Central kitchen"), k) + grp(L("總公司代送", "Head office goods"), hq)
       + (left ? '<button type="button" class="btn ghost" data-rv="all" data-o="' + o.id + '">' + (left < b.length ? L("剩下的都收到", "Got the rest") : L("全部都收到", "Got everything")) + "</button>" : "")
       + (z.length ? '<div class="rvm"><b>' + L("這次缺貨，不用點：", "Out of stock, no need to check: ") + "</b>" + z.map(function(l){ return esc(l.name) + " " + l.qty + " " + esc(l.unit); }).join("、") + L("。還需要的話再叫一次。", ". Order again if needed.") + "</div>" : "")
@@ -2234,9 +2257,10 @@ var RV = (function(){
   }
   function past(o){
     var bad = o.lines.filter(function(l){ return num(l.recv) !== num(l.qty); }).length;
-    return '<details data-past="' + o.id + '"' + (openId === o.id ? " open" : "") + "><summary><b>" + dd(o.date) + "</b><span>" + esc(o.confirmedBy) + L(" 確認", " confirmed") + (bad ? L("・" + bad + " 項和叫的不同", " · " + bad + " differ from order") : "") + "</span></summary>"
+    return '<details data-past="' + o.id + '"' + (openId === o.id ? " open" : "") + "><summary><b>" + dd(o.date) + ot(o) + "</b><span>" + esc(o.confirmedBy) + L(" 確認", " confirmed") + (bad ? L("・" + bad + " 項和叫的不同", " · " + bad + " differ from order") : "") + "</span></summary>"
       + o.lines.map(function(l){ return '<div class="rvd' + (num(l.recv) !== num(l.qty) ? " x" : "") + '"><span>' + esc(l.name) + "</span><span>" + L("叫 ", "ordered ") + l.qty + L("・實收 ", " · got ") + (l.recv || 0) + " " + esc(l.unit) + "</span></div>"; }).join("")
       + (o.extra ? '<p class="hint">' + L("送錯、多送：", "Wrong or extra: ") + esc(o.extra) + "</p>" : "")
+      + (o.signed ? '<button type="button" class="rvlink" style="margin-right:22px" data-rv="sign" data-o="' + o.id + '">' + L("看簽名", "View signature") + "</button>" : "")
       + (o.canUndo ? '<button type="button" class="rvlink" data-rv="undo" data-o="' + o.id + '">' + L("按錯了，重新點貨", "Undo, check again") + "</button>" : "") + "</details>";
   }
   function draw(){
@@ -2255,7 +2279,7 @@ var RV = (function(){
     var out = D.orders.filter(function(o){ return o.stage === "out"; }), wait = D.orders.filter(function(o){ return o.stage === "sent" || o.stage === "packed"; }), done = D.orders.filter(function(o){ return o.stage === "recv"; }).reverse();
     if (out.length) h += '<div class="rvwho"><label for="rvWho">' + L("收貨人", "Received by") + '</label><input type="text" id="rvWho" maxlength="30" autocomplete="off" value="' + esc(name) + '" placeholder="' + L("請輸入姓名（必填）", "Your name (required)") + '"></div>' + out.map(slip).join("");
     else h += '<p class="hint">' + L("現在沒有要點收的貨。司機出發後，會出現在這裡。", "Nothing to check in. Goods show up here once the driver leaves.") + "</p>";
-    if (wait.length) h += '<section class="rvo"><div class="rvh"><b>' + L("還沒送出來的單", "Not on the way yet") + "</b></div>" + wait.map(function(o){ return '<div class="rvw"><span>' + dd(o.date) + L("・" + o.lines.length + " 項", " · " + o.lines.length + " items") + "</span><span>" + (o.stage === "sent" ? L("中央廚房備貨中", "Being packed") : L("備好了，等司機出發", "Packed, waiting for driver")) + "</span></div>"; }).join("") + "</section>";
+    if (wait.length) h += '<section class="rvo"><div class="rvh"><b>' + L("還沒送出來的單", "Not on the way yet") + "</b></div>" + wait.map(function(o){ return '<div class="rvw"><span>' + dd(o.date) + ot(o) + L("・" + o.lines.length + " 項", " · " + o.lines.length + " items") + "</span><span>" + (o.stage === "sent" ? L("中央廚房備貨中", "Being packed") : L("備好了，等司機出發", "Packed, waiting for driver")) + "</span></div>"; }).join("") + "</section>";
     if (done.length) h += '<section class="rvo"><div class="rvh"><b>' + L("最近收過的", "Recently received") + "</b><span>" + L("兩週內", "Last two weeks") + "</span></div>" + done.map(past).join("") + "</section>";
     box.innerHTML = h;
   }
@@ -2265,8 +2289,10 @@ var RV = (function(){
     if (left.length){ toast(L("還有 " + left.length + " 項沒點", left.length + " items left")); $("rv-" + id + "-" + left[0].i).scrollIntoView({ block: "center" }); return; }
     if (!name.trim()){ toast(L("請先填收貨人", "Enter your name first")); $("rvWho").scrollIntoView({ block: "center" }); $("rvWho").focus(); return; }
     var bad = a.filter(function(l){ return real(l) !== l.ship; });
+    SG.s = [];
     modal("<h2>" + L("確認收貨？", "Confirm receipt?") + "</h2><p>" + L("收貨人：", "Received by: ") + "<b>" + esc(name.trim()) + "</b></p>"
       + (bad.length ? "<p>" + L("這 " + bad.length + " 項對不上，中央廚房會看到：", "These do not match. The kitchen will see them:") + "</p>" + bad.map(function(l){ return '<div class="rvd x"><span>' + esc(l.name) + "</span><span>" + L("出 ", "sent ") + l.ship + L("・實收 ", " · got ") + real(l) + " " + esc(l.unit) + "</span></div>"; }).join("") : "<p>" + L("全部都對。", "Everything matches.") + "</p>")
+      + SG.pad(L("收貨人簽名", "Signature"), L("用手指在這裡簽名", "Sign here with your finger"), L("清除重簽", "Clear"))
       + '<button type="button" class="btn" data-rv="send" data-o="' + id + '">' + L("確認收貨", "Confirm receipt") + '</button><button type="button" class="btn ghost" data-rv="close">' + L("回去改", "Go back") + "</button>");
   }
   var A = {
@@ -2278,8 +2304,15 @@ var RV = (function(){
     step: function(b, o, i, l){ setDiff(o, i, l, num(Math.max(0, l.diff + Number(b.getAttribute("data-m"))))); draw(); },
     all: function(b, o){ lns(o).forEach(function(l){ if (l.ship > 0 && !l.mode) put(o.id, l.i, { mode: "ok", diff: 0 }); }); draw(); },
     done: function(b, o){ done(o.id); }, close: function(){ modal(""); },
-    send: function(b, o){ var x = { orderId: o.id, set: setOf(o.id), confirmedBy: name.trim() }; if (ex[o.id] !== undefined) x.extra = ex[o.id];
-      act("receive", x, L("已確認收貨", "Receipt confirmed")).then(function(ok){ modal(""); if (ok){ delete ex[o.id]; draw(); window.scrollTo(0, 0); } else draw(); }); },
+    sign: function(b, o){
+      function box(h){ modal("<h2>" + L("收貨簽名", "Signature") + "</h2>" + h + '<button type="button" class="btn ghost" data-rv="close">' + L("關閉", "Close") + "</button>"); }
+      box("<p>" + L("載入中…", "Loading…") + "</p>");
+      post("sign", { orderId: o.id }).then(function(j){ if (!$("recvModal").classList.contains("on")) return; var m = ERR[j.error];
+        box(j.ok ? "<p>" + esc(j.by) + "・" + dd(j.at) + " " + String(j.at).slice(11, 16) + '</p><div class="sgb">' + SG.svg(j.strokes) + "</div>" : "<p>" + (j.error === "net" ? L("網路不通，請再試一次", "No connection, try again") : m ? L(m[0], m[1]) : L("讀不到簽名", "Could not load")) + "</p>"); });
+    },
+    send: function(b, o){ if (!SG.ok()) return toast(L("請先簽名", "Please sign first")); var x = { sign: SG.str(), orderId: o.id, set: setOf(o.id), confirmedBy: name.trim() }; if (ex[o.id] !== undefined) x.extra = ex[o.id];
+      act("receive", x, L("已確認收貨", "Receipt confirmed")).then(function(ok){ if (!ok && net) return;   /* 斷線：視窗和簽名留著，再按一次就好 */
+        modal(""); SG.s = []; if (ok){ delete ex[o.id]; draw(); window.scrollTo(0, 0); } else draw(); }); },
     undo: function(b, o){ modal("<h2>" + L("重新點貨嗎？", "Check again?") + "</h2><p>" + L("這張單會回到要點收的狀態，剛才記的少收、沒到會拿掉。", "The order opens again and its shortage records are removed.") + '</p><label class="lbl" for="rvU">' + L("誰要重新點", "Your name") + '</label><input type="text" id="rvU" maxlength="30" value="' + esc(name) + '"><button type="button" class="btn" data-rv="undo2" data-o="' + o.id + '">' + L("重新點貨", "Check again") + '</button><button type="button" class="btn ghost" data-rv="close">' + L("不要", "No") + "</button>"); },
     undo2: function(b, o){ var v = $("rvU").value.trim(); if (!v){ $("rvU").focus(); return toast(L("請先填姓名", "Enter your name first")); } setName(v); act("unreceive", { orderId: o.id }, L("可以重新點了", "You can check again")).then(function(){ modal(""); draw(); window.scrollTo(0, 0); }); }
   };
